@@ -14,6 +14,7 @@ export const GET: RequestHandler = async ({ params, url, platform }) => {
 			endpoints: {
 				signUp: '/sign-up/email',
 				signIn: '/sign-in/email',
+				magicLink: '/sign-in/magic-link',
 				anonymous: '/sign-in/anonymous',
 				session: '/get-session',
 				signOut: '/sign-out',

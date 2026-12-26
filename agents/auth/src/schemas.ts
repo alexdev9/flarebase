@@ -191,6 +191,84 @@ const providerUpdateSchema = z.union([
 	}),
 ]);
 
+function isPrivateHost(hostname: string): boolean {
+	const host = hostname.toLowerCase();
+	if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return false;
+	if (host.startsWith('[')) return true;
+	const parts = host.split('.');
+	if (parts.length !== 4) return false;
+	const octets = parts.map(Number);
+	if (octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return false;
+	const [a, b] = octets;
+	return (
+		a === 0 ||
+		a === 10 ||
+		a === 127 ||
+		(a === 100 && b >= 64 && b <= 127) ||
+		(a === 169 && b === 254) ||
+		(a === 172 && b >= 16 && b <= 31) ||
+		(a === 192 && b === 168) ||
+		a >= 224
+	);
+}
+
+const emailSenderUrlSchema = z
+	.string()
+	.trim()
+	.max(2048)
+	.refine((value) => {
+		try {
+			const url = new URL(value);
+			const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+			return (
+				(url.protocol === 'https:' || (local && url.protocol === 'http:')) &&
+				!url.username &&
+				!url.password &&
+				!isPrivateHost(url.hostname)
+			);
+		} catch {
+			return false;
+		}
+	}, 'Enter an exact HTTPS endpoint URL (HTTP allowed for localhost).');
+
+const emailSenderExtraBodySchema = z
+	.string()
+	.trim()
+	.max(4096)
+	.refine((value) => {
+		if (!value) return true;
+		try {
+			const parsed: unknown = JSON.parse(value);
+			return !!parsed && typeof parsed === 'object' && !Array.isArray(parsed);
+		} catch {
+			return false;
+		}
+	}, 'Must be a JSON object, e.g. {"mailboxId":"..."}')
+	.optional();
+
+/** Per-project HTTP mail sender, stored in DO storage (never returned with its key). */
+export const emailSenderSchema = z.strictObject({
+	url: emailSenderUrlSchema,
+	from: z.email(),
+	apiKey: z.string().trim().min(1).max(512),
+	extraBody: emailSenderExtraBodySchema,
+});
+
+export type StoredEmailSender = z.infer<typeof emailSenderSchema>;
+
+const emailSenderUpdateSchema = z.union([
+	z.strictObject({ clear: z.literal(true) }),
+	z.strictObject({
+		url: emailSenderUrlSchema,
+		from: z.email(),
+		/** Omitted keeps the stored key, so URL/from can change without retyping it. */
+		apiKey: z.string().trim().min(1).max(512).optional(),
+		extraBody: emailSenderExtraBodySchema,
+	}),
+]);
+
+export const testEmailRequestSchema = z.strictObject({ to: z.email() });
+
 /**
  * Per-project authentication policy - the two switches Firebase and Supabase
  * both give a developer and this agent did not.
@@ -225,6 +303,8 @@ export const settingsRequestSchema = z
 			.optional(),
 		/** Omitted leaves the stored policy untouched, like socialProviders. */
 		authPolicy: authPolicySchema.partial().optional(),
+		/** Omitted leaves the stored sender untouched; { clear: true } removes it. */
+		emailSender: emailSenderUpdateSchema.optional(),
 	})
 	.transform((value) => ({
 		...value,

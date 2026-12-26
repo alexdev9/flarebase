@@ -12,6 +12,8 @@ import {
 import {
 	chatRequestSchema,
 	createUserSchema,
+	emailTestSchema,
+	magicLinkSchema,
 	roleUpdateSchema,
 	rolesUpdateSchema,
 	setPasswordSchema,
@@ -56,8 +58,10 @@ export const authOpenApi: AgentOpenApiModule = {
 	schemas: [
 		signUpSchema,
 		signInSchema,
+		magicLinkSchema,
 		chatRequestSchema,
 		settingsPayloadSchema,
+		emailTestSchema,
 		rolesUpdateSchema,
 		roleUpdateSchema,
 		createUserSchema,
@@ -96,6 +100,20 @@ export const authOpenApi: AgentOpenApiModule = {
 				responses: {
 					'200': { description: 'Signed in.' },
 					'401': { description: 'Incorrect email or password.' },
+					'429': { description: 'Rate limited.' }
+				}
+			}
+		},
+		'/auth/sign-in/magic-link': {
+			post: {
+				tags: [AUTH_TAG],
+				summary: 'Email a sign-in link',
+				description:
+					'Sends a single-use link to the address. Following it signs the user in (creating the account if sign-up is allowed). Available when the project has an email sender configured.',
+				requestBody: jsonBody(magicLinkSchema, 'The address to send the link to.'),
+				responses: {
+					'200': { description: 'Link sent, if the address can sign in.' },
+					'404': { description: 'No email sender is configured for this project.' },
 					'429': { description: 'Rate limited.' }
 				}
 			}
@@ -212,13 +230,28 @@ export const authOpenApi: AgentOpenApiModule = {
 		'/admin/settings': {
 			put: {
 				tags: [CONSOLE_TAG],
-				summary: 'Update trusted origins and social credentials',
+				summary: 'Update trusted origins, social credentials, and email sender',
 				security: OPERATOR_SECURITY,
 				requestBody: jsonBody(settingsPayloadSchema, 'Settings to apply.'),
 				responses: {
 					'200': { description: 'Settings applied.' },
 					'400': { description: 'Validation failed.' },
 					'401': UNAUTHORIZED
+				}
+			}
+		},
+		'/admin/email/test': {
+			post: {
+				tags: [CONSOLE_TAG],
+				summary: 'Send a test email',
+				description: 'Sends a test message through the saved sender configuration.',
+				security: OPERATOR_SECURITY,
+				requestBody: jsonBody(emailTestSchema, 'The recipient address.'),
+				responses: {
+					'200': { description: 'Test email sent.' },
+					'400': { description: 'Validation failed, or no sender is configured.' },
+					'401': UNAUTHORIZED,
+					'502': { description: 'The mail provider rejected the message.' }
 				}
 			}
 		},

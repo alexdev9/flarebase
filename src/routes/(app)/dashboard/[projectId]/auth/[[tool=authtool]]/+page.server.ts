@@ -5,6 +5,7 @@ import { agentUrl, assertProjectId, requireAuthAgent } from '$lib/server/auth-ag
 import { redirect } from '@sveltejs/kit';
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
+import { z } from 'zod';
 import type { PageServerLoad } from './$types';
 
 /** Pre-split deep links used ?tab=; the tool is a route segment now. */
@@ -15,6 +16,13 @@ const LEGACY_TABS: Record<string, string> = {
 	playground: 'playground',
 	setup: 'integration'
 };
+
+// Zod 4.6 emits a root `$ref` for a schema carrying `.meta({ id })`, which the
+// superforms adapter cannot read ("No shape could be created"). Build form
+// schemas from the same shape without the id metadata; OpenAPI keeps the
+// id-bearing schemas from `$lib/schemas/auth`.
+const signUpFormSchema = z.object(signUpSchema.shape);
+const signInFormSchema = z.object(signInSchema.shape);
 
 export const load: PageServerLoad = async ({ params, url, platform }) => {
 	const projectId = assertProjectId(params.projectId);
@@ -39,7 +47,7 @@ export const load: PageServerLoad = async ({ params, url, platform }) => {
 		overview: (await overviewRes.json()) as AuthOverview,
 		analytics: (await analyticsRes.json()) as AuthAnalytics,
 		// Forms start empty; the playground's "New identity" dice fills demo values.
-		signUpForm: await superValidate(zod4(signUpSchema), { id: 'sign-up' }),
-		signInForm: await superValidate(zod4(signInSchema), { id: 'sign-in' })
+		signUpForm: await superValidate(zod4(signUpFormSchema), { id: 'sign-up' }),
+		signInForm: await superValidate(zod4(signInFormSchema), { id: 'sign-in' })
 	};
 };

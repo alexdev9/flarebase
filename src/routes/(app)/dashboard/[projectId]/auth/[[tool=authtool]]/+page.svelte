@@ -24,6 +24,7 @@
 	import * as Select from '$lib/components/ui/select';
 	import {
 		allowedOriginSchema,
+		emailSenderUpdateSchema,
 		permissionKeySchema,
 		roleSlugSchema,
 		signInSchema,
@@ -322,6 +323,18 @@
 	let googleClientSecret = $state('');
 	let githubClientId = $state('');
 	let githubClientSecret = $state('');
+	// svelte-ignore state_referenced_locally
+	let emailSenderEnabled = $state(data.overview.state.emailSender?.configured ?? false);
+	// svelte-ignore state_referenced_locally
+	let emailSenderUrl = $state(data.overview.state.emailSender?.url ?? '');
+	// svelte-ignore state_referenced_locally
+	let emailSenderFrom = $state(data.overview.state.emailSender?.from ?? '');
+	// svelte-ignore state_referenced_locally
+	let emailSenderExtraBody = $state(data.overview.state.emailSender?.extraBody ?? '');
+	let emailSenderApiKey = $state('');
+	let testEmailTo = $state('');
+	let testEmailBusy = $state(false);
+	let testEmailMessage = $state<string | null>(null);
 	// Per-project auth policy - the two switches Firebase and Supabase both
 	// have. Seeded from the EFFECTIVE policy the agent reports.
 	// svelte-ignore state_referenced_locally
@@ -361,6 +374,12 @@
 		allowedOriginsInput = (data.overview.state.allowedOrigins ?? []).join('\n');
 		googleEnabled = (data.overview.state.enabledSocialProviders ?? []).includes('google');
 		githubEnabled = (data.overview.state.enabledSocialProviders ?? []).includes('github');
+		emailSenderEnabled = data.overview.state.emailSender?.configured ?? false;
+		emailSenderUrl = data.overview.state.emailSender?.url ?? '';
+		emailSenderFrom = data.overview.state.emailSender?.from ?? '';
+		emailSenderExtraBody = data.overview.state.emailSender?.extraBody ?? '';
+		emailSenderApiKey = '';
+		testEmailMessage = null;
 		allowAnonymous = data.overview.state.authPolicy?.allowAnonymous ?? true;
 		requireEmailVerification = data.overview.state.authPolicy?.requireEmailVerification ?? false;
 	});
@@ -564,6 +583,28 @@
 			return;
 		}
 
+		let emailSenderPayload: unknown = undefined;
+		if (emailSenderEnabled) {
+			const parsedSender = emailSenderUpdateSchema.safeParse({
+				url: emailSenderUrl,
+				from: emailSenderFrom,
+				...(emailSenderApiKey.trim() ? { apiKey: emailSenderApiKey.trim() } : {}),
+				// Always sent so clearing the field clears the stored extra body.
+				extraBody: emailSenderExtraBody.trim()
+			});
+			if (!parsedSender.success) {
+				authError = parsedSender.error.issues[0]?.message ?? 'Invalid email sender configuration.';
+				return;
+			}
+			if (!emailSenderApiKey.trim() && !agentState.emailSender?.configured) {
+				authError = 'Enter the sender API key.';
+				return;
+			}
+			emailSenderPayload = parsedSender.data;
+		} else if (agentState.emailSender?.configured) {
+			emailSenderPayload = { clear: true };
+		}
+
 		busy = true;
 		try {
 			const response = await fetch(`/api/projects/${data.projectId}/admin/settings`, {
@@ -589,12 +630,20 @@
 											: { preserve: true }
 								}
 							: {})
-					}
+					},
+					...(emailSenderPayload ? { emailSender: emailSenderPayload } : {})
 				})
 			});
 			const result = (await response.json()) as {
 				allowedOrigins?: string[];
 				enabledSocialProviders?: string[];
+				emailSender?: {
+					configured: boolean;
+					url: string | null;
+					from: string | null;
+					extraBody: string | null;
+					bindingConfigured: boolean;
+				};
 				authPolicy?: { allowAnonymous: boolean; requireEmailVerification: boolean };
 				error?: string;
 			};
@@ -608,14 +657,41 @@
 				allowAnonymous = result.authPolicy.allowAnonymous;
 				requireEmailVerification = result.authPolicy.requireEmailVerification;
 			}
+			if (result.emailSender) {
+				emailSenderEnabled = result.emailSender.configured;
+				emailSenderUrl = result.emailSender.url ?? '';
+				emailSenderFrom = result.emailSender.from ?? '';
+				emailSenderExtraBody = result.emailSender.extraBody ?? '';
+			}
 			googleClientSecret = '';
 			githubClientSecret = '';
+			emailSenderApiKey = '';
 			settingsSaved = true;
 			await refreshData(data.projectId);
 		} catch (error) {
 			authError = error instanceof Error ? error.message : String(error);
 		} finally {
 			busy = false;
+		}
+	}
+
+	async function sendTestEmail() {
+		testEmailBusy = true;
+		testEmailMessage = null;
+		authError = null;
+		try {
+			const response = await fetch(`/api/projects/${data.projectId}/admin/email/test`, {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ to: testEmailTo.trim() })
+			});
+			const body = (await response.json().catch(() => null)) as { error?: string } | null;
+			if (!response.ok) throw new Error(body?.error ?? `request failed (HTTP ${response.status})`);
+			testEmailMessage = `Test email sent to ${testEmailTo.trim()}.`;
+		} catch (error) {
+			authError = error instanceof Error ? error.message : String(error);
+		} finally {
+			testEmailBusy = false;
 		}
 	}
 
@@ -1663,7 +1739,120 @@
 								>
 							</Card.Header>
 							<Card.Content class="space-y-6 pt-6">
-								<div class="space-y-3">
+								<div class="space-y-3" data-testid="magic-link-settings">
+									<div>
+										<Label>Magic link</Label>
+										<p class="mt-1 text-xs text-muted-foreground">
+											Email a single-use sign-in link. Requires an email sender - configure this
+											project's HTTP sender below, or use the deployment's Cloudflare EMAIL binding.
+											The API key stays in private project storage and is never returned to the
+											browser.
+										</p>
+									</div>
+									<div class="divide-y rounded-xl border bg-card">
+										<div class="p-4 sm:p-5" data-testid="email-sender">
+											<label class="flex items-center justify-between gap-3 font-medium">
+												<span>Custom HTTP sender</span>
+												<input
+													type="checkbox"
+													bind:checked={emailSenderEnabled}
+													class="rounded border-input"
+												/>
+											</label>
+											{#if !emailSenderEnabled && agentState.emailSender?.bindingConfigured}
+												<p class="mt-2 text-xs text-muted-foreground">
+													Using the deployment's Cloudflare EMAIL binding.
+												</p>
+											{/if}
+											{#if emailSenderEnabled}
+												<div class="mt-4 grid gap-3 border-t pt-4">
+													<div class="space-y-1.5">
+														<Label for="email-sender-url">Sender API URL</Label>
+														<Input
+															id="email-sender-url"
+															bind:value={emailSenderUrl}
+															placeholder="https://api.example.com/emails"
+															autocomplete="off"
+															data-testid="email-sender-url"
+														/>
+													</div>
+													<div class="grid gap-3 sm:grid-cols-2">
+														<div class="space-y-1.5">
+															<Label for="email-sender-from">From address</Label>
+															<Input
+																id="email-sender-from"
+																type="email"
+																bind:value={emailSenderFrom}
+																placeholder="auth@example.com"
+																data-testid="email-sender-from"
+															/>
+														</div>
+														<div class="space-y-1.5">
+															<Label for="email-sender-key">API key</Label>
+															<Input
+																id="email-sender-key"
+																type="password"
+																bind:value={emailSenderApiKey}
+																placeholder={agentState.emailSender?.configured
+																	? 'Leave blank to keep current key'
+																	: 'API key'}
+																autocomplete="off"
+																data-testid="email-sender-key"
+															/>
+														</div>
+													</div>
+													<div class="space-y-1.5">
+														<Label for="email-sender-extra">Extra JSON body (optional)</Label>
+														<Input
+															id="email-sender-extra"
+															bind:value={emailSenderExtraBody}
+															placeholder={'{"mailboxId":"..."}'}
+															autocomplete="off"
+															data-testid="email-sender-extra"
+														/>
+														<p class="text-xs text-muted-foreground">
+															Merged into the request body for provider-specific fields; standard
+															fields are always set.
+														</p>
+													</div>
+												</div>
+											{/if}
+										</div>
+										<div class="p-4 sm:p-5" data-testid="email-sender-test">
+											<Label for="email-test-to">Send test email</Label>
+											<div class="mt-2 flex flex-col gap-2 sm:flex-row">
+												<Input
+													id="email-test-to"
+													type="email"
+													bind:value={testEmailTo}
+													placeholder="you@example.com"
+													data-testid="email-test-to"
+												/>
+												<Button
+													type="button"
+													variant="outline"
+													disabled={testEmailBusy ||
+														!testEmailTo.trim() ||
+														!(
+															agentState.emailSender?.configured ||
+															agentState.emailSender?.bindingConfigured
+														)}
+													onclick={sendTestEmail}
+													data-testid="email-test-submit"
+												>
+													{testEmailBusy ? 'Sending…' : 'Send test'}
+												</Button>
+											</div>
+											{#if testEmailMessage}
+												<p class="mt-2 text-xs text-emerald-600">{testEmailMessage}</p>
+											{/if}
+											<p class="mt-2 text-xs text-muted-foreground">
+												Uses the saved sender configuration - save changes first.
+											</p>
+										</div>
+									</div>
+								</div>
+								<div class="space-y-3 border-t pt-6">
 									<div>
 										<Label>Policy</Label>
 										<p class="mt-1 text-xs text-muted-foreground">

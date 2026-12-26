@@ -20,6 +20,7 @@ import {
 	createUserRequestSchema,
 	DEMO_PROJECT_PATTERN,
 	demoTtlHoursSchema,
+	emailSenderSchema,
 	localResetPasswordSchema,
 	projectIdSchema,
 	resourceIdSchema,
@@ -28,8 +29,10 @@ import {
 	sessionActivityResponseSchema,
 	setPasswordRequestSchema,
 	settingsRequestSchema,
+	testEmailRequestSchema,
 	socialCredentialsSchema,
 	timeZoneSchema,
+	type StoredEmailSender,
 	updateUserRequestSchema,
 	workersAiResponseSchema,
 	type AuthPolicy,
@@ -164,6 +167,16 @@ export interface RoleDefinition {
 	permissions: string[];
 }
 
+/** Public snapshot of the project's outbound mail sender (never the API key). */
+export interface EmailSenderState {
+	configured: boolean;
+	url: string | null;
+	from: string | null;
+	extraBody: string | null;
+	/** Deployment-level Cloudflare EMAIL binding is available as fallback. */
+	bindingConfigured: boolean;
+}
+
 /** Synced in realtime to every dashboard connected to this agent. */
 export interface AuthAgentState {
 	projectId: string;
@@ -172,6 +185,7 @@ export interface AuthAgentState {
 	roles: RoleDefinition[];
 	allowedOrigins: string[];
 	enabledSocialProviders: string[];
+	emailSender: EmailSenderState;
 	/** EFFECTIVE per-project auth policy - what the agent will actually do,
 	 * not what was stored (verification needs a configured sender). */
 	authPolicy: AuthPolicy;
@@ -341,6 +355,13 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 		roles: DEFAULT_ROLES,
 		allowedOrigins: [],
 		enabledSocialProviders: [],
+		emailSender: {
+			configured: false,
+			url: null,
+			from: null,
+			extraBody: null,
+			bindingConfigured: false,
+		},
 		authPolicy: { allowAnonymous: true, requireEmailVerification: false },
 		users: 0,
 		activeSessions: 0,
@@ -361,6 +382,8 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 	/** Resolved in onStart: the env secret, or one generated for this project. */
 	private signingSecret: string | null = null;
 	private socialCredentials: SocialCredentials = {};
+	/** Per-project HTTP mail sender; null falls back to the EMAIL binding. */
+	private emailSender: StoredEmailSender | null = null;
 	/** Per-project auth policy; defaults preserve pre-policy behaviour. */
 	private authPolicy: AuthPolicy = authPolicySchema.parse({});
 
@@ -387,10 +410,7 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 			github: this.socialCredentials.github ?? this.envSocialCredentials('GITHUB'),
 			// Demo projects never send mail: the addresses are strangers' and the
 			// sending domain's reputation is not worth a throwaway signup flow.
-			sendEmail:
-				this.mailConfigured && !this.isEphemeral
-					? (message) => this.sendAuthEmail(message)
-					: undefined,
+			sendEmail: this.magicLinkEnabled ? (message) => this.sendAuthEmail(message) : undefined,
 			// Open console sign-ups are only real with a sender that can reach
 			// arbitrary addresses; the console gets the cookie cache and personal
 			// orgs so operator polling and ownership work out of the box.
@@ -489,10 +509,25 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 		return this.env.DEMO_MODE === 'true' && DEMO_PROJECT_PATTERN.test(this.name);
 	}
 
-	/** Cloudflare Email Service: the EMAIL binding delivers transactional mail
-	 * to arbitrary recipients from the configured sender. */
+	/** Outbound mail is possible when this project has an HTTP sender or the
+	 * deployment has the Cloudflare Email Service binding configured. */
 	private get mailConfigured(): boolean {
-		return !!(this.env.EMAIL && this.env.EMAIL_FROM);
+		return this.emailSender !== null || !!(this.env.EMAIL && this.env.EMAIL_FROM);
+	}
+
+	private get emailSenderState(): EmailSenderState {
+		return {
+			configured: this.emailSender !== null,
+			url: this.emailSender?.url ?? null,
+			from: this.emailSender?.from ?? null,
+			extraBody: this.emailSender?.extraBody ?? null,
+			bindingConfigured: !!(this.env.EMAIL && this.env.EMAIL_FROM),
+		};
+	}
+
+	/** Whether magic-link sign-in is offered: needs a sender and a real project. */
+	private get magicLinkEnabled(): boolean {
+		return this.mailConfigured && !this.isEphemeral;
 	}
 
 	/**
@@ -623,6 +658,10 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 		this.socialCredentials = socialCredentialsSchema.parse(
 			await this.ctx.storage.get('social-provider-credentials'),
 		);
+		this.emailSender = emailSenderSchema
+			.nullable()
+			.catch(null)
+			.parse(await this.ctx.storage.get('email-sender'));
 		// A stored policy that no longer parses degrades to the defaults rather
 		// than failing the wake - the defaults are what the project had before
 		// the policy existed, so a bad row is never a lockout.
@@ -635,6 +674,17 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 			this.state.roles.every(
 				(entry) => entry && typeof entry === 'object' && typeof entry.name === 'string',
 			);
+		const nextEmailSenderState = this.emailSenderState;
+		const storedSender = this.state.emailSender;
+		// Recompute on every wake: the EMAIL binding is deploy-time config and
+		// changes without touching this DO's persisted state.
+		const senderStateStale =
+			!storedSender ||
+			storedSender.configured !== nextEmailSenderState.configured ||
+			storedSender.url !== nextEmailSenderState.url ||
+			storedSender.from !== nextEmailSenderState.from ||
+			storedSender.extraBody !== nextEmailSenderState.extraBody ||
+			storedSender.bindingConfigured !== nextEmailSenderState.bindingConfigured;
 		if (!this.state.projectId) {
 			this.setState({
 				...this.state,
@@ -643,6 +693,7 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 				roles: DEFAULT_ROLES,
 				allowedOrigins: [],
 				enabledSocialProviders: this.configuredSocialProviders,
+				emailSender: nextEmailSenderState,
 				authPolicy: this.effectiveAuthPolicy,
 			});
 			this.writeAuthEvent('project.provisioned');
@@ -651,7 +702,8 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 			!Array.isArray(this.state.allowedOrigins) ||
 			!Array.isArray(this.state.enabledSocialProviders) ||
 			!this.state.authPolicy ||
-			!rolesValid
+			!rolesValid ||
+			senderStateStale
 		) {
 			// State schema upgrade for agents provisioned before origin/role settings.
 			this.setState({
@@ -659,6 +711,7 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 				roles: rolesValid ? this.state.roles : DEFAULT_ROLES,
 				allowedOrigins: this.state.allowedOrigins ?? [],
 				enabledSocialProviders: this.configuredSocialProviders,
+				emailSender: nextEmailSenderState,
 				authPolicy: this.effectiveAuthPolicy,
 			});
 		}
@@ -779,9 +832,11 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 				? 'Reset your password'
 				: message.type === 'email-change'
 					? 'Approve your new email'
-					: message.type === 'invitation'
-						? `Join ${message.invitation?.organization ?? 'an organization'}`
-						: 'Verify your email';
+					: message.type === 'magic-link'
+						? 'Sign in to Flarebase'
+						: message.type === 'invitation'
+							? `Join ${message.invitation?.organization ?? 'an organization'}`
+							: 'Verify your email';
 		const intro =
 			message.type === 'invitation'
 				? `${message.invitation?.inviter ?? 'A team member'} invited you to "${message.invitation?.organization ?? 'their organization'}" on Flarebase. Open the link, then sign in - or create an account with this email address - to accept. The link is what accepts the invitation, so do not forward it.`
@@ -813,13 +868,51 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 		}
 	}
 
-	/** Outbound transport: Cloudflare Email Service via the EMAIL binding. */
+	/** Outbound transport: the project's HTTP sender when configured, else the
+	 * deployment's Cloudflare Email Service EMAIL binding. */
 	private async deliverEmail(
 		to: string,
 		subject: string,
 		text: string,
 		html: string,
 	): Promise<void> {
+		const sender = this.emailSender;
+		if (sender) {
+			let providerFields: Record<string, unknown> = {};
+			if (sender.extraBody) {
+				const parsed: unknown = JSON.parse(sender.extraBody);
+				if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+					throw new Error('email sender extra body must be a JSON object');
+				}
+				providerFields = parsed as Record<string, unknown>;
+			}
+			const response = await fetch(sender.url, {
+				method: 'POST',
+				// The configured endpoint must answer itself; a redirect could point
+				// the worker at an internal address the URL validation rejects.
+				redirect: 'manual',
+				headers: {
+					'content-type': 'application/json',
+					authorization: `Bearer ${sender.apiKey}`,
+				},
+				body: JSON.stringify({
+					...providerFields,
+					from: sender.from,
+					to,
+					subject,
+					text,
+					html,
+				}),
+			});
+			if (!response.ok) {
+				const detail = await response.text().catch(() => '');
+				throw new Error(
+					`email API send failed (${response.status})${detail ? `: ${detail.slice(0, 200)}` : ''}`,
+				);
+			}
+			this.writeAuthEvent('email.sent', { provider: 'project-email-api' });
+			return;
+		}
 		if (this.env.EMAIL && this.env.EMAIL_FROM) {
 			await this.env.EMAIL.send({
 				to,
@@ -832,6 +925,37 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 			return;
 		}
 		throw new Error('no outbound mail transport is configured');
+	}
+
+	/** Sends a test message through the saved sender so the operator can verify
+	 * the configuration before relying on it. */
+	private async sendTestEmail(request: Request): Promise<Response> {
+		const body = testEmailRequestSchema.safeParse(await request.json().catch(() => null));
+		if (!body.success) {
+			return Response.json({ error: 'a valid recipient email is required' }, { status: 400 });
+		}
+		if (this.isEphemeral) {
+			return Response.json({ error: 'demo projects do not send mail' }, { status: 403 });
+		}
+		if (!this.mailConfigured) {
+			return Response.json({ error: 'no email sender is configured' }, { status: 400 });
+		}
+		try {
+			await this.deliverEmail(
+				body.data.to,
+				'Flarebase test email',
+				'This is a test email from Flarebase.',
+				'<div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto"><h1 style="font-size:22px">Flarebase test email</h1><p>This is a test email from Flarebase.</p></div>',
+			);
+			return Response.json({ sent: true });
+		} catch (error) {
+			Sentry.captureException(error, {
+				level: 'error',
+				tags: { projectId: this.name, operation: 'send-test-email' },
+			});
+			const message = error instanceof Error ? error.message : String(error);
+			return Response.json({ error: message }, { status: 502 });
+		}
 	}
 
 	private async trackSessionActivity(
@@ -1015,6 +1139,7 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 				projectId: this.name,
 				providers: [
 					'email-password',
+					...(this.magicLinkEnabled ? (['magic-link'] as const) : []),
 					...(this.anonymousAllowed ? (['anonymous'] as const) : []),
 					...this.configuredSocialProviders,
 				],
@@ -1113,6 +1238,10 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 
 		if (subPath === '/admin/settings' && request.method === 'PUT') {
 			return this.updateSettings(request);
+		}
+
+		if (subPath === '/admin/email/test' && request.method === 'POST') {
+			return this.sendTestEmail(request);
 		}
 
 		// Local-dev escape hatch: with DISABLE_EMAIL_VERIFICATION=true (env.local
@@ -1606,6 +1735,30 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 				{ status: 400 },
 			);
 		}
+		// Validate the sender update before persisting anything else: a 400 here
+		// must leave storage, memory and broadcast state untouched together.
+		let nextEmailSender: StoredEmailSender | null | undefined;
+		if (body.data.emailSender !== undefined) {
+			const update = body.data.emailSender;
+			if ('clear' in update) {
+				nextEmailSender = null;
+			} else {
+				const apiKey = update.apiKey ?? this.emailSender?.apiKey;
+				if (!apiKey) {
+					return Response.json({ error: 'An API key is required.' }, { status: 400 });
+				}
+				// Omitted extraBody preserves the stored provider fields; an explicit
+				// empty string clears them.
+				const extraBody =
+					'extraBody' in update ? update.extraBody || undefined : this.emailSender?.extraBody;
+				nextEmailSender = emailSenderSchema.parse({
+					url: update.url,
+					from: update.from,
+					apiKey,
+					...(extraBody ? { extraBody } : {}),
+				});
+			}
+		}
 		if (body.data.socialProviders !== undefined) {
 			this.socialCredentials = applySocialCredentials(
 				body.data.socialProviders,
@@ -1619,18 +1772,27 @@ export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 			this.authPolicy = authPolicySchema.parse({ ...this.authPolicy, ...body.data.authPolicy });
 			await this.ctx.storage.put('auth-policy', this.authPolicy);
 		}
+		if (nextEmailSender !== undefined) {
+			this.emailSender = nextEmailSender;
+			if (nextEmailSender === null) await this.ctx.storage.delete('email-sender');
+			else await this.ctx.storage.put('email-sender', nextEmailSender);
+		}
 		const enabledSocialProviders = this.configuredSocialProviders;
+		const emailSender = this.emailSenderState;
 		this.setState({
 			...this.state,
 			allowedOrigins: body.data.allowedOrigins,
 			enabledSocialProviders,
+			emailSender,
 			authPolicy: this.effectiveAuthPolicy,
 		});
-		// Drop the memoized instance: requireEmailVerification is baked into it.
+		// Drop the memoized instance: requireEmailVerification and the magic-link
+		// plugin presence are baked into it.
 		this._auth = null;
 		return Response.json({
 			allowedOrigins: body.data.allowedOrigins,
 			enabledSocialProviders,
+			emailSender,
 			authPolicy: this.effectiveAuthPolicy,
 		});
 	}

@@ -56,6 +56,8 @@ export interface ConsoleAuthConfig {
 	/** Local dev only (DISABLE_EMAIL_VERIFICATION on the agent): the login
 	 * page offers the direct reset form instead of the emailed-token flow. */
 	localPasswordReset: boolean;
+	/** A mail sender is configured, so passwordless email links can be sent. */
+	magicLink: boolean;
 }
 
 /**
@@ -76,7 +78,8 @@ export async function consoleAuthConfig(
 	const fallback: ConsoleAuthConfig = {
 		socialProviders: [],
 		consoleSignups: 'claimed',
-		localPasswordReset: false
+		localPasswordReset: false,
+		magicLink: false
 	};
 	if (!response || !response.ok) return fallback;
 
@@ -86,7 +89,8 @@ export async function consoleAuthConfig(
 	return {
 		socialProviders: parsed.data.providers.filter((name) => name === 'google' || name === 'github'),
 		consoleSignups: parsed.data.consoleSignups,
-		localPasswordReset: parsed.data.localPasswordReset
+		localPasswordReset: parsed.data.localPasswordReset,
+		magicLink: parsed.data.providers.includes('magic-link')
 	};
 }
 

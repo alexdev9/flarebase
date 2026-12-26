@@ -1,8 +1,8 @@
 import { betterAuth } from 'better-auth';
 import { APIError } from 'better-auth/api';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { anonymous, bearer, jwt, organization } from 'better-auth/plugins';
-import { and, asc, eq, ne, or, isNull } from 'drizzle-orm';
+import { anonymous, bearer, jwt, magicLink, organization } from 'better-auth/plugins';
+import { and, asc, eq, ne, or, isNull, sql } from 'drizzle-orm';
 import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { resolveEmailCallback } from './email-callback.js';
 import * as schema from './db/schema.js';
@@ -22,7 +22,7 @@ export interface AuthHookUser {
 }
 
 export interface AuthEmailMessage {
-	type: 'email-verification' | 'password-reset' | 'invitation' | 'email-change';
+	type: 'email-verification' | 'password-reset' | 'invitation' | 'email-change' | 'magic-link';
 	to: string;
 	url: string;
 	/** Extra copy for invitation mail: who invited, into which organization. */
@@ -261,6 +261,35 @@ export function createProjectAuth(config: ProjectAuthConfig) {
 		plugins: [
 			anonymous(),
 			bearer(),
+			// Passwordless sign-in: only offered when a mail transport exists, since
+			// the plugin cannot deliver a link without one.
+			...(config.sendEmail
+				? [
+						magicLink({
+							storeToken: 'hashed',
+							sendMagicLink: async ({ email, url }, ctx) => {
+								// On a claimed console only existing operators and invited addresses
+								// can ever complete sign-in. Skip delivery for anything creation
+								// would refuse (still 200) so this public endpoint cannot mail
+								// arbitrary addresses from the deployment's sender.
+								if (config.denyUserCreation) {
+									const [existing] = await config.db
+										.select({ id: schema.user.id })
+										.from(schema.user)
+										.where(eq(sql`lower(${schema.user.email})`, email.toLowerCase()))
+										.limit(1);
+									if (!existing && (await config.denyUserCreation({ email, isAnonymous: false })))
+										return;
+								}
+								await config.sendEmail?.({
+									type: 'magic-link',
+									to: email,
+									url: resolveEmailCallback(url, ctx?.request, config.trustedOrigins),
+								});
+							},
+						}),
+					]
+				: []),
 			// Teams for every project (and the console is the first user of its
 			// own feature: flarebase orgs are rows in the console instance).
 			organization({

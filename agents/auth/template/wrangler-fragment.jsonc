@@ -64,8 +64,8 @@
 		"binding": "AI",
 	},
 
-	// Optional. Verification and password-reset mail. Core sign-up and sign-in
-	// work without it.
+	// Optional. Outbound auth mail (verification, reset, invitations, magic
+	// links). Core sign-up and sign-in work without it.
 	"send_email": [{ "name": "EMAIL" }],
 
 	"vars": {
@@ -78,6 +78,9 @@
 		"TRUSTED_ORIGINS": "",
 
 		"CHAT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+
+		// Sender address for outbound auth mail.
+		"EMAIL_FROM": "",
 
 		/**
 		 * DELIBERATELY ABSENT: "EXPOSE_OPERATOR_API": "true".

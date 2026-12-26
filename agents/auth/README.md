@@ -49,8 +49,10 @@ export type _AuthAgentBindings = AssertAuthAgentEnv<Env>;
 
 Only one binding is required: `FlarebaseAuthAgent`, the Durable Object namespace.
 Everything else degrades gracefully when absent: `AI` only powers `/chat`,
-`EMAIL`/`EMAIL_FROM` only affect verification mail, and `BETTER_AUTH_SECRET`
-is optional because each project generates its own signing key.
+`EMAIL`/`EMAIL_FROM` (or a per-project HTTP sender configured in the console)
+gate outbound auth mail (verification, password reset, invitations, magic
+links), and `BETTER_AUTH_SECRET` is optional because each project generates
+its own signing key.
 
 Auth-event analytics are opt-in for a deploy-time reason. Analytics Engine is
 an account-level toggle only the Cloudflare dashboard can grant - no API, no

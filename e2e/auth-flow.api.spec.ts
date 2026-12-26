@@ -1,10 +1,14 @@
 import { expect, test } from '@playwright/test';
+import { createServer, type IncomingMessage } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import {
 	adminSessionPath,
 	adminUserPath,
 	authPath,
+	configPath,
 	ensureProject,
 	overviewPath,
+	settingsPath,
 	uniqueEmail
 } from './helpers';
 
@@ -109,6 +113,86 @@ test.describe('auth lifecycle (backend)', () => {
 	test('management mutations return 404 for unknown records', async ({ request }) => {
 		expect((await request.delete(adminUserPath(PROJECT, 'missing-user'))).status()).toBe(404);
 		expect((await request.delete(adminSessionPath(PROJECT, 'missing-session'))).status()).toBe(404);
+	});
+
+	test('magic link: project sender, test email, and single-use sign-in', async ({ request }) => {
+		const project = 'e2e-api-magic';
+		await ensureProject(request, project);
+
+		const received: { auth?: string; body: Record<string, unknown> }[] = [];
+		const server = createServer((req: IncomingMessage, res) => {
+			let raw = '';
+			req.on('data', (chunk) => (raw += chunk));
+			req.on('end', () => {
+				try {
+					received.push({
+						auth: req.headers.authorization,
+						body: JSON.parse(raw) as Record<string, unknown>
+					});
+				} catch {
+					// ignore malformed probe
+				}
+				res.writeHead(200, { 'content-type': 'application/json' });
+				res.end('{"ok":true}');
+			});
+		});
+		await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+		const port = (server.address() as AddressInfo).port;
+		try {
+			const senderUrl = `http://127.0.0.1:${port}/send`;
+			const configure = await request.put(settingsPath(project), {
+				data: {
+					allowedOrigins: [],
+					emailSender: {
+						url: senderUrl,
+						from: 'auth@example.com',
+						apiKey: 'e2e-sender-key',
+						extraBody: JSON.stringify({ mailboxId: 'mbx_e2e' })
+					}
+				}
+			});
+			expect(configure.ok(), await configure.text()).toBe(true);
+
+			const config = await (await request.get(configPath(project))).json();
+			expect(config.providers).toContain('magic-link');
+
+			// Partial update: omitted extraBody preserves the stored provider fields.
+			const rotate = await request.put(settingsPath(project), {
+				data: {
+					allowedOrigins: [],
+					emailSender: { url: senderUrl, from: 'auth@example.com', apiKey: 'e2e-sender-key-2' }
+				}
+			});
+			expect(rotate.ok(), await rotate.text()).toBe(true);
+
+			const testSend = await request.post(`/api/projects/${project}/admin/email/test`, {
+				data: { to: 'test@example.com' }
+			});
+			expect(testSend.ok(), await testSend.text()).toBe(true);
+			expect(received.at(-1)?.auth).toBe('Bearer e2e-sender-key-2');
+			expect(received.at(-1)?.body.mailboxId).toBe('mbx_e2e');
+
+			const email = uniqueEmail('magic');
+			const send = await request.post(authPath(project, 'sign-in/magic-link'), {
+				data: { email, callbackURL: '/dashboard' }
+			});
+			expect(send.ok(), await send.text()).toBe(true);
+			await expect.poll(() => received.filter((entry) => entry.body.to === email).length).toBe(1);
+			const mail = received.filter((entry) => entry.body.to === email).at(-1)!;
+			const link = String(mail.body.text).match(/https?:\/\/\S+/)?.[0];
+			expect(link, 'magic link must be in the email text').toBeTruthy();
+
+			const verify = await request.get(link!, { maxRedirects: 0 });
+			expect(verify.status()).toBe(302);
+			expect(verify.headers()['location']).toContain('/dashboard');
+			const session = await (await request.get(authPath(project, 'get-session'))).json();
+			expect(session.user.email).toBe(email);
+
+			const replay = await request.get(link!, { maxRedirects: 0 });
+			expect(replay.headers()['location']).toContain('error=INVALID_TOKEN');
+		} finally {
+			server.close();
+		}
 	});
 
 	test('OAuth callback redirects escape the proxy un-followed', async ({ request }) => {

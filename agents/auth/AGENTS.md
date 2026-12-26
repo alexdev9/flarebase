@@ -74,8 +74,10 @@ turns every project JWT into an admin token.
   reset URLs all land inside an HTML body sent from the deployment's verified
   sender. Interpolate through `escapeHtml` / `headerSafe`, never raw.
 - **`FlarebaseAuthAgent` is the only binding with no fallback.** Everything else degrades:
-  `AI` only powers `/chat`, `EMAIL` only affects verification mail. That
-  resilience is deliberate and is not an invitation to omit them.
+  `AI` only powers `/chat`, `EMAIL`/`EMAIL_FROM` (or a project-configured HTTP
+  sender set in the dashboard) gate outbound auth mail (verification, reset,
+  invitations, magic links). That resilience is deliberate and is not an
+  invitation to omit them.
 - **A deployment trusts its own origin automatically.** `TRUSTED_ORIGINS` (the
   CSRF allowlist) is only for *extra* origins.
 - **The published `template/wrangler-fragment.jsonc` is a fresh `v1`.** Never

@@ -23,6 +23,13 @@ export const signInSchema = z
 	})
 	.meta({ id: 'SignInRequest' });
 
+export const magicLinkSchema = z
+	.object({
+		email: z.email('Enter a valid email address.'),
+		callbackURL: z.string().max(2048).optional()
+	})
+	.meta({ id: 'MagicLinkRequest' });
+
 // Mirrors chatRequestSchema in agents/auth/src/schemas.ts.
 export const chatRequestSchema = z
 	.object({
@@ -75,6 +82,77 @@ const providerCredentialsSchema = z.union([
 	})
 ]);
 
+function isPrivateHost(hostname: string): boolean {
+	const host = hostname.toLowerCase();
+	if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return false;
+	if (host.startsWith('[')) return true;
+	const parts = host.split('.');
+	if (parts.length !== 4) return false;
+	const octets = parts.map(Number);
+	if (octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return false;
+	const [a, b] = octets;
+	return (
+		a === 0 ||
+		a === 10 ||
+		a === 127 ||
+		(a === 100 && b >= 64 && b <= 127) ||
+		(a === 169 && b === 254) ||
+		(a === 172 && b >= 16 && b <= 31) ||
+		(a === 192 && b === 168) ||
+		a >= 224
+	);
+}
+
+const emailSenderUrlSchema = z
+	.string()
+	.trim()
+	.max(2048)
+	.refine((value) => {
+		try {
+			const url = new URL(value);
+			const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+			return (
+				(url.protocol === 'https:' || (local && url.protocol === 'http:')) &&
+				!url.username &&
+				!url.password &&
+				!isPrivateHost(url.hostname)
+			);
+		} catch {
+			return false;
+		}
+	}, 'Enter an exact HTTPS endpoint URL (HTTP allowed for localhost).');
+
+const emailSenderExtraBodySchema = z
+	.string()
+	.trim()
+	.max(4096)
+	.refine((value) => {
+		if (!value) return true;
+		try {
+			const parsed: unknown = JSON.parse(value);
+			return !!parsed && typeof parsed === 'object' && !Array.isArray(parsed);
+		} catch {
+			return false;
+		}
+	}, 'Must be a JSON object, e.g. {"mailboxId":"..."}')
+	.optional();
+
+// Mirrors emailSenderUpdateSchema in agents/auth/src/schemas.ts.
+export const emailSenderUpdateSchema = z.union([
+	z.strictObject({ clear: z.literal(true) }),
+	z.strictObject({
+		url: emailSenderUrlSchema,
+		from: z.email('Enter a valid sender email address.'),
+		apiKey: z.string().trim().min(1, 'Enter the API key.').max(512).optional(),
+		extraBody: emailSenderExtraBodySchema
+	})
+]);
+
+// Mirrors testEmailRequestSchema in agents/auth/src/schemas.ts.
+export const emailTestSchema = z
+	.object({ to: z.email('Enter a valid recipient email address.') })
+	.meta({ id: 'EmailTestRequest' });
+
 export const settingsPayloadSchema = z
 	.object({
 		allowedOrigins: z.array(allowedOriginSchema).max(10, 'Add at most 10 origins.'),
@@ -95,7 +173,10 @@ export const settingsPayloadSchema = z
 				requireEmailVerification: z.boolean().optional()
 			})
 			.strict()
-			.optional()
+			.optional(),
+		// Per-project HTTP mail sender (mirrors the agent). Optional so an
+		// omitted sender stays untouched.
+		emailSender: emailSenderUpdateSchema.optional()
 	})
 	.meta({ id: 'SettingsRequest' });
 

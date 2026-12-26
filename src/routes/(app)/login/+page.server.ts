@@ -52,6 +52,7 @@ export const load: PageServerLoad = async ({ cookies, locals, platform, request,
 		socialProviders: authConfig.socialProviders,
 		consoleSignups: authConfig.consoleSignups,
 		localPasswordReset: authConfig.localPasswordReset,
+		magicLink: authConfig.magicLink,
 		demoMode: locals.demoMode,
 		// What the claim needs before it will be accepted (console-setup.ts).
 		// Never the token itself - only whether one is configured.

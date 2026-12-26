@@ -28,6 +28,7 @@ test.describe('openapi document', () => {
 		for (const path of [
 			'/auth/sign-up/email',
 			'/auth/sign-in/email',
+			'/auth/sign-in/magic-link',
 			'/auth/sign-in/anonymous',
 			'/auth/get-session',
 			'/auth/token',

@@ -78,6 +78,8 @@
 	const oauthErrors: Record<string, string> = {
 		account_not_linked: 'This email signed up with a password - use it to sign in.',
 		unable_to_create_user: 'Sign-up was refused. A claimed console admits invited emails only.',
+		failed_to_create_user: 'Sign-up was refused. A claimed console admits invited emails only.',
+		new_user_signup_disabled: 'Sign-up is disabled for this project.',
 		setup_locked: 'Console setup is locked - unlock it before claiming ownership.'
 	};
 	const oauthError = page.url.searchParams.get('error');
@@ -97,8 +99,8 @@
 	let error = $state<string | null>(
 		oauthError
 			? oauthError === 'INVALID_TOKEN'
-				? 'That reset link is invalid or expired - request a new one.'
-				: (oauthErrors[oauthError] ?? 'Social sign-in failed - try again.')
+				? 'That link is invalid or expired - request a new one.'
+				: (oauthErrors[oauthError] ?? 'Sign-in failed - try again.')
 			: null
 	);
 	let submitting = $state(false);
@@ -158,6 +160,38 @@
 		}
 	}
 
+	/** Passwordless sign-in: Better Auth mails a link that lands back here signed in. */
+	async function submitMagicLink(event: SubmitEvent) {
+		event.preventDefault();
+		if (!email.trim()) {
+			error = 'Enter your email address first.';
+			return;
+		}
+		submitting = true;
+		error = null;
+		try {
+			const response = await fetch(`${CONSOLE_AUTH_BASE}/sign-in/magic-link`, {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({
+					email,
+					callbackURL: data.next,
+					errorCallbackURL: `/login?next=${encodeURIComponent(data.next)}`
+				})
+			});
+			if (!response.ok) {
+				const body = (await response.json().catch(() => null)) as { message?: string } | null;
+				error = body?.message ?? 'Could not send the sign-in link.';
+				return;
+			}
+			flowNotice = `If that address can sign in, a sign-in link is on its way to ${email}.`;
+		} catch {
+			error = 'Could not reach the auth agent.';
+		} finally {
+			submitting = false;
+		}
+	}
+
 	/** The emailed link's destination: exchange the token for a new password. */
 	async function submitReset(event: SubmitEvent) {
 		event.preventDefault();
@@ -186,6 +220,10 @@
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
+		if (!email.trim()) {
+			error = 'Enter your email address first.';
+			return;
+		}
 		submitting = true;
 		error = null;
 
@@ -280,6 +318,27 @@
 		}
 	}
 </script>
+
+{#snippet socialButtons()}
+	<div class="grid gap-2 {socialTwoUp ? 'grid-cols-2' : ''}" data-testid="console-social-providers">
+		{#each data.socialProviders as provider (provider)}
+			{@const Logo = socialLogos[provider]}
+			<Button
+				type="button"
+				variant="outline"
+				class="w-full"
+				disabled={submitting}
+				aria-label="Continue with {socialLabels[provider] ?? provider}"
+				onclick={() => signInWithProvider(provider)}
+			>
+				{#if Logo}<Logo class="size-4" />{/if}
+				{socialTwoUp
+					? (socialLabels[provider] ?? provider)
+					: `Continue with ${socialLabels[provider] ?? provider}`}
+			</Button>
+		{/each}
+	</div>
+{/snippet}
 
 <svelte:head>
 	<title
@@ -504,30 +563,32 @@
 					</button>
 				</p>
 			{:else}
-				<!-- Also offered on the first-run claim: the agent admits the first
-			     account on every path, so the owner can be a Google/GitHub identity. -->
-				{#if data.socialProviders.length > 0}
-					<div
-						class="grid gap-2 {socialTwoUp ? 'grid-cols-2' : ''}"
-						data-testid="console-social-providers"
-					>
-						{#each data.socialProviders as provider (provider)}
-							{@const Logo = socialLogos[provider]}
-							<Button
-								type="button"
-								variant="outline"
-								class="w-full"
-								disabled={submitting}
-								aria-label="Continue with {socialLabels[provider] ?? provider}"
-								onclick={() => signInWithProvider(provider)}
-							>
-								{#if Logo}<Logo class="size-4" />{/if}
-								{socialTwoUp
-									? (socialLabels[provider] ?? provider)
-									: `Continue with ${socialLabels[provider] ?? provider}`}
-							</Button>
-						{/each}
+				{@const magicPrimary = data.magicLink && !signingUp}
+				{#if magicPrimary}
+					<form class="space-y-4" onsubmit={submitMagicLink} data-testid="console-magic-form">
+						<div class="space-y-1.5">
+							<Label for="email">Email</Label>
+							<Input id="email" type="email" bind:value={email} required autocomplete="email" />
+						</div>
+						<Button
+							type="submit"
+							class="w-full bg-linear-to-b from-[oklch(0.7_0.17_52)] to-[oklch(0.62_0.18_40)] shadow-[0_1px_2px_oklch(0.45_0.14_40/35%),0_4px_18px_-6px_oklch(0.6629_0.178_46.66/50%),inset_0_1px_0_oklch(1_0_0/22%)] transition-[filter] hover:brightness-105"
+							disabled={submitting}
+							data-testid="console-magic-link"
+						>
+							{submitting ? 'Working…' : 'Email me a sign-in link'}
+						</Button>
+					</form>
+
+					<div class="flex items-center gap-3 text-xs text-muted-foreground">
+						<span class="h-px flex-1 bg-border"></span>
+						or sign in with a password
+						<span class="h-px flex-1 bg-border"></span>
 					</div>
+				{:else if data.socialProviders.length > 0}
+					<!-- Also offered on the first-run claim: the agent admits the first
+				     account on every path, so the owner can be a Google/GitHub identity. -->
+					{@render socialButtons()}
 
 					<div class="flex items-center gap-3 text-xs text-muted-foreground">
 						<span class="h-px flex-1 bg-border"></span>
@@ -536,7 +597,15 @@
 					</div>
 				{/if}
 
-				<form class="space-y-4" onsubmit={submit}>
+				{#if error && magicPrimary}
+					<p class="text-sm text-destructive" data-testid="console-login-error">{error}</p>
+				{/if}
+
+				<form
+					class="space-y-4"
+					onsubmit={submit}
+					data-testid={magicPrimary ? 'console-password-form' : undefined}
+				>
 					{#if signingUp}
 						<div class="space-y-1.5">
 							<Label for="name">Name</Label>
@@ -544,10 +613,12 @@
 						</div>
 					{/if}
 
-					<div class="space-y-1.5">
-						<Label for="email">Email</Label>
-						<Input id="email" type="email" bind:value={email} required autocomplete="email" />
-					</div>
+					{#if !magicPrimary}
+						<div class="space-y-1.5">
+							<Label for="email">Email</Label>
+							<Input id="email" type="email" bind:value={email} required autocomplete="email" />
+						</div>
+					{/if}
 
 					<div class="space-y-1.5">
 						<div class="flex items-center justify-between">
@@ -577,13 +648,16 @@
 						/>
 					</div>
 
-					{#if error}
+					{#if error && !magicPrimary}
 						<p class="text-sm text-destructive" data-testid="console-login-error">{error}</p>
 					{/if}
 
 					<Button
 						type="submit"
-						class="w-full bg-linear-to-b from-[oklch(0.7_0.17_52)] to-[oklch(0.62_0.18_40)] shadow-[0_1px_2px_oklch(0.45_0.14_40/35%),0_4px_18px_-6px_oklch(0.6629_0.178_46.66/50%),inset_0_1px_0_oklch(1_0_0/22%)] transition-[filter] hover:brightness-105"
+						variant={magicPrimary ? 'outline' : undefined}
+						class={magicPrimary
+							? 'w-full'
+							: 'w-full bg-linear-to-b from-[oklch(0.7_0.17_52)] to-[oklch(0.62_0.18_40)] shadow-[0_1px_2px_oklch(0.45_0.14_40/35%),0_4px_18px_-6px_oklch(0.6629_0.178_46.66/50%),inset_0_1px_0_oklch(1_0_0/22%)] transition-[filter] hover:brightness-105'}
 						disabled={submitting}
 						data-testid="console-submit"
 					>
@@ -596,6 +670,15 @@
 									: 'Sign in'}
 					</Button>
 				</form>
+
+				{#if magicPrimary && data.socialProviders.length > 0}
+					<div class="flex items-center gap-3 text-xs text-muted-foreground">
+						<span class="h-px flex-1 bg-border"></span>
+						or continue with
+						<span class="h-px flex-1 bg-border"></span>
+					</div>
+					{@render socialButtons()}
+				{/if}
 
 				{#if !claiming}
 					<p class="text-center text-xs text-muted-foreground">

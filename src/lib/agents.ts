@@ -46,6 +46,23 @@ export const authAgentStateSchema = z
 			.describe('Role registry; always contains the built-in `user` and `admin`.'),
 		allowedOrigins: z.array(z.string()),
 		enabledSocialProviders: z.array(z.string()),
+		// Tolerant: state persisted before a project email sender existed still
+		// parses as "no project sender".
+		emailSender: z
+			.object({
+				configured: z.boolean(),
+				url: z.string().nullable(),
+				from: z.string().nullable(),
+				extraBody: z.string().nullable(),
+				bindingConfigured: z.boolean()
+			})
+			.catch({
+				configured: false,
+				url: null,
+				from: null,
+				extraBody: null,
+				bindingConfigured: false
+			}),
 		// Tolerant: state persisted before the policy existed still parses, and
 		// the defaults are exactly what those projects were already doing.
 		authPolicy: z
