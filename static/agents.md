@@ -80,7 +80,7 @@ account.
 New backend:
 
 ```bash
-npm install -g @frostbase-dev/cli
+npm install -g @flarebase/cli
 flarebase init my-backend        # scaffolds a Worker, installs the auth agent
 cd my-backend
 flarebase add db                 # optional: documents, SQL tables, live queries
@@ -124,7 +124,7 @@ Durable Object binding, never over public HTTP. Do not set
 ## Path C - a managed console project
 
 ```bash
-npm install -g @frostbase-dev/cli
+npm install -g @flarebase/cli
 flarebase login https://flarebase.dev   # browser approval; or a self-hosted console URL
 flarebase init                          # bare init: pick or create a project, writes flarebase.json
 flarebase key create                    # server-side service key, shown once
@@ -149,7 +149,7 @@ await auth.signUp.email({ name, email, password });
 Database - documents, typed tables, and live queries:
 
 ```ts
-import { createDbClient } from '@frostbase-dev/db/client';
+import { createDbClient } from '@flarebase/db/client';
 const db = createDbClient({
   baseUrl: '<Database base URL>',
   // New collections default to authenticated access, so wire getToken from
@@ -163,7 +163,7 @@ posts.subscribe({ orderBy: [{ field: 'votes', direction: 'desc' }], limit: 25 },
   { onSnapshot: (docs) => render(docs) });
 ```
 
-Storage - `createStorageClient` from `@frostbase-dev/storage/client`, same
+Storage - `createStorageClient` from `@flarebase/storage/client`, same
 `baseUrl`/`getToken` pattern; `upload()` handles multipart above 100 MB.
 
 Everything is also plain HTTP - no SDK is required. The per-project OpenAPI
@@ -177,7 +177,7 @@ routes.
 - Never hand-edit `worker-configuration.d.ts`; rerun `npx wrangler types`.
 - Rerunning `flarebase add` is safe; running it with no argument lists the
   installable agents (`auth`, `db`, `storage`).
-- Pin an agent version with `FLAREBASE_DB_SPEC=@frostbase-dev/db@x.y.z
+- Pin an agent version with `FLAREBASE_DB_SPEC=@flarebase/db@x.y.z
   flarebase add db` (same pattern for auth and storage).
 - Demo projects are throwaway: unguessable-id access, capped, erased in ~30
   days. Say so in your handoff to the user.

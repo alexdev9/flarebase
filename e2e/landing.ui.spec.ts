@@ -40,7 +40,7 @@ test.describe('landing page (frontend)', () => {
 
 		await expect(page.getByRole('heading', { name: 'Or let your agent do it' })).toBeVisible();
 		await expect(page.getByTestId('install-command')).toContainText(
-			'npx @frostbase-dev/cli init my-backend'
+			'npx @flarebase/cli init my-backend'
 		);
 		await expect(page.getByTestId('agent-prompt')).toContainText(
 			'Read flarebase.dev/agents.md and set up Flarebase in this project'

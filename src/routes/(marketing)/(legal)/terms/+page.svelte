@@ -34,10 +34,8 @@
 <p>
 	The Service is the hosted demo and console at flarebase.dev. The Flarebase software itself is
 	separately licensed under the
-	<a
-		href="https://github.com/alexdev9/flarebase/blob/main/LICENSE"
-		target="_blank"
-		rel="noreferrer">Apache License 2.0</a
+	<a href="https://github.com/alexdev9/flarebase/blob/main/LICENSE" target="_blank" rel="noreferrer"
+		>Apache License 2.0</a
 	>; these terms govern only your use of the hosted Service, not your use of the code.
 </p>
 

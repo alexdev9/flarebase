@@ -45,7 +45,7 @@ cd agents/db && npx tsc --noEmit && npm run test:unit
 - Storage primitive: buckets, objects, signed URLs, key rotation, inline/reconcile
 - Project copilot (chat route on the console Worker, calls both agents over service bindings) + analytics/chat demo mode
 - OpenAPI document generated from the same zod schemas the routes parse, rendered at the API reference page
-- CLI (`@frostbase-dev/cli`): `add` a primitive to a consumer's Worker by merging its manifest's wrangler fragment
+- CLI (`@flarebase/cli`): `add` a primitive to a consumer's Worker by merging its manifest's wrangler fragment
 - Self-host only: a fresh clone deploys with zero secrets; `DEMO_MODE` unset keeps the console private
 
 ## Architecture & Data Flow
@@ -80,7 +80,7 @@ types.
 | `agents/auth`    | `auth-agent`    | `AuthAgent`                                          |
 | `agents/db`      | `db-agent`    | `DbAgent` `DbCollection` `DbTable` `DbGateway` `DbView` |
 | `agents/storage` | `storage-agent` | `StorageAgent` `StorageBucket`                       |
-| `cli`            | none            | `@frostbase-dev/cli`, runs on a consumer's machine  |
+| `cli`            | none            | `@flarebase/cli`, runs on a consumer's machine  |
 
 **Never import runtime code or generated Worker types across those
 boundaries.** Shared DTOs are deliberately copied — `src/lib/agents.ts` mirrors

@@ -1,5 +1,5 @@
 /**
- * Publish build for `@frostbase-dev/storage`.
+ * Publish build for `@flarebase/storage`.
  *
  * Emits `dist/` from `src/` only. Deliberately left out of the published
  * package:

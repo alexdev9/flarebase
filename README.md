@@ -89,8 +89,7 @@ Prefer buttons? One per Worker, same order as `deploy:all`:
 
 ## Add the agents to a Worker you already have
 
-The console is optional — each agent is a normal npm package (published upstream
-as `@frostbase-dev/*`):
+The console is optional — each agent is a normal npm package:
 
 ```bash
 flarebase init my-backend   # scaffolds a Worker with auth
@@ -177,7 +176,7 @@ if (!config.get('signupsOpen')) {
 Buckets of files with per-bucket access modes:
 
 ```ts
-import { createStorageClient } from '@frostbase-dev/storage/client';
+import { createStorageClient } from '@flarebase/storage/client';
 
 const storage = createStorageClient({
 	baseUrl: 'https://<your-console>/api/projects/<project-id>/storage',
@@ -199,9 +198,9 @@ With no user to relay — a cron, queue consumer, or webhook — mint a
 page). Each agent ships an `./admin` client over it:
 
 ```ts
-import { createDbAdmin } from '@frostbase-dev/db/admin';
-import { createAuthAdmin } from '@frostbase-dev/auth/admin';
-import { createStorageAdmin } from '@frostbase-dev/storage/admin';
+import { createDbAdmin } from '@flarebase/db/admin';
+import { createAuthAdmin } from '@flarebase/auth/admin';
+import { createStorageAdmin } from '@flarebase/storage/admin';
 
 const db = createDbAdmin(); // url, project, and key from the environment
 const post = await db.collection('posts').get(id);

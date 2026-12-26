@@ -1,5 +1,5 @@
 /**
- * Worker entrypoint for a Worker that hosts `@frostbase-dev/db`.
+ * Worker entrypoint for a Worker that hosts `@flarebase/db`.
  *
  * Copy this to the file your `wrangler.jsonc` names as `main`.
  *
@@ -8,13 +8,13 @@
  * how the bindings resolve. The default export is the fetch handler that
  * routes `/agents/db-agent/<projectId>/...` to the right instances.
  *
- * Already have a default export (for example from `@frostbase-dev/auth`)?
+ * Already have a default export (for example from `@flarebase/auth`)?
  * Re-export only the classes - the existing agent handler routes to any
  * Durable Object binding by name:
  *
- *   export { DbAgent, DbCollection } from '@frostbase-dev/db';
+ *   export { DbAgent, DbCollection } from '@flarebase/db';
  */
-export { DbAgent, DbCollection, default } from '@frostbase-dev/db';
+export { DbAgent, DbCollection, default } from '@flarebase/db';
 
 /**
  * Compile-time check that your generated `Env` carries the bindings the agent
@@ -23,5 +23,5 @@ export { DbAgent, DbCollection, default } from '@frostbase-dev/db';
  *
  * Run `npx wrangler types` after editing `wrangler.jsonc` to regenerate `Env`.
  */
-import type { AssertDbAgentEnv } from '@frostbase-dev/db';
+import type { AssertDbAgentEnv } from '@flarebase/db';
 export type _DbAgentBindings = AssertDbAgentEnv<Env>;

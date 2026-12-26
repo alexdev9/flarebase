@@ -1,5 +1,5 @@
 {
-	"name": "@frostbase-dev/auth",
+	"name": "@flarebase/auth",
 	"version": "0.7.6",
 	"description": "Better Auth on a Cloudflare Durable Object, one instance per project - the auth primitive behind Flarebase.",
 	"license": "Apache-2.0",

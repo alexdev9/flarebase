@@ -1,4 +1,4 @@
-# @frostbase-dev/storage
+# @flarebase/storage
 
 Object storage on Cloudflare R2 - buckets of files with per-bucket access
 modes, served through your worker with a sorted, pageable index. The storage
@@ -14,7 +14,7 @@ serves downloads with `Range`, conditional requests, and edge caching.
 ## Install
 
 ```sh
-npx @frostbase-dev/cli add storage
+npx @flarebase/cli add storage
 ```
 
 The CLI installs this package, merges `template/wrangler-fragment.jsonc` into

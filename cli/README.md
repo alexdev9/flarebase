@@ -1,10 +1,10 @@
-# @frostbase-dev/cli
+# @flarebase/cli
 
 Scaffold and deploy a [Flarebase](https://github.com/alexdev9/flarebase)
 backend on your own Cloudflare account.
 
 ```bash
-npm install -g @frostbase-dev/cli
+npm install -g @flarebase/cli
 
 flarebase init my-backend
 cd my-backend
@@ -37,7 +37,7 @@ UI; cross-origin requests from unlisted origins get an explicit 403
 
 Available agents today: `auth` and `db`.
 
-To pin a version: `FLAREBASE_DB_SPEC=@frostbase-dev/db@0.1.3
+To pin a version: `FLAREBASE_DB_SPEC=@flarebase/db@0.1.3
 flarebase add db` (and `FLAREBASE_AUTH_SPEC` for auth).
 
 ## Notes

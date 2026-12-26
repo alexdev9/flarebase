@@ -14,9 +14,9 @@ Flarebase is agent-first: every backend primitive ships as a versioned npm packa
 ## Source
 
 - [GitHub](https://github.com/alexdev9/flarebase): the whole repository, including both agents and the CLI.
-- [@frostbase-dev/auth](https://www.npmjs.com/package/@frostbase-dev/auth): Better Auth in a per-project Durable Object.
-- [@frostbase-dev/db](https://www.npmjs.com/package/@frostbase-dev/db): documents and typed SQL tables, both with live queries.
-- [@frostbase-dev/cli](https://www.npmjs.com/package/@frostbase-dev/cli): `init`, `add <agent>`, `deploy`, `schema`.
+- [@flarebase/auth](https://www.npmjs.com/package/@flarebase/auth): Better Auth in a per-project Durable Object.
+- [@flarebase/db](https://www.npmjs.com/package/@flarebase/db): documents and typed SQL tables, both with live queries.
+- [@flarebase/cli](https://www.npmjs.com/package/@flarebase/cli): `init`, `add <agent>`, `deploy`, `schema`.
 
 ## Optional
 

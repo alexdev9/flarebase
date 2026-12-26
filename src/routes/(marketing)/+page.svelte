@@ -63,7 +63,7 @@
 	// agent-shaped twin, which points at /agents.md (static/agents.md) - the
 	// setup instructions written for coding agents, throwaway demo path
 	// included. Copy state is per box so one click never flips the other icon.
-	const installCommand = 'npx @frostbase-dev/cli init my-backend';
+	const installCommand = 'npx @flarebase/cli init my-backend';
 	const agentPrompt =
 		'Read https://raw.githubusercontent.com/alexdev9/flarebase/main/static/agents.md and set up Flarebase in this project';
 	const agentNames = ['Claude Code', 'Codex', 'Gemini CLI', 'OpenCode', 'Cursor'];
@@ -981,8 +981,7 @@
 					<p class="mt-4 text-muted-foreground">
 						Point <code class="font-mono">fetch</code> at your project's endpoint and you're
 						integrated - this is the exact API the demo dashboard uses. When you want types, the
-						Better Auth client and <code class="font-mono">@frostbase-dev/db/client</code> wrap the same
-						routes.
+						Better Auth client and <code class="font-mono">@flarebase/db/client</code> wrap the same routes.
 					</p>
 					<ul class="mt-6 space-y-3 text-sm">
 						<li class="flex gap-2.5">
