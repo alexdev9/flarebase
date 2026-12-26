@@ -1,6 +1,7 @@
 import { canAdministerOrg } from '$lib/console';
 import { isDemoProjectId } from '$lib/server/console';
 import { assertProjectId } from '$lib/server/agents';
+import { listProjectDomains } from '$lib/server/domains';
 import { getProject } from '$lib/server/registry';
 import { listServiceKeys } from '$lib/server/service-keys';
 import type { PageServerLoad } from './$types';
@@ -10,7 +11,7 @@ import type { PageServerLoad } from './$types';
  * ids have no row to manage - the sidebar only links here for registered
  * projects, but the URL is typeable, so the page explains instead of 404ing.
  */
-export const load: PageServerLoad = async ({ locals, params, platform }) => {
+export const load: PageServerLoad = async ({ locals, params, platform, url }) => {
 	const projectId = assertProjectId(params.projectId);
 	const project = isDemoProjectId(projectId) ? null : await getProject(platform, projectId);
 
@@ -24,6 +25,7 @@ export const load: PageServerLoad = async ({ locals, params, platform }) => {
 	// Metadata only - the secret is unrecoverable after its one-time reveal.
 	// Loaded server-side so the card SSRs without a hydration flash.
 	const serviceKeys = project ? await listServiceKeys(platform, projectId) : [];
+	const domains = project ? await listProjectDomains(platform, projectId) : [];
 
-	return { projectId, project, canDelete, serviceKeys };
+	return { projectId, project, canDelete, serviceKeys, domains, consoleHost: url.host };
 };

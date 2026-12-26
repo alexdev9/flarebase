@@ -60,10 +60,15 @@ export interface OpenApiOptions {
 	projectId: string;
 	/** Origin the document should address, e.g. https://console.example.com */
 	origin: string;
+	/** Base URL override for a custom domain, whose root IS the project API. */
+	base?: string;
 }
 
-export function buildOpenApiDocument({ projectId, origin }: OpenApiOptions) {
-	const base = `${origin}/api/projects/${projectId}`;
+export function buildOpenApiDocument({ projectId, origin, base: baseOverride }: OpenApiOptions) {
+	const base = baseOverride ?? `${origin}/api/projects/${projectId}`;
+	// A custom domain serves the public product API only - console endpoints
+	// (/branches, /domains) live on the console host, not under this base.
+	const modules = baseOverride ? MODULES.filter((module) => module !== consoleOpenApi) : MODULES;
 
 	return {
 		openapi: '3.1.0',
@@ -82,7 +87,7 @@ export function buildOpenApiDocument({ projectId, origin }: OpenApiOptions) {
 			].join('\n')
 		},
 		servers: [{ url: base, description: 'This project' }],
-		tags: MODULES.flatMap((module) => module.tags),
+		tags: modules.flatMap((module) => module.tags),
 		components: {
 			schemas: buildComponents(),
 			securitySchemes: {
@@ -116,6 +121,6 @@ export function buildOpenApiDocument({ projectId, origin }: OpenApiOptions) {
 				}
 			}
 		},
-		paths: Object.assign({}, ...MODULES.map((module) => module.paths)) as Record<string, unknown>
+		paths: Object.assign({}, ...modules.map((module) => module.paths)) as Record<string, unknown>
 	};
 }

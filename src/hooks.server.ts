@@ -7,9 +7,11 @@ import {
 	RESERVED_PROJECT_IDS
 } from '$lib/console';
 import { projectIdSchema } from '$lib/schemas/auth';
+import { normalizeHostname } from '$lib/schemas/domains';
 import { agentFetcher, agentUrl, serverError } from '$lib/server/agents';
 import { isDemoMode, isDemoProjectId, resolveConsoleIdentity } from '$lib/server/console';
 import { guardConsoleClaim } from '$lib/server/console-setup';
+import { handleCustomDomainRequest, resolveProjectByDomain } from '$lib/server/domains';
 import { isServiceKeySurface, verifyServiceKey } from '$lib/server/service-keys';
 import {
 	getProjectOwnership,
@@ -181,8 +183,30 @@ const documentCacheHandle: Handle = async ({ event, resolve }) => {
 	return response;
 };
 
+/**
+ * Resolves a custom domain Host to its project once per request. Runs after
+ * the rate limiter (its D1 lookup must never be driven by unthrottled traffic)
+ * and before the guard (which serves it).
+ */
+const customDomainHandle: Handle = async ({ event, resolve }) => {
+	event.locals.customDomainProjectId = await resolveProjectByDomain(
+		event.platform,
+		event.url.hostname
+	);
+	return resolve(event);
+};
+
 const apiRateLimitHandle: Handle = async ({ event, resolve }) => {
-	const limited = event.url.pathname === '/api' || event.url.pathname.startsWith('/api/');
+	const limited =
+		event.url.pathname === '/api' ||
+		event.url.pathname.startsWith('/api/') ||
+		// Any real hostname may be a custom domain - the Host has to be looked up
+		// in D1 to know - so limit BEFORE that lookup. Otherwise an attacker
+		// rotating Host values drives one D1 read per request, unlimited. The
+		// lookup itself skips localhost/IP hosts (never custom domains), and this
+		// branch mirrors that: dev/e2e console traffic on localhost stays on the
+		// /api-only rule.
+		normalizeHostname(event.url.hostname) !== null;
 	if (limited) {
 		const limiter = event.platform?.env?.API_RATE_LIMITER;
 
@@ -410,6 +434,18 @@ const consoleGuardHandle: Handle = async ({ event, resolve }) => {
 	// reused below so the service-key surface check agrees with it.
 	const segments = routedSegments(event.url.pathname);
 	const routedPath = `/${segments.join('/')}`;
+
+	// A registered custom domain addresses one project's PUBLIC API only
+	// (`/auth`, `/db`, `/storage`, `/functions`, `/config`, `/openapi.json`) -
+	// the console and every operator surface stay on the console host.
+	const customDomainProjectId = event.locals.customDomainProjectId;
+	if (customDomainProjectId) {
+		if (!(await publicProjectReachable(event, customDomainProjectId))) {
+			return Response.json({ error: 'not found' }, { status: 404 });
+		}
+		return handleCustomDomainRequest(event, customDomainProjectId, segments);
+	}
+
 	const access = classifyAccess(segments);
 	if (access.scope === 'open') {
 		// Public still has to mean "public surface of a project that exists".
@@ -697,6 +733,7 @@ export const handle = sequence(
 	// is a document too, and a cached one keeps pointing at a dead module graph.
 	documentCacheHandle,
 	apiRateLimitHandle,
+	customDomainHandle,
 	// Must precede applicationHandle: that one forwards /agents/* straight to
 	// the agent worker, so the guard is the last chance to reject.
 	consoleGuardHandle,

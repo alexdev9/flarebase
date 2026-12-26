@@ -44,6 +44,16 @@ const baseUrl = 'https://<your-console>/api/projects/<project-id>';
 Add your app's origin under **Authentication → Sign-in methods → Authorized
 domains** — that list is the CSRF allowlist, and an unlisted origin gets a 403.
 
+### Custom domain
+
+Point the project at your own hostname instead of the `/api/projects/<id>` base:
+attach the hostname to the console Worker (Cloudflare dashboard → Workers →
+Domains & Routes, or a Cloudflare for SaaS custom hostname for a customer-owned
+domain), then add it under **Project settings → Custom domain**. The domain's
+root serves the project's public API — `/auth/*`, `/db/*`, `/storage/*`,
+`/functions/*`, `/config`, `/openapi.json` — so your app uses
+`https://api.example.com/auth` and friends. Operator routes stay on the console.
+
 For a server credential, from the CLI:
 
 ```bash

@@ -10,6 +10,7 @@ import type { RegistryProject } from '$lib/agents';
 import type { ProjectScope } from './project-scope';
 import { getDb } from '$lib/server/db';
 import { project, projectAgent } from '$lib/server/db/schema';
+import { deleteProjectDomains } from '$lib/server/domains';
 import { deleteProjectServiceKeys } from '$lib/server/service-keys';
 import { requireAgent } from '$lib/server/agents';
 import { projectIdSchema } from '$lib/schemas/auth';
@@ -622,6 +623,9 @@ export async function deleteProject(
 	// Service keys die with their project - per member of the family, since a
 	// key is scoped to exactly one registry row rather than to a root.
 	for (const member of family) await deleteProjectServiceKeys(platform, member);
+	// Custom domains die with their project too - a stale row would route the
+	// hostname to a project the guard now refuses (and block it from a new one).
+	for (const member of family) await deleteProjectDomains(platform, member);
 
 	failures.push(...(await eraseProjectData(platform, projectId)));
 	if (failures.length) {

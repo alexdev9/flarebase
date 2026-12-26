@@ -1,5 +1,10 @@
 import { projectBranchesSchema, registryProjectSchema } from '$lib/agents';
 import { createBranchSchema } from '$lib/schemas/auth';
+import {
+	createProjectDomainSchema,
+	projectDomainSchema,
+	projectDomainsSchema
+} from '$lib/schemas/domains';
 import { jsonBody, jsonResponse, ref, UNAUTHORIZED, type AgentOpenApiModule } from './shared';
 
 /**
@@ -15,7 +20,14 @@ const CONSOLE_TAG = 'Console';
 export const consoleOpenApi: AgentOpenApiModule = {
 	// The Console tag is declared by the auth module; this module only adds to it.
 	tags: [],
-	schemas: [registryProjectSchema, projectBranchesSchema, createBranchSchema],
+	schemas: [
+		registryProjectSchema,
+		projectBranchesSchema,
+		createBranchSchema,
+		createProjectDomainSchema,
+		projectDomainSchema,
+		projectDomainsSchema
+	],
 	paths: {
 		'/branches': {
 			get: {
@@ -56,6 +68,76 @@ export const consoleOpenApi: AgentOpenApiModule = {
 					'401': UNAUTHORIZED,
 					'404': { description: 'No such root project.' },
 					'409': { description: 'That branch already exists.' }
+				}
+			}
+		},
+		'/domains': {
+			get: {
+				tags: [CONSOLE_TAG],
+				summary: 'List custom domains',
+				description:
+					"Hostnames routed to this project. A custom domain serves the project's public API at its root: `/auth/*`, `/db/*`, `/storage/*`, `/functions/*`, `/config` and `/openapi.json`. Operator routes stay on the console.",
+				security: [{ sessionCookie: [] }],
+				responses: {
+					'200': jsonResponse(projectDomainsSchema, 'The domains.'),
+					'401': UNAUTHORIZED
+				}
+			},
+			post: {
+				tags: [CONSOLE_TAG],
+				summary: 'Add a custom domain',
+				description:
+					'Registers a hostname for this project. The hostname must already reach this console Worker (Cloudflare custom domain or Cloudflare for SaaS custom hostname).',
+				security: [{ sessionCookie: [] }],
+				requestBody: jsonBody(createProjectDomainSchema, 'The hostname to connect.'),
+				responses: {
+					'201': {
+						description: 'Domain connected.',
+						content: {
+							'application/json': {
+								schema: {
+									type: 'object',
+									properties: { domain: ref(projectDomainSchema) },
+									required: ['domain']
+								}
+							}
+						}
+					},
+					'400': { description: 'Invalid hostname, or it is the console hostname.' },
+					'401': UNAUTHORIZED,
+					'409': { description: 'That hostname is already connected to a project.' }
+				}
+			}
+		},
+		'/domains/{hostname}': {
+			delete: {
+				tags: [CONSOLE_TAG],
+				summary: 'Remove a custom domain',
+				description: 'Disconnects the hostname. Routing stops immediately.',
+				security: [{ sessionCookie: [] }],
+				parameters: [
+					{
+						name: 'hostname',
+						in: 'path',
+						required: true,
+						schema: { type: 'string' }
+					}
+				],
+				responses: {
+					'200': {
+						description: 'Domain removed.',
+						content: {
+							'application/json': {
+								schema: {
+									type: 'object',
+									properties: { deleted: { type: 'boolean' } },
+									required: ['deleted']
+								}
+							}
+						}
+					},
+					'401': UNAUTHORIZED,
+					'404': { description: 'No such domain on this project.' }
 				}
 			}
 		}

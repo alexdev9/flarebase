@@ -24,6 +24,12 @@ declare global {
 			 * key is a server credential and must never work from a browser.
 			 */
 			serviceKey: import('$lib/server/service-keys').ServiceKeyGrant | null;
+			/**
+			 * The project a registered custom domain resolves this request's Host to,
+			 * or null on the console host / an unregistered hostname. Resolved once
+			 * per request after the rate limiter and before the guard.
+			 */
+			customDomainProjectId: string | null;
 		}
 
 		interface Platform {

@@ -47,6 +47,25 @@ export const project = sqliteTable(
 export type ProjectRow = typeof project.$inferSelect;
 
 /**
+ * Custom domains: hostname -> project. The hostname is the primary key because
+ * it routes to exactly one project; the console Worker resolves it per request
+ * by Host header and serves that project's public API on it.
+ */
+export const projectDomain = sqliteTable(
+	'project_domain',
+	{
+		hostname: text('hostname').primaryKey(),
+		projectId: text('project_id').notNull(),
+		createdAt: integer('created_at', { mode: 'timestamp_ms' })
+			.notNull()
+			.default(sql`(unixepoch() * 1000)`)
+	},
+	(table) => [index('project_domain_project').on(table.projectId)]
+);
+
+export type ProjectDomainRow = typeof projectDomain.$inferSelect;
+
+/**
  * Append-only log of demo projects, written when the dashboard mints a
  * `demo-<hex>` id for an anonymous visitor. Demo Durable Objects self-erase
  * after DEMO_TTL_HOURS and their auth events age out of Analytics Engine after

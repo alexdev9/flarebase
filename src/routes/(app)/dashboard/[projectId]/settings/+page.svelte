@@ -6,7 +6,7 @@
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
-	import { Check, Copy, GitBranch, KeyRound, TriangleAlert } from '@lucide/svelte';
+	import { Check, Copy, GitBranch, Globe, KeyRound, TriangleAlert } from '@lucide/svelte';
 
 	let { data } = $props();
 
@@ -117,6 +117,58 @@
 			keyError = 'Could not reach the control plane.';
 		} finally {
 			keyBusy = false;
+		}
+	}
+
+	// Custom domains: the hostname is attached to this console Worker by the
+	// operator (Cloudflare custom domain / SaaS custom hostname); this table
+	// decides which project its public API routes to.
+	let domainInput = $state('');
+	let domainBusy = $state(false);
+	let domainError = $state<string | null>(null);
+
+	async function addDomain(event: SubmitEvent) {
+		event.preventDefault();
+		domainBusy = true;
+		domainError = null;
+		try {
+			const response = await fetch(`/api/projects/${data.projectId}/domains`, {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ hostname: domainInput.trim().toLowerCase() })
+			});
+			if (!response.ok) {
+				const body = (await response.json().catch(() => null)) as { error?: string } | null;
+				domainError = body?.error ?? 'Could not add the domain.';
+				return;
+			}
+			domainInput = '';
+			await invalidateAll();
+		} catch {
+			domainError = 'Could not reach the control plane.';
+		} finally {
+			domainBusy = false;
+		}
+	}
+
+	async function removeDomain(hostname: string) {
+		domainBusy = true;
+		domainError = null;
+		try {
+			const response = await fetch(
+				`/api/projects/${data.projectId}/domains/${encodeURIComponent(hostname)}`,
+				{ method: 'DELETE' }
+			);
+			if (!response.ok) {
+				const body = (await response.json().catch(() => null)) as { error?: string } | null;
+				domainError = body?.error ?? 'Could not remove the domain.';
+				return;
+			}
+			await invalidateAll();
+		} catch {
+			domainError = 'Could not reach the control plane.';
+		} finally {
+			domainBusy = false;
 		}
 	}
 
@@ -344,6 +396,69 @@
 				</form>
 				{#if keyError}
 					<p class="text-sm text-destructive" data-testid="service-key-error">{keyError}</p>
+				{/if}
+			</Card.Content>
+		</Card.Root>
+
+		<Card.Root data-testid="domains-card">
+			<Card.Header>
+				<Card.Title class="flex items-center gap-2 text-base">
+					<Globe class="h-4 w-4 text-primary" /> Custom domain
+				</Card.Title>
+				<Card.Description>
+					Serve this project's public API on your own hostname — <code>/auth</code>,
+					<code>/db</code>, <code>/storage</code>, <code>/functions</code>, <code>/config</code> and
+					<code>/openapi.json</code>. Operator routes stay on the console. Attach the hostname to
+					the console Worker first (<span class="font-mono">{data.consoleHost}</span> → Cloudflare → Workers
+					→ Domains &amp; Routes), then connect it here.
+				</Card.Description>
+			</Card.Header>
+			<Card.Content class="space-y-4">
+				{#if data.domains.length}
+					<ul class="divide-y rounded-md border" data-testid="domain-list">
+						{#each data.domains as entry (entry.hostname)}
+							<li class="flex flex-wrap items-center gap-3 px-3 py-2.5">
+								<div class="min-w-0 flex-1">
+									<p class="truncate font-mono text-sm">{entry.hostname}</p>
+									<p class="text-xs text-muted-foreground">
+										Connected {new Date(entry.createdAt).toLocaleDateString()}
+									</p>
+								</div>
+								<Button
+									variant="ghost"
+									size="sm"
+									class="text-destructive"
+									disabled={domainBusy}
+									onclick={() => removeDomain(entry.hostname)}
+									data-testid="remove-domain"
+								>
+									Remove
+								</Button>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+
+				<form class="flex flex-wrap items-end gap-3" onsubmit={addDomain}>
+					<div class="min-w-48 flex-1 space-y-1.5">
+						<!-- Not labelled "name": getByLabel('Name') on this page must stay
+						     unambiguous for the rename field. -->
+						<Label for="custom-domain" class="sr-only">Custom domain</Label>
+						<Input
+							id="custom-domain"
+							bind:value={domainInput}
+							placeholder="api.example.com"
+							required
+							maxlength={253}
+							data-testid="domain-input"
+						/>
+					</div>
+					<Button type="submit" variant="outline" disabled={domainBusy} data-testid="add-domain">
+						{domainBusy ? 'Working…' : 'Add domain'}
+					</Button>
+				</form>
+				{#if domainError}
+					<p class="text-sm text-destructive" data-testid="domain-error">{domainError}</p>
 				{/if}
 			</Card.Content>
 		</Card.Root>

@@ -54,7 +54,13 @@ const SCHEMA_STATEMENTS = [
 		last_used_at integer
 	)`,
 	`CREATE INDEX IF NOT EXISTS service_key_project ON service_key (project_id)`,
-	`CREATE INDEX IF NOT EXISTS service_key_hash ON service_key (key_hash)`
+	`CREATE INDEX IF NOT EXISTS service_key_hash ON service_key (key_hash)`,
+	`CREATE TABLE IF NOT EXISTS project_domain (
+		hostname text PRIMARY KEY NOT NULL,
+		project_id text NOT NULL,
+		created_at integer DEFAULT (unixepoch() * 1000) NOT NULL
+	)`,
+	`CREATE INDEX IF NOT EXISTS project_domain_project ON project_domain (project_id)`
 ];
 
 /**

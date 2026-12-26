@@ -37,3 +37,31 @@ export function agentProxyUrl(
 ): string {
 	return genericAgentProxyUrl(origin, AGENT_REGISTRY.auth, projectId, prefix, rest, search);
 }
+
+/**
+ * The public auth capability document. `authBaseUrl` is where the browser
+ * calls the auth API: `<console>/api/projects/<id>/auth` on the console host,
+ * `<origin>/auth` on a custom domain - so both routes share the endpoint list.
+ */
+export function authConfigResponse(
+	capabilities: Record<string, unknown>,
+	authBaseUrl: string
+): Response {
+	return Response.json(
+		{
+			...capabilities,
+			authBaseUrl,
+			endpoints: {
+				signUp: '/sign-up/email',
+				signIn: '/sign-in/email',
+				magicLink: '/sign-in/magic-link',
+				anonymous: '/sign-in/anonymous',
+				session: '/get-session',
+				signOut: '/sign-out',
+				requestPasswordReset: '/request-password-reset',
+				resetPassword: '/reset-password'
+			}
+		},
+		{ headers: { 'access-control-allow-origin': '*' } }
+	);
+}
