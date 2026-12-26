@@ -8,15 +8,16 @@
 @plugin '@tailwindcss/typography';
 
 /*
- * Frost palette on a cool "ice" paper ground.
- * Brand anchors: Glacier #2F8FE0 → oklch(0.6341 0.1498 248.54) (primary)
- *                ice     #22B3E8 → oklch(0.719 0.1357 229.56)
- *                deep    #2463EB → oklch(0.5459 0.2154 262.75)
+ * Fireside palette on a cool "ice" paper ground.
+ * Brand anchors: ember  #E76814 → oklch(0.6629 0.178 46.66) (primary)
+ *                flare  #DC8236 → oklch(0.6907 0.1415 57.01) (dark primary)
+ *                coal   #891A10 → oklch(0.4110 0.1476 29.86)
+ * The ember hex is duplicated in static/favicon.svg, static/brand/*.svg, the
+ * auth email button, and the login gradient - change them together.
  * Light mode sits on a cool off-white ground (hue ~240-250, chroma <=0.02)
  * instead of pure white; cards are *lighter* than the background so elevation
  * still reads on tinted paper. `accent` stays a *subtle* hover surface (shadcn
- * semantics), tinted cool - never a loud brand fill. Charts keep one warm
- * series (amber) so five series stay distinguishable on an all-blue brand.
+ * semantics), tinted cool - never a loud brand fill.
  */
 :root {
 	--background: oklch(0.976 0.006 240);
@@ -25,8 +26,8 @@
 	--card-foreground: oklch(0.16 0.014 255);
 	--popover: oklch(0.994 0.003 240);
 	--popover-foreground: oklch(0.16 0.014 255);
-	--primary: oklch(0.6341 0.1498 248.54);
-	--primary-foreground: oklch(1 0 0);
+	--primary: oklch(0.6629 0.178 46.66);
+	--primary-foreground: oklch(0.16 0.02 40);
 	--secondary: oklch(0.944 0.01 242);
 	--secondary-foreground: oklch(0.24 0.016 255);
 	--muted: oklch(0.946 0.009 242);
@@ -36,29 +37,29 @@
 	--destructive: oklch(0.577 0.245 27.325);
 	--border: oklch(0.895 0.012 245);
 	--input: oklch(0.895 0.012 245);
-	--ring: oklch(0.6341 0.1498 248.54);
-	--chart-1: oklch(0.6341 0.1498 248.54);
+	--ring: oklch(0.6629 0.178 46.66);
+	--chart-1: oklch(0.6629 0.178 46.66);
 	--chart-2: oklch(0.719 0.1357 229.56);
 	--chart-3: oklch(0.5459 0.2154 262.75);
 	--chart-4: oklch(0.35 0.07 260);
-	--chart-5: oklch(0.78 0.15 75);
+	--chart-5: oklch(0.6 0.16 305);
 	--radius: 0.625rem;
 	--sidebar: oklch(0.962 0.009 242);
 	--sidebar-foreground: oklch(0.16 0.014 255);
-	--sidebar-primary: oklch(0.6341 0.1498 248.54);
-	--sidebar-primary-foreground: oklch(1 0 0);
+	--sidebar-primary: oklch(0.6629 0.178 46.66);
+	--sidebar-primary-foreground: oklch(0.16 0.02 40);
 	--sidebar-accent: oklch(0.93 0.022 240);
 	--sidebar-accent-foreground: oklch(0.24 0.03 255);
 	--sidebar-border: oklch(0.895 0.012 245);
-	--sidebar-ring: oklch(0.6341 0.1498 248.54);
+	--sidebar-ring: oklch(0.6629 0.178 46.66);
 }
 
 /*
- * Dark frost: the same cool hue family as the light ground, pushed dark -
- * deep glacier-night rather than neutral gray. Cards lift further off the
+ * Dark mode: the same cool surfaces as the light ground, pushed dark - deep
+ * glacier-night rather than neutral gray. Cards lift further off the
  * background, muted text brightens for contrast, and borders are pale ice at
- * low alpha so hairlines stay cool. Primary brightens slightly so the accent
- * keeps its contrast on the darker ground.
+ * low alpha so hairlines stay cool. Primary switches to the lighter flare
+ * orange, paired with a dark foreground so buttons keep their contrast.
  */
 .dark {
 	--background: oklch(0.14 0.014 255);
@@ -67,8 +68,8 @@
 	--card-foreground: oklch(0.982 0.005 240);
 	--popover: oklch(0.205 0.018 255);
 	--popover-foreground: oklch(0.982 0.005 240);
-	--primary: oklch(0.68 0.145 246);
-	--primary-foreground: oklch(1 0 0);
+	--primary: oklch(0.6907 0.1415 57.01);
+	--primary-foreground: oklch(0.16 0.02 40);
 	--secondary: oklch(0.275 0.02 255);
 	--secondary-foreground: oklch(0.982 0.005 240);
 	--muted: oklch(0.268 0.018 255);
@@ -78,20 +79,20 @@
 	--destructive: oklch(0.704 0.191 22.216);
 	--border: oklch(0.93 0.03 240 / 12%);
 	--input: oklch(0.93 0.03 240 / 16%);
-	--ring: oklch(0.68 0.145 246);
-	--chart-1: oklch(0.68 0.145 246);
+	--ring: oklch(0.6907 0.1415 57.01);
+	--chart-1: oklch(0.6907 0.1415 57.01);
 	--chart-2: oklch(0.78 0.12 228);
 	--chart-3: oklch(0.62 0.19 262);
 	--chart-4: oklch(0.75 0.06 250);
-	--chart-5: oklch(0.8 0.14 75);
+	--chart-5: oklch(0.72 0.14 305);
 	--sidebar: oklch(0.185 0.016 255);
 	--sidebar-foreground: oklch(0.982 0.005 240);
-	--sidebar-primary: oklch(0.68 0.145 246);
-	--sidebar-primary-foreground: oklch(1 0 0);
+	--sidebar-primary: oklch(0.6907 0.1415 57.01);
+	--sidebar-primary-foreground: oklch(0.16 0.02 40);
 	--sidebar-accent: oklch(0.3 0.035 250);
 	--sidebar-accent-foreground: oklch(0.985 0.008 240);
 	--sidebar-border: oklch(0.93 0.03 240 / 12%);
-	--sidebar-ring: oklch(0.68 0.145 246);
+	--sidebar-ring: oklch(0.6907 0.1415 57.01);
 }
 
 @theme inline {

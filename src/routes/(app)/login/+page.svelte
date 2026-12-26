@@ -583,7 +583,7 @@
 
 					<Button
 						type="submit"
-						class="w-full bg-linear-to-b from-[oklch(0.67_0.148_246)] to-[oklch(0.6_0.152_251)] shadow-[0_1px_2px_oklch(0.45_0.14_252/35%),0_4px_18px_-6px_oklch(0.6341_0.1498_248.54/50%),inset_0_1px_0_oklch(1_0_0/22%)] transition-[filter] hover:brightness-105"
+						class="w-full bg-linear-to-b from-[oklch(0.7_0.17_52)] to-[oklch(0.62_0.18_40)] shadow-[0_1px_2px_oklch(0.45_0.14_40/35%),0_4px_18px_-6px_oklch(0.6629_0.178_46.66/50%),inset_0_1px_0_oklch(1_0_0/22%)] transition-[filter] hover:brightness-105"
 						disabled={submitting}
 						data-testid="console-submit"
 					>

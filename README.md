@@ -37,8 +37,8 @@ const baseUrl = 'https://<your-console>/api/projects/<project-id>';
 // auth -> `${baseUrl}/auth`   db -> `${baseUrl}/db`
 ```
 
-Add your app's origin under the project's **Settings** — that list is the CSRF
-allowlist, and an unlisted origin gets a 403.
+Add your app's origin under **Authentication → Sign-in methods → Authorized
+domains** — that list is the CSRF allowlist, and an unlisted origin gets a 403.
 
 For a server credential, from the CLI:
 
@@ -75,11 +75,11 @@ console you do not own.
 
 Everything else is optional and degrades cleanly when absent:
 
-- **Storage** needs R2 — create a bucket and add the `BUCKET` binding
-  described in `agents/storage/wrangler.jsonc`.
+- **Storage** needs R2 — enable it, then add an `r2_buckets` binding for
+  `BUCKET` (see `agents/storage/template/wrangler-fragment.jsonc`).
 - **Auth-event charts** need Analytics Engine, a free dashboard toggle; then
-  add the two lines shown in `agents/auth/wrangler.jsonc`.
-- Google/GitHub sign-in, email, and Sentry are opt-in secrets.
+  add the two blocks shown in `agents/auth/wrangler.jsonc`.
+- Google/GitHub sign-in, email, and Sentry are opt-in configuration.
 
 Prefer buttons? One per Worker, same order as `deploy:all`:
 [auth](https://deploy.workers.cloudflare.com/?url=https://github.com/alexdev9/flarebase/tree/main/agents/auth) ·
