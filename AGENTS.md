@@ -15,7 +15,7 @@ that only matter inside it. Read that one before changing an agent.
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | auth :8788, db :8789, storage :8791, web :5173 (runs every project) |
+| `npm run dev` | auth :8788, db :8789, storage :8791, functions :8792, web :5173 (runs every project) |
 | `npm run check` | `svelte-kit sync && svelte-check` |
 | `npm run lint` | prettier + eslint (cached) |
 | `npm run format` | prettier write |
@@ -148,7 +148,7 @@ service binding the console already authorized. No agent ever sees the bearer.
 
 ## Where Things Live
 
-- `src/routes/(app)/dashboard/` — console screens (`[projectId]/db|auth|storage|config|api|settings`); `(marketing)` is the public site; `src/routes/api/` holds the console-side proxy routes (`projects/[projectId]/*`, `cli`, `console`, `registry`).
+- `src/routes/(app)/dashboard/` — console screens (`[projectId]/db|auth|storage|functions|config|api|settings`); `(marketing)` is the public site; `src/routes/api/` holds the console-side proxy routes (`projects/[projectId]/*`, `cli`, `console`, `registry`).
 - `src/lib/server/` — registry (D1), console identity/setup, service keys, agent fetch helpers (`agents.ts`), copilot, crawler, project scope.
 - `src/lib/agent-registry.ts` — the single registry of agents (manifest imports, proxy prefixes, route access). `src/lib/agents.ts` — mirrored agent DTO types.
 - `src/lib/openapi/` — per-agent OpenAPI modules (`auth`, `db`, `storage`, `console`, `shared`, `index`); `src/lib/schemas/` — zod schemas shared by routes and OpenAPI.

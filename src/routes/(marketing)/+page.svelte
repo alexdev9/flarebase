@@ -29,6 +29,7 @@
 		Star,
 		Boxes,
 		HardDrive,
+		Zap,
 		Minus
 	} from '@lucide/svelte';
 
@@ -172,6 +173,7 @@
 		{ icon: KeyRound, name: 'Auth', live: true },
 		{ icon: Database, name: 'Database', live: true },
 		{ icon: HardDrive, name: 'Storage', live: true },
+		{ icon: Zap, name: 'Functions', live: true },
 		{ icon: Radio, name: 'Realtime', live: true }
 	];
 
@@ -423,7 +425,7 @@
 								class="mx-auto flex w-fit items-center gap-4 rounded-full border bg-muted p-1 pl-4 shadow-md shadow-zinc-950/5 transition-colors hover:bg-muted/70 dark:border-t-white/5 dark:shadow-zinc-950"
 							>
 								<span class="text-sm text-foreground"
-									>Auth + Database are live · open source on GitHub</span
+									>Auth + Database + Storage + Functions are live · open source on GitHub</span
 								>
 								<span
 									class="block h-4 w-0.5 border-l bg-background dark:border-background dark:bg-zinc-700"

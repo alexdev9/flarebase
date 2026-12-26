@@ -2,9 +2,9 @@
 
 You are a coding agent setting up Flarebase for a user. Flarebase is an
 open-source Firebase alternative that runs on Cloudflare: auth (Better Auth),
-a realtime document database plus typed SQL tables, object storage, and remote
-config. Every project gets its own Durable Objects, so tenants are isolated by
-architecture.
+a realtime document database plus typed SQL tables, object storage, edge
+functions on Dynamic Workers, and remote config. Every project gets its own
+Durable Objects, so tenants are isolated by architecture.
 
 Pick ONE path, then run the Verify step for it.
 
@@ -41,7 +41,8 @@ dashboard for their demo project and updates live as your code writes data.
 
 Demo limits, tell the user these: data is capped, erased after ~30 days, and
 reachable by anyone who knows the id. Never put real user data in a demo
-project; graduate to Path B or C instead.
+project; graduate to Path B or C instead. Edge functions are not available on
+demo projects (they refuse every invoke path).
 
 ### Verify (Path A)
 
@@ -85,6 +86,7 @@ flarebase init my-backend        # scaffolds a Worker, installs the auth agent
 cd my-backend
 flarebase add db                 # optional: documents, SQL tables, live queries
 flarebase add storage            # optional: object storage on R2
+flarebase add functions          # optional: edge functions on Dynamic Workers (Workers Paid plan)
 npx wrangler login               # first time only
 flarebase deploy                 # prints the deployed URL
 ```
@@ -103,6 +105,7 @@ provisions it:
 Auth     https://<worker>.workers.dev/agents/flarebase-auth-agent/<project>/api/auth
 Database https://<worker>.workers.dev/agents/flarebase-db-agent/<project>
 Storage  https://<worker>.workers.dev/agents/flarebase-storage-agent/<project>
+Functions https://<worker>.workers.dev/agents/flarebase-functions-agent/<project>
 ```
 
 No secrets are required: each project generates its own signing key. Sign-in
@@ -166,6 +169,12 @@ posts.subscribe({ orderBy: [{ field: 'votes', direction: 'desc' }], limit: 25 },
 Storage - `createStorageClient` from `@flarebase/storage/client`, same
 `baseUrl`/`getToken` pattern; `upload()` handles multipart above 100 MB.
 
+Functions - `FunctionsClient` from `@flarebase/functions/client`, same
+`baseUrl`/`getToken` pattern; `invoke('name', init)` streams the function's
+response back. Deploy from the console or `flarebase functions deploy <file>`
+(the CLI bundles TypeScript and npm dependencies); set `--no-verify-jwt` for
+webhooks that verify their own signatures.
+
 Everything is also plain HTTP - no SDK is required. The per-project OpenAPI
 document is the complete, machine-readable contract; prefer it over guessing
 routes.
@@ -176,9 +185,9 @@ routes.
   Cloudflare account.
 - Never hand-edit `worker-configuration.d.ts`; rerun `npx wrangler types`.
 - Rerunning `flarebase add` is safe; running it with no argument lists the
-  installable agents (`auth`, `db`, `storage`).
+  installable agents (`auth`, `db`, `storage`, `functions`).
 - Pin an agent version with `FLAREBASE_DB_SPEC=@flarebase/db@x.y.z
-  flarebase add db` (same pattern for auth and storage).
+  flarebase add db` (same pattern for auth, storage, and functions).
 - Demo projects are throwaway: unguessable-id access, capped, erased in ~30
   days. Say so in your handoff to the user.
 

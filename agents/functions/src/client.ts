@@ -38,12 +38,17 @@ export class FunctionsClient {
 		const headers = new Headers(init.headers);
 		if (token) headers.set('authorization', `Bearer ${token}`);
 		const fetcher = this.options.fetch ?? fetch;
-		return fetcher(
-			`${this.options.baseUrl.replace(/\/$/, '')}/functions/${encodeURIComponent(name)}`,
-			{
-				...init,
-				headers
-			}
-		);
+		// Both documented bases are accepted: the direct agent base
+		// (`.../agents/<worker>/<project>`) needs `/functions/` appended, while
+		// the console proxy base (`.../api/projects/<project>/functions`)
+		// already ends with it.
+		const base = this.options.baseUrl.replace(/\/$/, '');
+		const url = base.endsWith('/functions')
+			? `${base}/${encodeURIComponent(name)}`
+			: `${base}/functions/${encodeURIComponent(name)}`;
+		return fetcher(url, {
+			...init,
+			headers
+		});
 	}
 }

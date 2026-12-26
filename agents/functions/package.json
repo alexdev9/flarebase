@@ -51,7 +51,7 @@
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
 		"typecheck": "tsc --noEmit",
-		"test:unit": "node --import tsx --test src/route-access.unit.test.ts src/prelude.unit.test.ts src/version.unit.test.ts",
+		"test:unit": "node --import tsx --test src/route-access.unit.test.ts src/prelude.unit.test.ts src/version.unit.test.ts src/client.unit.test.ts",
 		"prepublishOnly": "npm run build",
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev --env local --persist-to=../../.wrangler/state/ --ip 0.0.0.0 --port 8792 --inspector-port 9236",

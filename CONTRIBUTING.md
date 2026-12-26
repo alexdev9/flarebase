@@ -12,8 +12,9 @@ npm run dev
 No secrets to configure: each project generates its own signing key on first
 start and keeps it in its own Durable Object storage.
 
-That starts the auth agent on `:8788`, the db agent on `:8789`, and the
-dashboard on `:5173`. Open `http://localhost:5173/dashboard`.
+That starts the auth agent on `:8788`, the db agent on `:8789`, the storage
+agent on `:8791`, the functions agent on `:8792`, and the dashboard on
+`:5173`. Open `http://localhost:5173/dashboard`.
 
 Local development runs with `DEMO_MODE=true`, so you get a throwaway project
 without signing in. To exercise the real self-hosted path, unset it in
@@ -28,9 +29,9 @@ npm test        # full Playwright suite
 ```
 
 All three run in CI and all three must pass. The e2e suite boots a
-production-mirroring stack - the built SvelteKit worker on `:8797` plus both
-agents on `:8798` and `:8799`, all in real workerd, with real service
-bindings and Durable Object SQLite. It takes a few minutes and it is the check
+production-mirroring stack - the built SvelteKit worker on `:8797` plus all
+four agents on `:8798`, `:8799`, `:8801`, and `:8802`, all in real workerd,
+with real service bindings and Durable Object SQLite. It takes a few minutes and it is the check
 that actually catches things.
 
 One gotcha: `npm run build` writes the bundled Worker to `.svelte-kit/cloudflare/`,
@@ -45,6 +46,8 @@ parity, rules, ULIDs):
 ```bash
 cd agents/auth && npx tsc --noEmit
 cd agents/db && npx tsc --noEmit && npm run test:unit
+cd agents/storage && npx tsc --noEmit && npm run test:unit
+cd agents/functions && npx tsc --noEmit && npm run test:unit
 ```
 
 ## Repository shape
@@ -52,12 +55,14 @@ cd agents/db && npx tsc --noEmit && npm run test:unit
 Separate npm projects with separate Wrangler configs and separate generated
 `Env` types:
 
-| Path          | Worker                 | What it is                                                   |
-| ------------- | ---------------------- | ------------------------------------------------------------ |
-| `/`           | web                    | SvelteKit dashboard and marketing site                       |
-| `agents/auth` | `flarebase-auth-agent` | `FlarebaseAuthAgent` DO - Better Auth per project            |
-| `agents/db`   | `flarebase-db-agent`   | `FlarebaseDbAgent` + `FlarebaseDbCollection` DOs - documents |
-| `cli`         | none                   | `@flarebase/cli`, runs on a consumer's machine               |
+| Path               | Worker                      | What it is                                                   |
+| ------------------ | --------------------------- | ------------------------------------------------------------ |
+| `/`                | web                         | SvelteKit dashboard and marketing site                       |
+| `agents/auth`      | `flarebase-auth-agent`      | `FlarebaseAuthAgent` DO - Better Auth per project            |
+| `agents/db`        | `flarebase-db-agent`        | `FlarebaseDbAgent` + `FlarebaseDbCollection` DOs - documents |
+| `agents/storage`   | `flarebase-storage-agent`   | buckets + objects on R2, object index in DOs                 |
+| `agents/functions` | `flarebase-functions-agent` | `FlarebaseFunctionsAgent` DO - Dynamic Worker edge functions |
+| `cli`              | none                        | `@flarebase/cli`, runs on a consumer's machine               |
 
 **Never import runtime code or generated Worker types across those
 boundaries.** Shared DTOs are deliberately copied - `src/lib/agents.ts`

@@ -27,6 +27,9 @@ isolation by architecture, not by a `WHERE` clause.
   flipped without shipping a release.
 - **Storage** — buckets of files on R2: public/auth/owner access modes,
   signed URLs, multipart uploads, a file browser in the console.
+- **Functions** — edge functions on Cloudflare Dynamic Workers: deploy a
+  JavaScript bundle per function (dashboard or CLI), invoke it over HTTP, with
+  project env and a per-function JWT gate.
 
 Run the whole stack on your own Cloudflare account.
 
@@ -35,6 +38,7 @@ Point your app at a project:
 ```ts
 const baseUrl = 'https://<your-console>/api/projects/<project-id>';
 // auth -> `${baseUrl}/auth`   db -> `${baseUrl}/db`
+// functions -> `${baseUrl}/functions`
 ```
 
 Add your app's origin under **Authentication → Sign-in methods → Authorized
@@ -77,6 +81,9 @@ Everything else is optional and degrades cleanly when absent:
 
 - **Storage** needs R2 — enable it, then add an `r2_buckets` binding for
   `BUCKET` (see `agents/storage/template/wrangler-fragment.jsonc`).
+- **Functions** run on Dynamic Workers, which need the Cloudflare Workers
+  **Paid** plan — the agent's `wrangler.jsonc` already carries the
+  `worker_loaders` binding.
 - **Auth-event charts** need Analytics Engine, a free dashboard toggle; then
   add the two blocks shown in `agents/auth/wrangler.jsonc`.
 - Google/GitHub sign-in, email, and Sentry are opt-in configuration.
@@ -85,6 +92,7 @@ Prefer buttons? One per Worker, same order as `deploy:all`:
 [auth](https://deploy.workers.cloudflare.com/?url=https://github.com/alexdev9/flarebase/tree/main/agents/auth) ·
 [db](https://deploy.workers.cloudflare.com/?url=https://github.com/alexdev9/flarebase/tree/main/agents/db) ·
 [storage](https://deploy.workers.cloudflare.com/?url=https://github.com/alexdev9/flarebase/tree/main/agents/storage) ·
+[functions](https://deploy.workers.cloudflare.com/?url=https://github.com/alexdev9/flarebase/tree/main/agents/functions) ·
 [dashboard](https://deploy.workers.cloudflare.com/?url=https://github.com/alexdev9/flarebase)
 
 ## Add the agents to a Worker you already have
@@ -96,6 +104,7 @@ flarebase init my-backend   # scaffolds a Worker with auth
 cd my-backend
 flarebase add db            # documents + SQL tables, live queries on both
 flarebase add storage       # buckets of files on R2
+flarebase add functions     # edge functions on Dynamic Workers (Workers Paid plan)
 flarebase deploy
 ```
 
@@ -191,6 +200,32 @@ const { signedUrl } = await files.createSignedUrl('me.png', { expiresIn: 3600 })
 const { objects, folders } = await files.list({ prefix: '', folders: true });
 ```
 
+### Functions
+
+Edge functions on Cloudflare Dynamic Workers — deploy a JS bundle, invoke it
+over HTTP:
+
+```ts
+import { FunctionsClient } from '@flarebase/functions/client';
+
+const functions = new FunctionsClient({
+	baseUrl: 'https://<your-console>/api/projects/<project-id>/functions',
+	getToken
+});
+
+const response = await functions.invoke('hello', {
+	method: 'POST',
+	body: JSON.stringify({ name: 'world' })
+});
+```
+
+Functions are written Supabase-style (`Deno.serve(handler)`, `Deno.env.get`)
+or Workers-style (`export default { fetch }`), and can call
+`EdgeRuntime.waitUntil()` for work that outlives the response. Deploy from the
+console or `flarebase functions deploy <file>` (bundles TypeScript and npm
+dependencies); set `verifyJwt: false` for webhooks that verify their own
+signatures. Not available on demo projects.
+
 ### On a server
 
 With no user to relay — a cron, queue consumer, or webhook — mint a
@@ -201,6 +236,7 @@ page). Each agent ships an `./admin` client over it:
 import { createDbAdmin } from '@flarebase/db/admin';
 import { createAuthAdmin } from '@flarebase/auth/admin';
 import { createStorageAdmin } from '@flarebase/storage/admin';
+import { FunctionsAdmin } from '@flarebase/functions/admin';
 
 const db = createDbAdmin(); // url, project, and key from the environment
 const post = await db.collection('posts').get(id);
@@ -208,6 +244,9 @@ await db.collection('posts').patch(id, { votes: post.data.votes + 1 });
 
 // Seed or migrate accounts with no sign-up flow
 await createAuthAdmin().createUser({ email, password, name });
+
+// Deploy a function and manage project env
+await new FunctionsAdmin().deploy('hello', { code: 'Deno.serve(() => new Response("ok"))' });
 ```
 
 Service keys are scoped to one project, bypass access modes like an operator,
