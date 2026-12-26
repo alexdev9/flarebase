@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addCommand } from './commands/add.js';
 import { deployCommand } from './commands/deploy.js';
+import { functionsCommand } from './commands/functions.js';
 import { initCommand } from './commands/init.js';
 import { keyCommand } from './commands/key.js';
 import { loginCommand } from './commands/login.js';
@@ -20,6 +21,9 @@ const usage = (): void => {
 	info(`  flarebase add <agent>    ${dim('install an agent into an existing Worker')}`);
 	info(`  flarebase deploy         ${dim('deploy this Worker with wrangler')}`);
 	info(`  flarebase key <cmd>      ${dim('create | list | revoke a project service key')}`);
+	info(
+		`  flarebase functions <cmd> ${dim('deploy | list | remove | env - edge functions on Dynamic Workers')}`
+	);
 	info(`  flarebase login <url>    ${dim('authenticate against a console (browser approval)')}`);
 	info(`  flarebase logout         ${dim('revoke and forget the stored session')}`);
 	info(`  flarebase schema <cmd>   ${dim('generate | apply | drop, with --project and --branch')}`);
@@ -49,6 +53,9 @@ async function main(): Promise<void> {
 			return;
 		case 'key':
 			await keyCommand(cwd, rest);
+			return;
+		case 'functions':
+			await functionsCommand(cwd, rest);
 			return;
 		case 'login':
 			await loginCommand(rest);

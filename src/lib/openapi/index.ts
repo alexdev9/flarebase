@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { authOpenApi } from './auth';
 import { consoleOpenApi } from './console';
 import { dbOpenApi } from './db';
+import { functionsOpenApi } from './functions';
 import { storageOpenApi } from './storage';
 import type { AgentOpenApiModule } from './shared';
 
@@ -20,7 +21,13 @@ import type { AgentOpenApiModule } from './shared';
  * what z.toJSONSchema emits, so the component schemas need no translation.
  */
 
-const MODULES: AgentOpenApiModule[] = [authOpenApi, dbOpenApi, storageOpenApi, consoleOpenApi];
+const MODULES: AgentOpenApiModule[] = [
+	authOpenApi,
+	dbOpenApi,
+	storageOpenApi,
+	functionsOpenApi,
+	consoleOpenApi
+];
 
 /** Named schemas that become components.schemas entries. */
 const registry = z.registry<{ id: string }>();

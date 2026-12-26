@@ -75,7 +75,8 @@
 	"services": [
 		{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent" },
 		{ "binding": "DB_AGENT", "service": "flarebase-db-agent" },
-		{ "binding": "STORAGE_AGENT", "service": "flarebase-storage-agent" }
+		{ "binding": "STORAGE_AGENT", "service": "flarebase-storage-agent" },
+		{ "binding": "FUNCTIONS_AGENT", "service": "flarebase-functions-agent" }
 	],
 
 	// Control plane: the project registry. `database_id` is deliberately
@@ -166,7 +167,8 @@
 			"services": [
 				{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-local" },
 				{ "binding": "DB_AGENT", "service": "flarebase-db-agent-local" },
-				{ "binding": "STORAGE_AGENT", "service": "flarebase-storage-agent-local" }
+				{ "binding": "STORAGE_AGENT", "service": "flarebase-storage-agent-local" },
+				{ "binding": "FUNCTIONS_AGENT", "service": "flarebase-functions-agent-local" }
 			],
 			"ratelimits": [
 				{
@@ -212,7 +214,8 @@
 			"services": [
 				{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-test" },
 				{ "binding": "DB_AGENT", "service": "flarebase-db-agent-test" },
-				{ "binding": "STORAGE_AGENT", "service": "flarebase-storage-agent-test" }
+				{ "binding": "STORAGE_AGENT", "service": "flarebase-storage-agent-test" },
+				{ "binding": "FUNCTIONS_AGENT", "service": "flarebase-functions-agent-test" }
 			],
 			"ratelimits": [
 				{

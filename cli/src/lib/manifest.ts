@@ -53,7 +53,9 @@ export const agentManifestSchema = z.strictObject({
 					optional: z.boolean().optional()
 				})
 			)
-			.optional()
+			.optional(),
+		// Worker Loader bindings (Dynamic Workers): `worker_loaders` in wrangler.
+		workerLoaders: z.array(z.strictObject({ binding: z.string() })).optional()
 	}),
 	secrets: z.strictObject({
 		generated: z.array(z.string()),

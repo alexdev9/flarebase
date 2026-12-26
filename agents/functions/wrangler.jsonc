@@ -1,0 +1,82 @@
+/**
+ * Flarebase functions agent - edge functions on Dynamic Workers.
+ *
+ * `worker_loaders` gives this Worker the LOADER binding: the Durable Object
+ * stores each project's bundled function modules and calls `LOADER.get()` with
+ * a content-hashed id. NEVER `LOADER.load()` - that bills every invocation as
+ * a new Dynamic Worker. Dynamic Workers require the Workers Paid plan.
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "flarebase-functions-agent",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-07-10",
+	"compatibility_flags": ["nodejs_compat", "nodejs_als"],
+	"migrations": [{ "new_sqlite_classes": ["FlarebaseFunctionsAgent"], "tag": "v1" }],
+	"durable_objects": {
+		"bindings": [{ "class_name": "FlarebaseFunctionsAgent", "name": "FlarebaseFunctionsAgent" }]
+	},
+	"worker_loaders": [{ "binding": "LOADER" }],
+	"observability": {
+		"logs": { "enabled": true, "invocation_logs": true },
+		"traces": { "enabled": true }
+	},
+	"upload_source_maps": true,
+	"workers_dev": false,
+	"preview_urls": false,
+	/**
+	 * AUTH_AGENT lets the agent verify project JWTs against the auth agent's
+	 * JWKS. Without it, functions with `verifyJwt` on fail closed with 503 and
+	 * functions with `verifyJwt` off still work (they authenticate themselves).
+	 */
+	"services": [{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent" }],
+	"vars": {
+		/**
+		 * Serves the agent's own surfaces (/overview, /admin/*, the state-sync
+		 * socket, /internal/*) over HTTP. The console guard in front of them is
+		 * the gate. The public /functions/* invoke paths are unaffected - they
+		 * carry their own per-function JWT gate.
+		 */
+		"EXPOSE_OPERATOR_API": "true",
+		"TRUSTED_ORIGINS": "",
+		// Empty on purpose: a committed DSN would collect every fork's errors.
+		"SENTRY_DSN": "",
+		"SENTRY_ENV": "production"
+	},
+	"secrets": {
+		// No secret has to be set for this Worker to deploy.
+		"required": []
+	},
+	"env": {
+		"local": {
+			"name": "flarebase-functions-agent-local",
+			"durable_objects": {
+				"bindings": [{ "class_name": "FlarebaseFunctionsAgent", "name": "FlarebaseFunctionsAgent" }]
+			},
+			// Repeated per env: wrangler does not inherit worker_loaders into
+			// named environments.
+			"worker_loaders": [{ "binding": "LOADER" }],
+			"services": [{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-local" }],
+			"vars": {
+				"EXPOSE_OPERATOR_API": "true",
+				"TRUSTED_ORIGINS": "http://localhost:5173",
+				"SENTRY_DSN": "",
+				"SENTRY_ENV": "development"
+			}
+		},
+		"test": {
+			"name": "flarebase-functions-agent-test",
+			"durable_objects": {
+				"bindings": [{ "class_name": "FlarebaseFunctionsAgent", "name": "FlarebaseFunctionsAgent" }]
+			},
+			"worker_loaders": [{ "binding": "LOADER" }],
+			"services": [{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-test" }],
+			"vars": {
+				"EXPOSE_OPERATOR_API": "true",
+				"TRUSTED_ORIGINS": "",
+				"SENTRY_DSN": "",
+				"SENTRY_ENV": "test"
+			}
+		}
+	}
+}

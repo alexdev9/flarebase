@@ -10,7 +10,8 @@
 		Database,
 		HardDrive,
 		KeyRound,
-		ShieldCheck
+		ShieldCheck,
+		Zap
 	} from '@lucide/svelte';
 
 	let { data } = $props();
@@ -24,6 +25,9 @@
 	);
 	const dbHref = $derived(
 		resolve('/(app)/dashboard/[projectId]/db', { projectId: data.projectId })
+	);
+	const functionsHref = $derived(
+		resolve('/(app)/dashboard/[projectId]/functions', { projectId: data.projectId })
 	);
 
 	// Empty: everything this roadmap advertised has shipped. Functions and
@@ -62,13 +66,15 @@
 				><Card.Description
 					>{isDemo
 						? 'This unguessable project ID is saved in this browser for 30 days. Identity data is isolated in its own Durable Object.'
-						: 'Auth, database, and storage run as agents owned by this project - each keeps its data in its own Durable Object.'}</Card.Description
+						: 'Auth, database, storage, and functions run as agents owned by this project - each keeps its data in its own Durable Object.'}</Card.Description
 				></Card.Header
 			>
 			<Card.Content class="flex flex-wrap gap-2"
 				><Button href={authHref}><KeyRound class="mr-1.5 h-4 w-4" /> Open Auth Agent</Button><Button
 					href={dbHref}
 					variant="outline"><Database class="mr-1.5 h-4 w-4" /> Open Database</Button
+				><Button href={functionsHref} variant="outline"
+					><Zap class="mr-1.5 h-4 w-4" /> Open Functions</Button
 				></Card.Content
 			>
 		</Card.Root>
@@ -96,7 +102,7 @@
 		</p>
 	</div>
 
-	<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 		<!-- Authentication - live -->
 		<Card.Root class="flex flex-col border-primary/30" data-testid="product-auth">
 			<Card.Header>
@@ -187,6 +193,52 @@
 						>
 					</Button>
 					<Button href={dbHref} size="sm" variant="outline">
+						Open <ArrowRight class="ml-1 h-3.5 w-3.5" />
+					</Button>
+				</div>
+			</Card.Content>
+		</Card.Root>
+
+		<!-- Functions - live -->
+		<Card.Root class="flex flex-col border-primary/30" data-testid="product-functions">
+			<Card.Header>
+				<div class="flex items-center justify-between">
+					<div
+						class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary"
+					>
+						<Zap class="h-4.5 w-4.5" strokeWidth={1.8} />
+					</div>
+					<Badge class="gap-1.5" variant="outline">
+						<span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"></span>
+						live
+					</Badge>
+				</div>
+				<Card.Title class="pt-2">Functions</Card.Title>
+				<Card.Description>
+					Edge functions on Cloudflare Dynamic Workers - deploy JS bundles, invoke over HTTP, with
+					project env.
+				</Card.Description>
+			</Card.Header>
+			<Card.Content class="@container mt-auto flex flex-wrap items-end justify-between gap-4">
+				<div class="flex gap-6">
+					<div>
+						<p class="text-2xl font-semibold tabular-nums" data-testid="overview-functions-count">
+							{data.functionsOverview?.functions.length ?? 0}
+						</p>
+						<p class="text-xs text-muted-foreground">functions</p>
+					</div>
+					<div>
+						<p
+							class="text-2xl font-semibold tabular-nums"
+							data-testid="overview-functions-env-count"
+						>
+							{data.functionsOverview?.env.length ?? 0}
+						</p>
+						<p class="text-xs text-muted-foreground">env vars</p>
+					</div>
+				</div>
+				<div class="ml-auto flex shrink-0 gap-2">
+					<Button href={functionsHref} size="sm" variant="outline">
 						Open <ArrowRight class="ml-1 h-3.5 w-3.5" />
 					</Button>
 				</div>

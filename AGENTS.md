@@ -43,6 +43,7 @@ cd agents/db && npx tsc --noEmit && npm run test:unit
 - Auth primitive: email magic link, Google, email/password, sessions, roles, admin SDK surface
 - Db primitive: collections, SQL tables (typed columns, shared live queries), views, gateways, branches, PITR/replication, remote config
 - Storage primitive: buckets, objects, signed URLs, key rotation, inline/reconcile
+- Functions primitive: edge functions on Cloudflare Dynamic Workers - per-project JS bundles + env, deployed from the console or `flarebase functions deploy`, invoked over HTTP
 - Project copilot (chat route on the console Worker, calls both agents over service bindings) + analytics/chat demo mode
 - OpenAPI document generated from the same zod schemas the routes parse, rendered at the API reference page
 - CLI (`@flarebase/cli`): `add` a primitive to a consumer's Worker by merging its manifest's wrangler fragment
@@ -80,6 +81,7 @@ types.
 | `agents/auth`    | `flarebase-auth-agent`    | `FlarebaseAuthAgent`                                          |
 | `agents/db`      | `flarebase-db-agent`    | `FlarebaseDbAgent` `FlarebaseDbCollection` `FlarebaseDbTable` `FlarebaseDbGateway` `FlarebaseDbView` |
 | `agents/storage` | `flarebase-storage-agent` | `FlarebaseStorageAgent` `FlarebaseStorageBucket`                       |
+| `agents/functions` | `flarebase-functions-agent` | `FlarebaseFunctionsAgent` (Dynamic Workers via `worker_loaders`)   |
 | `cli`            | none            | `@flarebase/cli`, runs on a consumer's machine  |
 
 **Never import runtime code or generated Worker types across those
@@ -239,6 +241,8 @@ Binding choices from past work — read before implementing, append when you mak
 one. Format: **Rule:** bold imperative, scope + why + file pointer, ending with
 `(YYYY-MM-DD — what prompted it)`. Newest first; delete an entry the moment it
 stops being valid (never strike it or mark it obsolete).
+
+- **Dynamic Workers are always loaded with `LOADER.get(id, cb)` under a content-hashed id — never `LOADER.load()`:** `load()` creates (and bills) a new Dynamic Worker per invocation; `get()` caches by id, so the id must be `projectId:name:codeVersion:envHash` — env is part of the cached WorkerCode, so a rotated secret must produce a fresh isolate. Dynamic Workers require the Workers Paid plan (1,000 unique workers/month included). The prelude's `EdgeRuntime.waitUntil` is held open by the DO's own `ctx.waitUntil` (`FunctionBackground` capability): a dynamic worker's `ctx.waitUntil` is dropped when the parent returns and survives only while the parent's is pending (verified in workerd); Cloudflare caps `waitUntil` at 30s after the response. (2026-12-26 — functions primitive on Dynamic Workers.)
 
 - **A fresh clone deploys with zero secrets:** `DEMO_MODE` is deliberately absent from `wrangler.jsonc` (unset = console private), every agent degrades without optional secrets, and claiming the console needs `CONSOLE_SETUP_TOKEN`. (2026-12-26 — rebrand fork to Flarebase, self-host only.)
 - **Every entrypoint drains its unused body** with `drainUnusedBody` before replying, or the worker wedges. (2026-11-17 — console: classify the decoded path the router dispatches on.)

@@ -36,6 +36,10 @@ export const AGENTS: Record<string, AgentSpec> = {
 	storage: {
 		packageName: '@flarebase/storage',
 		description: 'Object storage on R2 - buckets of files with per-bucket access modes'
+	},
+	functions: {
+		packageName: '@flarebase/functions',
+		description: 'Edge functions on Dynamic Workers - deploy JS bundles, invoke over HTTP'
 	}
 };
 

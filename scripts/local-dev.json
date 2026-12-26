@@ -16,8 +16,12 @@
 			"command": "npm run dev --prefix ./agents/storage"
 		},
 		{
+			"name": "flarebase-functions-agent",
+			"command": "npm run dev --prefix ./agents/functions"
+		},
+		{
 			"name": "web",
-			"command": "wait-on tcp:localhost:8788 tcp:localhost:8789 tcp:localhost:8791 && vite dev --port 5173 --open --host"
+			"command": "wait-on tcp:localhost:8788 tcp:localhost:8789 tcp:localhost:8791 tcp:localhost:8792 && vite dev --port 5173 --open --host"
 		}
 	]
 }

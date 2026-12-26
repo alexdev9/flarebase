@@ -25,7 +25,8 @@
 	"services": [
 		{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-test" },
 		{ "binding": "DB_AGENT", "service": "flarebase-db-agent-test" },
-		{ "binding": "STORAGE_AGENT", "service": "flarebase-storage-agent-test" }
+		{ "binding": "STORAGE_AGENT", "service": "flarebase-storage-agent-test" },
+		{ "binding": "FUNCTIONS_AGENT", "service": "flarebase-functions-agent-test" }
 	],
 	// DEMO_MODE mirrors env.test so dashboard specs can drive demo projects
 	// without an operator session; named projects still require one.

@@ -48,3 +48,23 @@ test('re-running add after the rename is a no-op', () => {
 	assert.equal(second.changes.length, 0);
 	assert.equal(second.text, first.text);
 });
+
+test('worker_loaders is merged by binding name, never duplicated or overwritten', () => {
+	const loaderFragment: WranglerFragment = {
+		worker_loaders: [{ binding: 'LOADER' }]
+	};
+	const first = mergeWranglerConfig('{}', loaderFragment);
+	assert.deepEqual(JSON.parse(first.text).worker_loaders, [{ binding: 'LOADER' }]);
+
+	const second = mergeWranglerConfig(first.text, loaderFragment);
+	assert.equal(second.changes.length, 0);
+
+	const existing = mergeWranglerConfig(
+		JSON.stringify({ worker_loaders: [{ binding: 'LOADER', extra: 'mine' }] }),
+		loaderFragment
+	);
+	assert.equal(existing.changes.length, 0);
+	assert.deepEqual(JSON.parse(existing.text).worker_loaders, [
+		{ binding: 'LOADER', extra: 'mine' }
+	]);
+});

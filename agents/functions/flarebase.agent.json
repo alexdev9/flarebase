@@ -1,0 +1,81 @@
+{
+	"manifestVersion": 1,
+	"name": "functions",
+	"title": "Functions",
+	"description": "Edge functions on Cloudflare Dynamic Workers - per-project JavaScript bundles with their own env, invoked over HTTP, one Durable Object orchestrator per project.",
+	"packageName": "@flarebase/functions",
+	"worker": "flarebase-functions-agent",
+	"durableObjects": [
+		{
+			"class": "FlarebaseFunctionsAgent",
+			"scope": "perProject"
+		}
+	],
+	"entrypoint": {
+		"assertEnvType": "AssertFunctionsAgentEnv"
+	},
+	"erase": {
+		"method": "DELETE",
+		"path": "/internal/projects/:projectId"
+	},
+	"bindings": {
+		"workerLoaders": [
+			{
+				"binding": "LOADER"
+			}
+		],
+		"services": [
+			{
+				"binding": "AUTH_AGENT",
+				"service": "flarebase-auth-agent",
+				"optional": true
+			}
+		]
+	},
+	"secrets": {
+		"generated": [],
+		"optional": []
+	},
+	"vars": {
+		"TRUSTED_ORIGINS": {
+			"default": "",
+			"hint": "Extra origins beyond the deployment's own."
+		},
+		"SENTRY_DSN": {
+			"default": "",
+			"hint": "Error reporting; empty disables it. A var, not a secret - a DSN is public by design."
+		}
+	},
+	"routes": [
+		{
+			"path": "/functions/admin/*",
+			"access": "operator"
+		},
+		{
+			"path": "/functions/overview",
+			"access": "operator"
+		},
+		{
+			"path": "/functions/*",
+			"access": "public"
+		}
+	],
+	"proxy": {
+		"apiPrefix": "functions",
+		"agentBasePath": "/functions"
+	},
+	"permissions": ["functions:invoke", "functions:write"],
+	"console": {
+		"section": "Functions",
+		"icon": "zap",
+		"peek": 1,
+		"pages": [
+			{
+				"path": "/functions",
+				"title": "Functions",
+				"testId": "nav-functions",
+				"icon": "zap"
+			}
+		]
+	}
+}

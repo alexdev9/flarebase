@@ -65,6 +65,8 @@ export function isServiceKeySurface(pathname: string, projectId: string): boolea
 		rest.startsWith('db/') ||
 		rest === 'storage' ||
 		rest.startsWith('storage/') ||
+		rest === 'functions' ||
+		rest.startsWith('functions/') ||
 		// The auth agent's operator surface: users, sessions, roles, settings -
 		// the Admin-SDK equivalent. NOT `auth/*`, which is the end-user surface
 		// and needs no key.

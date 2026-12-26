@@ -1,0 +1,77 @@
+{
+	"name": "@flarebase/functions",
+	"version": "0.1.0",
+	"description": "Edge functions on Cloudflare Dynamic Workers - per-project JavaScript bundles with their own env, invoked over HTTP, one Durable Object orchestrator per project.",
+	"license": "Apache-2.0",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/alexdev9/flarebase.git",
+		"directory": "agents/functions"
+	},
+	"homepage": "https://github.com/alexdev9/flarebase/tree/main/agents/functions#readme",
+	"bugs": "https://github.com/alexdev9/flarebase/issues",
+	"keywords": [
+		"cloudflare",
+		"workers",
+		"dynamic-workers",
+		"edge-functions",
+		"durable-objects",
+		"agents",
+		"flarebase"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./client": {
+			"types": "./dist/client.d.ts",
+			"default": "./dist/client.js"
+		},
+		"./admin": {
+			"types": "./dist/admin.d.ts",
+			"default": "./dist/admin.js"
+		},
+		"./wrangler-fragment.jsonc": "./template/wrangler-fragment.jsonc",
+		"./flarebase.agent.json": "./flarebase.agent.json",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist",
+		"template",
+		"NOTICE",
+		"flarebase.agent.json"
+	],
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json",
+		"typecheck": "tsc --noEmit",
+		"test:unit": "node --import tsx --test src/route-access.unit.test.ts src/prelude.unit.test.ts src/version.unit.test.ts",
+		"prepublishOnly": "npm run build",
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev --env local --persist-to=../../.wrangler/state/ --ip 0.0.0.0 --port 8792 --inspector-port 9236",
+		"start": "wrangler dev",
+		"cf-typegen": "wrangler types",
+		"dev:test": "wrangler dev --env test --ip 127.0.0.1 --port 8802 --inspector-port 9235 --persist-to ../../.wrangler/test-state/flarebase-functions-agent",
+		"migrations": "drizzle-kit generate && node scripts/generate-migrations.mjs"
+	},
+	"devDependencies": {
+		"@types/node": "^26.1.1",
+		"drizzle-kit": "^0.31.10",
+		"tsx": "^4.20.0",
+		"typescript": "^5.5.2",
+		"wrangler": "^4.118.0"
+	},
+	"dependencies": {
+		"@sentry/cloudflare": "^10.66.0",
+		"agents": "^0.17.4",
+		"drizzle-orm": "^0.45.2",
+		"jose": "^6.0.11",
+		"zod": "^4.4.3"
+	}
+}

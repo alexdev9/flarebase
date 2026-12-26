@@ -14,6 +14,10 @@
 		{
 			"name": "flarebase-storage-agent",
 			"command": "cd ./agents/storage && npm install"
+		},
+		{
+			"name": "flarebase-functions-agent",
+			"command": "cd ./agents/functions && npm install"
 		}
 	]
 }

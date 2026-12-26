@@ -38,6 +38,7 @@ export default defineConfig(
 			'agents/auth/dist/',
 			'agents/db/dist/',
 			'agents/storage/dist/',
+			'agents/functions/dist/',
 			'cli/dist/'
 		]
 	},

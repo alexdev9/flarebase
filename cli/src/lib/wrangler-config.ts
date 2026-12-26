@@ -32,6 +32,7 @@ export interface WranglerFragment {
 	analytics_engine_datasets?: Array<{ binding: string; dataset?: string }>;
 	ai?: { binding: string };
 	send_email?: Array<{ name: string }>;
+	worker_loaders?: Array<{ binding: string }>;
 	vars?: Record<string, unknown>;
 	[key: string]: unknown;
 }
@@ -238,6 +239,14 @@ export function mergeWranglerConfig(
 		const current = parseJsonc<WranglerFragment>(output, 'wrangler.jsonc').send_email ?? [];
 		if (!current.some((existing) => existing.name === sender.name)) {
 			edit(['send_email', current.length], sender, `bound email sender ${sender.name}`);
+		}
+	}
+
+	// Worker Loader bindings (Dynamic Workers), matched on binding name.
+	for (const loader of fragment.worker_loaders ?? []) {
+		const current = parseJsonc<WranglerFragment>(output, 'wrangler.jsonc').worker_loaders ?? [];
+		if (!current.some((existing) => existing.binding === loader.binding)) {
+			edit(['worker_loaders', current.length], loader, `bound Worker Loader as ${loader.binding}`);
 		}
 	}
 

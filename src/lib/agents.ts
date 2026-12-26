@@ -889,6 +889,102 @@ export const storageOverviewSchema = z
 	})
 	.meta({ id: 'StorageOverview' });
 
+export const functionSummarySchema = z
+	.object({
+		name: z.string(),
+		verifyJwt: z.boolean(),
+		version: z.string(),
+		createdAt: z.iso.datetime(),
+		updatedAt: z.iso.datetime()
+	})
+	.meta({ id: 'FunctionSummary' });
+
+export const functionDetailSchema = functionSummarySchema
+	.extend({
+		mainModule: z.string(),
+		modules: z.record(z.string(), z.string())
+	})
+	.meta({ id: 'FunctionDetail' });
+
+export const functionEnvKeySchema = z
+	.object({
+		key: z.string(),
+		updatedAt: z.iso.datetime()
+	})
+	.meta({ id: 'FunctionEnvKey' });
+
+export const functionsOverviewSchema = z
+	.object({
+		projectId: z.string(),
+		provisionedAt: z.iso.datetime().nullable(),
+		functions: z.array(functionSummarySchema),
+		env: z.array(functionEnvKeySchema),
+		configured: z.boolean().describe('Whether this install has a Worker Loader binding.'),
+		demo: z
+			.boolean()
+			.optional()
+			.describe('The anonymous demo project - functions are not available there.')
+	})
+	.meta({ id: 'FunctionsOverview' });
+
+export const functionDeployInputSchema = z
+	.strictObject({
+		code: z
+			.string()
+			.max(2 * 1024 * 1024)
+			.optional()
+			.describe('One JS module named index.js.'),
+		mainModule: z.string().optional(),
+		modules: z
+			.record(
+				z
+					.string()
+					.regex(/^[A-Za-z0-9._/-]{1,256}$/)
+					.refine(
+						(name) => !name.split('/').some((seg) => seg === '' || seg === '.' || seg === '..'),
+						'invalid module name'
+					),
+				z.string().max(2 * 1024 * 1024)
+			)
+			.optional(),
+		verifyJwt: z.boolean().optional()
+	})
+	.superRefine((input, ctx) => {
+		if ((input.code === undefined) === (input.modules === undefined)) {
+			ctx.addIssue({
+				code: 'custom',
+				message: 'provide code or modules, not both',
+				path: ['code']
+			});
+		}
+		if (input.modules !== undefined) {
+			const main = input.mainModule ?? 'index.js';
+			if (!(main in input.modules)) {
+				ctx.addIssue({
+					code: 'custom',
+					message: `mainModule "${main}" is not in modules`,
+					path: ['mainModule']
+				});
+			}
+			const totalBytes = Object.entries(input.modules).reduce(
+				(sum, [name, source]) => sum + name.length + source.length,
+				0
+			);
+			if (totalBytes > 2 * 1024 * 1024) {
+				ctx.addIssue({
+					code: 'custom',
+					message: 'bundle exceeds the 2 MB limit',
+					path: ['modules']
+				});
+			}
+		}
+	})
+	.meta({ id: 'FunctionDeployInput' });
+
+export const functionEnvSetInputSchema = z
+	.strictObject({ value: z.string() })
+	.meta({ id: 'FunctionEnvSetInput' });
+
 export type AuthActivityEvent = z.infer<typeof authActivityEventSchema>;
 export type RoleDefinition = z.infer<typeof roleDefinitionSchema>;
 export type AuthAgentState = z.infer<typeof authAgentStateSchema>;
@@ -934,3 +1030,8 @@ export type StorageBucketInfo = z.infer<typeof storageBucketSchema>;
 export type StorageObjectInfo = z.infer<typeof storageObjectSchema>;
 export type StorageObjectPage = z.infer<typeof storageObjectPageSchema>;
 export type StorageOverview = z.infer<typeof storageOverviewSchema>;
+export type FunctionSummary = z.infer<typeof functionSummarySchema>;
+export type FunctionDetail = z.infer<typeof functionDetailSchema>;
+export type FunctionEnvKey = z.infer<typeof functionEnvKeySchema>;
+export type FunctionsOverview = z.infer<typeof functionsOverviewSchema>;
+export type FunctionDeployInput = z.infer<typeof functionDeployInputSchema>;

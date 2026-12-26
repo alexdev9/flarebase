@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import authManifestJson from '../../agents/auth/flarebase.agent.json';
 import dbManifestJson from '../../agents/db/flarebase.agent.json';
+import functionsManifestJson from '../../agents/functions/flarebase.agent.json';
 import storageManifestJson from '../../agents/storage/flarebase.agent.json';
 
 /**
@@ -60,7 +61,10 @@ export const agentManifestSchema = z.strictObject({
 					optional: z.boolean().optional()
 				})
 			)
-			.optional()
+			.optional(),
+		// Worker Loader bindings (Dynamic Workers). The binding name the agent
+		// reads as `env.LOADER`; the CLI emits `worker_loaders` from this.
+		workerLoaders: z.array(z.strictObject({ binding: z.string() })).optional()
 	}),
 	secrets: z.strictObject({
 		generated: z.array(z.string()),
@@ -115,7 +119,7 @@ export type RouteAccess = z.infer<typeof routeAccessSchema>;
  */
 export interface AppAgentEntry {
 	manifest: AgentManifest;
-	binding: 'AUTH_AGENT' | 'DB_AGENT' | 'STORAGE_AGENT';
+	binding: 'AUTH_AGENT' | 'DB_AGENT' | 'STORAGE_AGENT' | 'FUNCTIONS_AGENT';
 	devHost: string;
 }
 
@@ -136,6 +140,11 @@ export const AGENT_REGISTRY: Record<string, AppAgentEntry> = {
 		manifest: agentManifestSchema.parse(storageManifestJson),
 		binding: 'STORAGE_AGENT',
 		devHost: 'localhost:8791'
+	},
+	functions: {
+		manifest: agentManifestSchema.parse(functionsManifestJson),
+		binding: 'FUNCTIONS_AGENT',
+		devHost: 'localhost:8792'
 	}
 };
 

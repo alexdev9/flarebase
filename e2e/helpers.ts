@@ -297,6 +297,29 @@ export function projectBranchesPath(projectId: string): string {
 	return `/api/projects/${projectId}/branches`;
 }
 
+/** Functions agent specs self-seed; functions use fixed names (deploy is an upsert). */
+export const FUNCTIONS_PROJECT = 'e2e-functions';
+
+export function functionsOverviewPath(projectId: string): string {
+	return `/api/projects/${projectId}/functions/overview`;
+}
+
+export function functionInvokePath(projectId: string, name: string): string {
+	return `/api/projects/${projectId}/functions/${encodeURIComponent(name)}`;
+}
+
+export function functionAdminFunctionsPath(projectId: string): string {
+	return `/api/projects/${projectId}/functions/admin/functions`;
+}
+
+export function functionAdminPath(projectId: string, name: string): string {
+	return `/api/projects/${projectId}/functions/admin/functions/${encodeURIComponent(name)}`;
+}
+
+export function functionAdminEnvPath(projectId: string, key?: string): string {
+	return `/api/projects/${projectId}/functions/admin/env${key ? `/${encodeURIComponent(key)}` : ''}`;
+}
+
 export function registryProjectPath(projectId: string): string {
 	return `/api/registry/projects/${projectId}`;
 }
