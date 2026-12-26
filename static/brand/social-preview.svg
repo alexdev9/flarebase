@@ -5,7 +5,7 @@
     <path d="m32 15 14 8v17l-14 8-14-8V23l14-8Z" fill="#0b0c0f"/>
     <path d="m18 23 14 8 14-8M32 31v17" fill="none" stroke="#2f8fe0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <text x="96" y="278" fill="#f7f7f5" font-family="Inter, Arial, sans-serif" font-size="96" font-weight="700" letter-spacing="-3.5">Frost<tspan fill="#2f8fe0">base</tspan></text>
+  <text x="96" y="278" fill="#f7f7f5" font-family="Inter, Arial, sans-serif" font-size="96" font-weight="700" letter-spacing="-3.5">Flare<tspan fill="#2f8fe0">base</tspan></text>
   <text x="100" y="346" fill="#a9a9a3" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="400">The open-source backend built for Cloudflare</text>
   <g font-family="Inter, Arial, sans-serif" font-size="26" font-weight="400">
     <rect x="96" y="406" width="92" height="52" rx="26" fill="#16171b" stroke="#2b2d33" stroke-width="1.5"/>
