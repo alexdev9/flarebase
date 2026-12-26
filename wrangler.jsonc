@@ -4,16 +4,12 @@
  */
 {
 	/**
-	 * The top level is the SELF-HOSTED default: `wrangler deploy` from a fresh
-	 * clone works, publishes to workers.dev, and leaves the console private
-	 * because DEMO_MODE is unset.
-	 *
-	 * frostbase.dev's own settings - its name, custom domain, and the
-	 * public demo - live under env.production, so this project's deployment is
-	 * one environment among several rather than the thing everyone inherits.
+	 * Self-hosted only: `wrangler deploy` from a fresh clone works, publishes
+	 * to workers.dev, and leaves the console private because DEMO_MODE is
+	 * unset. env.local and env.test exist for dev and e2e runs.
 	 */
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "frostbase",
+	"name": "flarebase",
 	"main": ".svelte-kit/cloudflare/_worker.js",
 	"compatibility_date": "2026-07-10",
 	"compatibility_flags": ["nodejs_compat", "nodejs_als"],
@@ -32,13 +28,13 @@
 	},
 	"upload_source_maps": true,
 	"preview_urls": true,
-	// A self-hosted deploy needs a URL it can reach immediately; add a custom
-	// domain later by copying the routes block from env.production.
+	// A self-hosted deploy needs a URL it can reach immediately; add a routes
+	// block here later if you attach your own custom domain.
 	"workers_dev": true,
 
 	// DEMO_MODE is deliberately absent here. Setting it opens ephemeral
 	// demo-<hex> projects to anonymous visitors, which is what makes
-	// frostbase.dev playable and exactly what a private install must not
+	// flarebase.dev playable and exactly what a private install must not
 	// do. Unset means the console requires an operator session.
 	//
 	// PUBLIC_SENTRY_DSN covers server and browser reporting alike (a DSN is
@@ -224,114 +220,6 @@
 					"namespace_id": "4511764383",
 					"simple": { "limit": 1000, "period": 10 }
 				}
-			]
-		},
-
-		// frostbase.dev itself. Deployed with `npm run deploy:production`;
-		// nobody else needs this environment. Wrangler does not inherit
-		// top-level vars into an environment, so they are repeated in full.
-		"production": {
-			"name": "frostbase-dev",
-			"workers_dev": false,
-			// Version preview URLs live on the preview Worker, not here.
-			"preview_urls": false,
-			// cloudflarebase.com stays attached after the move to frostbase.dev:
-			// its pages 301 to the same path here and its API keeps answering
-			// (domainMoveHandle in src/hooks.server.ts).
-			"routes": [
-				{
-					"pattern": "frostbase.dev",
-					"custom_domain": true
-				},
-				{
-					"pattern": "cloudflarebase.com",
-					"custom_domain": true
-				}
-			],
-			"vars": {
-				"CANONICAL_ORIGIN": "https://frostbase.dev",
-				"CHAT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-				"DEMO_MODE": "true",
-				"MOVED_FROM_HOSTS": "cloudflarebase.com",
-				// Committed on purpose: env.production is frostbase.dev's own
-				// block (forks deploy the top level, whose DSN stays empty), and a
-				// DSN is browser-visible by design anyway.
-				"PUBLIC_SENTRY_DSN": "https://50ed6e26b886124ac39e983efb72144d@o4510375271530496.ingest.de.sentry.io/4511764380778576",
-				"PUBLIC_SENTRY_ENV": "production"
-			},
-			"ai": {
-				"binding": "AI"
-			},
-			"d1_databases": [
-				{
-					"binding": "DB",
-					"database_name": "cloudflarebase-control-plane"
-				}
-			],
-			"services": [
-				{ "binding": "AUTH_AGENT", "service": "auth-agent" },
-				{ "binding": "DB_AGENT", "service": "db-agent" },
-				{ "binding": "STORAGE_AGENT", "service": "storage-agent" }
-			],
-			"ratelimits": [
-				{
-					"name": "API_RATE_LIMITER",
-					"namespace_id": "4511764381",
-					"simple": { "limit": 1000, "period": 10 }
-				}
-			]
-		},
-
-		// Preview is its OWN Worker (2026-08-18; it used to be preview versions
-		// of frostbase-dev): Workers Builds is connected to
-		// frostbase-dev-preview and deploys the preview branch with
-		// `--env preview`, so the name here must match that connection or CI
-		// warns "Failed to match Worker name" and threatens a rename PR. It
-		// serves on workers.dev (no custom domain) at
-		// https://frostbase-dev-preview.frostbase.workers.dev - the
-		// origin the preview agents' TRUSTED_ORIGINS must name - and keeps
-		// preview_urls on for per-version URLs of other branches. The bindings
-		// are the point: AUTH_AGENT targets the preview agent and DB binds the
-		// preview control plane. A separate Worker is also a separate SECRET
-		// STORE - preview inherits nothing from production, so optional secrets
-		// (CONSOLE_SETUP_TOKEN among them) exist here only if put
-		// here.
-		"preview": {
-			"name": "frostbase-dev-preview",
-			"workers_dev": true,
-			"preview_urls": true,
-			"routes": [],
-			"vars": {
-				"CHAT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-				"DEMO_MODE": "true",
-				"PUBLIC_SENTRY_DSN": "https://093f7505d223a871223f9a15130ef116@o4510375271530496.ingest.de.sentry.io/4511764377043024",
-				"PUBLIC_SENTRY_ENV": "preview"
-			},
-			"ai": {
-				"binding": "AI"
-			},
-			"ratelimits": [
-				{
-					"name": "API_RATE_LIMITER",
-					"namespace_id": "4511764384",
-					"simple": { "limit": 1000, "period": 10 }
-				}
-			],
-			// Preview gets its own control plane. Registry rows are only
-			// meaningful relative to the agent binding that wrote them, and the
-			// schema is applied at runtime - sharing production's database would
-			// let preview code migrate it and cross-erase the other agent's
-			// projects on delete fan-out.
-			"d1_databases": [
-				{
-					"binding": "DB",
-					"database_name": "cloudflarebase-control-plane-preview"
-				}
-			],
-			"services": [
-				{ "binding": "AUTH_AGENT", "service": "auth-agent-preview" },
-				{ "binding": "DB_AGENT", "service": "db-agent-preview" },
-				{ "binding": "STORAGE_AGENT", "service": "storage-agent-preview" }
 			]
 		}
 	}

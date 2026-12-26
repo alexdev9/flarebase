@@ -7,7 +7,7 @@
  * compile-time check that you declared everything it needs.
  *
  * The `migrations` block below is a FRESH v1 declaring all FIVE Durable
- * Object classes. Do not copy the tag history from the Frostbase
+ * Object classes. Do not copy the tag history from the Flarebase
  * repository. (Upgrading an install that predates DbTable, DbGateway, or
  * DbView? The CLI's merge appends the missing classes under your next free
  * tag automatically.)
@@ -72,7 +72,7 @@
 
 	/**
 	 * NOT included: an AUTH_AGENT service binding. If `@frostbase-dev/auth`
-	 * lives in this same Worker (the normal `frostbase add auth` setup),
+	 * lives in this same Worker (the normal `flarebase add auth` setup),
 	 * the db agent finds its AuthAgent Durable Object binding automatically
 	 * and token-verified collections just work. A service binding is only for
 	 * multi-worker deployments where auth runs as a separate Worker:

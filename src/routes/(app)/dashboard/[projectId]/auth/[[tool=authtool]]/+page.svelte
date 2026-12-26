@@ -807,7 +807,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.projectId} · Authentication · Frostbase</title>
+	<title>{data.projectId} · Authentication · Flarebase</title>
 	<!-- No project id: the console is noindex, so the only consumer of this is a
 	     link unfurler, and that card must not name a project. -->
 	<meta

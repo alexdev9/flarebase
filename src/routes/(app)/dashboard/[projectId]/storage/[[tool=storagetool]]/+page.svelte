@@ -645,7 +645,7 @@
 </script>
 
 <svelte:head>
-	<title>{projectId} · Storage · Frostbase</title>
+	<title>{projectId} · Storage · Flarebase</title>
 </svelte:head>
 
 {#snippet modeIcon(mode: StorageAccessMode)}

@@ -1,4 +1,4 @@
-# Frostbase
+# Flarebase
 
 The open-source Firebase alternative on Cloudflare. Every project gets its own
 Durable Objects, so one tenant's data is physically separate from the next —
@@ -14,7 +14,7 @@ types.
 
 | Path             | Worker          | Durable Objects                                    |
 | ---------------- | --------------- | -------------------------------------------------- |
-| `/`              | `frostbase` | none — SvelteKit console + marketing, D1 registry   |
+| `/`              | `flarebase` | none — SvelteKit console + marketing, D1 registry   |
 | `agents/auth`    | `auth-agent`    | `AuthAgent`                                          |
 | `agents/db`      | `db-agent`      | `DbAgent` `DbCollection` `DbTable` `DbGateway` `DbView` |
 | `agents/storage` | `storage-agent` | `StorageAgent` `StorageBucket`                       |
@@ -25,7 +25,7 @@ boundaries.** Shared DTOs are deliberately copied — `src/lib/agents.ts` mirror
 the agents' exported types, and `agents/storage/src/access.ts` is a copy of the
 db agent's gate. Change one side, change the other in the same commit.
 
-The one exception is `frostbase.agent.json`: the app imports each manifest
+The one exception is `flarebase.agent.json`: the app imports each manifest
 **directly** from `agents/<name>/`, because the console guard is generated from
 its `routes` block and a stale copy would silently open or close the wrong
 surface. The CLI keeps its own schema copy and reads manifests from the
@@ -37,7 +37,7 @@ project's Durable Objects.
 
 ## The agent contract
 
-Each agent package ships a `frostbase.agent.json` declaring what it is and
+Each agent package ships a `flarebase.agent.json` declaring what it is and
 what the platform must do to host it: worker name, DO classes and their scope,
 bindings, secrets, vars, the route table, the console proxy prefix, permission
 keys, and its sidebar pages.
@@ -150,7 +150,7 @@ These are expensive to rediscover.
   because renaming them orphans data or invalidates live tokens. Legacy
   inputs are still accepted: `cfbs_` service keys, `CLOUDFLAREBASE_*` env
   vars, `cloudflarebase.json`, `~/.cloudflarebase`. cloudflarebase.com stays
-  attached to the console: pages 301 to frostbase.dev, the API keeps
+  attached to the console: pages 301 to flarebase.dev, the API keeps
   answering.
 - **Durable Object SQLite refuses `pragma_table_info()`** (SQLITE_AUTH) and
   explicit transactions. The applied schema is *our* record, never

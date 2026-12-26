@@ -2,7 +2,7 @@
 
 Better Auth on a Cloudflare Durable Object. One isolated instance per project,
 each with its own embedded SQLite database, in your account. This is the auth
-primitive behind [Frostbase](https://github.com/frostbase-dev/frostbase).
+primitive behind [Flarebase](https://github.com/alexdev9/flarebase).
 
 What each project's agent gives you: email/password, guest, and social sign-in;
 cookie sessions and bearer tokens; project-signed JWTs (`GET /token`, keys on
@@ -34,7 +34,7 @@ npx wrangler deploy
 ```
 
 Use the fragment's `migrations` block as-is. It is a fresh `v1` on purpose;
-don't copy the migration history out of the Frostbase repo.
+don't copy the migration history out of the Flarebase repo.
 
 ## Bindings
 

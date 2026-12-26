@@ -1,24 +1,24 @@
-# Frostbase
+# Flarebase
 
 > The open-source Firebase for Cloudflare: auth, a realtime document database, and SQL tables, each running as a Cloudflare Agent with one Durable Object per project. Globally replicated by default, no egress fees, self-hosted in your own Cloudflare account.
 
-Frostbase is agent-first: every backend primitive ships as a versioned npm package you add to your own Worker with the `frostbase` CLI, not a service you rent. Projects support whole-backend branching, and frostbase.dev runs a live demo that needs no account.
+Flarebase is agent-first: every backend primitive ships as a versioned npm package you add to your own Worker with the `flarebase` CLI, not a service you rent. Projects support whole-backend branching, and flarebase.dev runs a live demo that needs no account.
 
 ## Site
 
-- [Home](https://frostbase.dev/): what it is, how it compares to Firebase and Supabase, architecture, and roadmap.
-- [agents.md](https://frostbase.dev/agents.md): setup instructions written for coding agents - throwaway demo projects, self-hosted deploys, and managed projects.
-- [Pricing](https://frostbase.dev/pricing): the same workload priced on Cloudflare, Firebase, and Supabase, with dated sources.
-- [Live demo](https://frostbase.dev/dashboard): an ephemeral throwaway project, no sign-up.
+- [Home](https://flarebase.dev/): what it is, how it compares to Firebase and Supabase, architecture, and roadmap.
+- [agents.md](https://flarebase.dev/agents.md): setup instructions written for coding agents - throwaway demo projects, self-hosted deploys, and managed projects.
+- [Pricing](https://flarebase.dev/pricing): the same workload priced on Cloudflare, Firebase, and Supabase, with dated sources.
+- [Live demo](https://flarebase.dev/dashboard): an ephemeral throwaway project, no sign-up.
 
 ## Source
 
-- [GitHub](https://github.com/frostbase-dev/frostbase): the whole repository, including both agents and the CLI.
+- [GitHub](https://github.com/alexdev9/flarebase): the whole repository, including both agents and the CLI.
 - [@frostbase-dev/auth](https://www.npmjs.com/package/@frostbase-dev/auth): Better Auth in a per-project Durable Object.
 - [@frostbase-dev/db](https://www.npmjs.com/package/@frostbase-dev/db): documents and typed SQL tables, both with live queries.
 - [@frostbase-dev/cli](https://www.npmjs.com/package/@frostbase-dev/cli): `init`, `add <agent>`, `deploy`, `schema`.
 
 ## Optional
 
-- [Privacy](https://frostbase.dev/privacy)
-- [Terms](https://frostbase.dev/terms)
+- [Privacy](https://flarebase.dev/privacy)
+- [Terms](https://flarebase.dev/terms)

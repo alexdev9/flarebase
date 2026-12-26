@@ -149,7 +149,7 @@
 </script>
 
 <svelte:head>
-	<title>Projects · Frostbase</title>
+	<title>Projects · Flarebase</title>
 </svelte:head>
 
 <div class="space-y-8">

@@ -1,12 +1,12 @@
 /**
- * Wrangler fragment for the Frostbase storage agent.
+ * Wrangler fragment for the Flarebase storage agent.
  *
- * `frostbase add storage` merges these keys into your wrangler.jsonc:
+ * `flarebase add storage` merges these keys into your wrangler.jsonc:
  * comments survive, your existing values are never overwritten, and Durable
  * Object migrations append under your next free tag.
  *
  * The `migrations` block below is a FRESH v1 declaring the StorageAgent and
- * StorageBucket classes. Do not copy the tag history from the Frostbase
+ * StorageBucket classes. Do not copy the tag history from the Flarebase
  * repository.
  *
  * R2 is an account-level opt-in behind a dashboard checkout, and this

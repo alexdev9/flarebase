@@ -1,7 +1,7 @@
 import { deleteConfig, loadConfig } from '../lib/config.js';
 import { success } from '../lib/log.js';
 
-/** `frostbase logout` - revoke the stored session and forget it. */
+/** `flarebase logout` - revoke the stored session and forget it. */
 export async function logoutCommand(): Promise<void> {
 	let hadSession = false;
 	try {

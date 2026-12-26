@@ -1,6 +1,6 @@
 {
-	"name": "Frostbase",
-	"short_name": "Frostbase",
+	"name": "Flarebase",
+	"short_name": "Flarebase",
 	"description": "The open-source backend built for Cloudflare.",
 	"start_url": "/",
 	"display": "standalone",

@@ -241,15 +241,15 @@ test.describe('admin clients', () => {
 	test('resolves url, project, and key from the environment', async () => {
 		const db = createDbAdmin({
 			env: {
-				FROSTBASE_URL: url,
-				FROSTBASE_PROJECT: SDK_PROJECT,
-				FROSTBASE_SERVICE_KEY: key
+				FLAREBASE_URL: url,
+				FLAREBASE_PROJECT: SDK_PROJECT,
+				FLAREBASE_SERVICE_KEY: key
 			}
 		});
 		expect(await db.collection(`posts-${run}`).count()).toBeGreaterThanOrEqual(0);
 
 		// And a missing one names the variable rather than failing at the first
 		// request with a 401.
-		expect(() => createDbAdmin({ env: {} })).toThrow(/FROSTBASE_URL/);
+		expect(() => createDbAdmin({ env: {} })).toThrow(/FLAREBASE_URL/);
 	});
 });

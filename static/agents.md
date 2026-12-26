@@ -1,6 +1,6 @@
-# Set up Frostbase
+# Set up Flarebase
 
-You are a coding agent setting up Frostbase for a user. Frostbase is an
+You are a coding agent setting up Flarebase for a user. Flarebase is an
 open-source Firebase alternative that runs on Cloudflare: auth (Better Auth),
 a realtime document database plus typed SQL tables, object storage, and remote
 config. Every project gets its own Durable Objects, so tenants are isolated by
@@ -13,7 +13,7 @@ Pick ONE path, then run the Verify step for it.
 - **Path B - the user's own Cloudflare account.** A real, self-hosted backend.
   Best for production.
 - **Path C - a managed console project.** The user already has an account on
-  frostbase.dev or a self-hosted console.
+  flarebase.dev or a self-hosted console.
 
 ## Path A - throwaway demo (no account)
 
@@ -28,11 +28,11 @@ The project exists the moment you touch it - there is no create call. Your
 base URLs (replace `<id>`):
 
 ```
-Auth     https://frostbase.dev/api/projects/<id>/auth
-Database https://frostbase.dev/api/projects/<id>/db
-Storage  https://frostbase.dev/agents/storage-agent/<id>
-OpenAPI  https://frostbase.dev/api/projects/<id>/openapi.json
-Console  https://frostbase.dev/dashboard/<id>
+Auth     https://flarebase.dev/api/projects/<id>/auth
+Database https://flarebase.dev/api/projects/<id>/db
+Storage  https://flarebase.dev/agents/storage-agent/<id>
+OpenAPI  https://flarebase.dev/api/projects/<id>/openapi.json
+Console  https://flarebase.dev/dashboard/<id>
 ```
 
 Fetch the OpenAPI document first - it is public and describes every endpoint
@@ -50,7 +50,7 @@ the collection explicitly, then write - anonymous sign-in counts as signing
 in:
 
 ```bash
-BASE=https://frostbase.dev/api/projects/<id>
+BASE=https://flarebase.dev/api/projects/<id>
 # 1. Anonymous session; the bearer arrives in the set-auth-token header
 SESSION=$(curl -si -X POST $BASE/auth/sign-in/anonymous -H 'content-type: application/json' -d '{}' \
   | grep -i '^set-auth-token:' | cut -d' ' -f2 | tr -d '\r')
@@ -81,15 +81,15 @@ New backend:
 
 ```bash
 npm install -g @frostbase-dev/cli
-frostbase init my-backend        # scaffolds a Worker, installs the auth agent
+flarebase init my-backend        # scaffolds a Worker, installs the auth agent
 cd my-backend
-frostbase add db                 # optional: documents, SQL tables, live queries
-frostbase add storage            # optional: object storage on R2
+flarebase add db                 # optional: documents, SQL tables, live queries
+flarebase add storage            # optional: object storage on R2
 npx wrangler login               # first time only
-frostbase deploy                 # prints the deployed URL
+flarebase deploy                 # prints the deployed URL
 ```
 
-Existing Worker project: run `frostbase add <agent>` inside it instead of
+Existing Worker project: run `flarebase add <agent>` inside it instead of
 `init`. It npm-installs the package, merges the agent's config fragment into
 `wrangler.jsonc`, wires the entrypoint, and reruns `wrangler types`. It is
 idempotent and never overwrites values the user set. `wrangler.toml` projects
@@ -125,16 +125,16 @@ Durable Object binding, never over public HTTP. Do not set
 
 ```bash
 npm install -g @frostbase-dev/cli
-frostbase login https://frostbase.dev   # browser approval; or a self-hosted console URL
-frostbase init                          # bare init: pick or create a project, writes frostbase.json
-frostbase key create                    # server-side service key, shown once
+flarebase login https://flarebase.dev   # browser approval; or a self-hosted console URL
+flarebase init                          # bare init: pick or create a project, writes flarebase.json
+flarebase key create                    # server-side service key, shown once
 ```
 
 Base URLs are the console's, same shapes as Path A with the real project id.
 Service keys (`fsb_...`) are admin-grade and server-only: the API refuses any
 request carrying an `Origin` header, so a key leaked into frontend code fails
 at the desk, not in production. Put the key in an env var
-(`FROSTBASE_SERVICE_KEY`), never in the bundle or the repo.
+(`FLAREBASE_SERVICE_KEY`), never in the bundle or the repo.
 
 ## Integrate the app
 
@@ -175,11 +175,11 @@ routes.
 - Ask the user before deploying, logging in, or creating anything on their
   Cloudflare account.
 - Never hand-edit `worker-configuration.d.ts`; rerun `npx wrangler types`.
-- Rerunning `frostbase add` is safe; running it with no argument lists the
+- Rerunning `flarebase add` is safe; running it with no argument lists the
   installable agents (`auth`, `db`, `storage`).
-- Pin an agent version with `FROSTBASE_DB_SPEC=@frostbase-dev/db@x.y.z
-  frostbase add db` (same pattern for auth and storage).
+- Pin an agent version with `FLAREBASE_DB_SPEC=@frostbase-dev/db@x.y.z
+  flarebase add db` (same pattern for auth and storage).
 - Demo projects are throwaway: unguessable-id access, capped, erased in ~30
   days. Say so in your handoff to the user.
 
-Source: https://github.com/frostbase-dev/frostbase - Site: https://frostbase.dev
+Source: https://github.com/alexdev9/flarebase - Site: https://flarebase.dev

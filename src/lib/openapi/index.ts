@@ -61,7 +61,7 @@ export function buildOpenApiDocument({ projectId, origin }: OpenApiOptions) {
 	return {
 		openapi: '3.1.0',
 		info: {
-			title: `Frostbase - ${projectId}`,
+			title: `Flarebase - ${projectId}`,
 			version: '1.0.0',
 			description: [
 				`API for the \`${projectId}\` project.`,

@@ -14,12 +14,12 @@
  */
 
 export interface StorageAdminOptions {
-	/** The console origin - e.g. `https://frostbase.dev`.
-	 * Falls back to `FROSTBASE_URL` / `CLOUDFLAREBASE_URL`. */
+	/** The console origin - e.g. `https://flarebase.dev`.
+	 * Falls back to `FLAREBASE_URL` / `CLOUDFLAREBASE_URL`. */
 	url?: string;
-	/** Falls back to `FROSTBASE_PROJECT` / `CLOUDFLAREBASE_PROJECT`. */
+	/** Falls back to `FLAREBASE_PROJECT` / `CLOUDFLAREBASE_PROJECT`. */
 	projectId?: string;
-	/** A service key (`fsb_`, or a legacy `cfbs_`). Falls back to `FROSTBASE_SERVICE_KEY` /
+	/** A service key (`fsb_`, or a legacy `cfbs_`). Falls back to `FLAREBASE_SERVICE_KEY` /
 	 * `CLOUDFLAREBASE_SERVICE_KEY`. */
 	key?: string;
 	fetch?: typeof fetch;
@@ -112,19 +112,19 @@ export function createStorageAdmin(options: StorageAdminOptions = {}) {
 	const url = resolve(
 		options,
 		options.url,
-		['FROSTBASE_URL', 'CLOUDFLAREBASE_URL', 'CFBASE_URL'],
+		['FLAREBASE_URL', 'CLOUDFLAREBASE_URL', 'CFBASE_URL'],
 		'a console URL',
 	);
 	const projectId = resolve(
 		options,
 		options.projectId,
-		['FROSTBASE_PROJECT', 'CLOUDFLAREBASE_PROJECT', 'CFBASE_PROJECT'],
+		['FLAREBASE_PROJECT', 'CLOUDFLAREBASE_PROJECT', 'CFBASE_PROJECT'],
 		'a project id',
 	);
 	const key = resolve(
 		options,
 		options.key,
-		['FROSTBASE_SERVICE_KEY', 'CLOUDFLAREBASE_SERVICE_KEY', 'CFBASE_SERVICE_KEY'],
+		['FLAREBASE_SERVICE_KEY', 'CLOUDFLAREBASE_SERVICE_KEY', 'CFBASE_SERVICE_KEY'],
 		'a service key',
 	);
 

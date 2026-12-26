@@ -1,16 +1,16 @@
 {
 	"name": "@frostbase-dev/storage",
 	"version": "0.4.2",
-	"description": "Object storage on Cloudflare R2 - buckets of files with per-bucket access modes, an object index with keyset paging, one Durable Object orchestrator per project - the storage primitive behind Frostbase.",
+	"description": "Object storage on Cloudflare R2 - buckets of files with per-bucket access modes, an object index with keyset paging, one Durable Object orchestrator per project - the storage primitive behind Flarebase.",
 	"license": "Apache-2.0",
 	"type": "module",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/frostbase-dev/frostbase.git",
+		"url": "git+https://github.com/alexdev9/flarebase.git",
 		"directory": "agents/storage"
 	},
-	"homepage": "https://github.com/frostbase-dev/frostbase/tree/main/agents/storage#readme",
-	"bugs": "https://github.com/frostbase-dev/frostbase/issues",
+	"homepage": "https://github.com/alexdev9/flarebase/tree/main/agents/storage#readme",
+	"bugs": "https://github.com/alexdev9/flarebase/issues",
 	"keywords": [
 		"cloudflare",
 		"workers",
@@ -19,7 +19,7 @@
 		"durable-objects",
 		"storage",
 		"agents",
-		"frostbase"
+		"flarebase"
 	],
 	"publishConfig": {
 		"access": "public"
@@ -40,14 +40,14 @@
 			"default": "./dist/admin.js"
 		},
 		"./wrangler-fragment.jsonc": "./template/wrangler-fragment.jsonc",
-		"./frostbase.agent.json": "./frostbase.agent.json",
+		"./flarebase.agent.json": "./flarebase.agent.json",
 		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist",
 		"template",
 		"NOTICE",
-		"frostbase.agent.json"
+		"flarebase.agent.json"
 	],
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
@@ -55,8 +55,6 @@
 		"test:unit": "node --import tsx --test src/route-access.unit.test.ts src/access.unit.test.ts src/inline.unit.test.ts src/keys.unit.test.ts src/signing.unit.test.ts src/reconcile.unit.test.ts",
 		"prepublishOnly": "npm run build",
 		"deploy": "wrangler deploy",
-		"deploy:preview": "wrangler deploy --env preview",
-		"deploy:production": "wrangler deploy --env production",
 		"dev": "wrangler dev --env local --persist-to=../../.wrangler/state/ --ip 0.0.0.0 --port 8791",
 		"start": "wrangler dev",
 		"cf-typegen": "wrangler types",

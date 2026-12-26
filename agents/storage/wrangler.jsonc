@@ -1,5 +1,5 @@
 /**
- * Frostbase storage agent - object storage on R2.
+ * Flarebase storage agent - object storage on R2.
  *
  * The TOP LEVEL is the self-hosted default, deployable by someone who does
  * not own this project's Cloudflare account. R2 is an account-level opt-in
@@ -8,8 +8,7 @@
  * would fail a fresh clone's zero-config deploy (the AUTH_EVENTS lesson).
  * Without it the agent reports `configured: false` and answers object
  * requests with a 503 pointing at the setup steps; bucket metadata and
- * everything else in the install keep working. frostbase.dev's own
- * values live in env.production / env.preview.
+ * everything else in the install keep working.
  *
  * HARD INVARIANT: the PRODUCTION bucket must never have r2.dev enabled or a
  * custom domain attached. Either one serves EVERY tenant's keys to the
@@ -78,6 +77,8 @@
 		// it works either way. Two facts, because a domain can be set without
 		// being routed - and a URL minted on an unrouted host is a dead link.
 		"STORAGE_SERVE_DOMAIN_ROUTED": "",
+		// Comma-separated old hostnames served but never handed out in URLs.
+		"STORAGE_SERVE_DOMAIN_ALIASES": "",
 		// Empty on purpose: a committed DSN would collect every fork's errors.
 		// A var, not a secret - a DSN is public by design, and this plain_text
 		// binding would override a same-named secret on the next deploy.
@@ -107,7 +108,7 @@
 				"TRUSTED_ORIGINS": "http://localhost:5173",
 				// Local workerd is dialled by port; the header override lets the
 				// dev loop exercise the serving-domain path.
-				"STORAGE_SERVE_DOMAIN": "cdn.frostbase.test",
+				"STORAGE_SERVE_DOMAIN": "cdn.flarebase.test",
 				"STORAGE_SERVE_HOST_HEADER": "true",
 				"SENTRY_DSN": "",
 				"SENTRY_ENV": "development",
@@ -128,86 +129,10 @@
 				"TRUSTED_ORIGINS": "",
 				// The e2e suite proves the serving-domain path with the header
 				// stand-in (Playwright dials the worker by port).
-				"STORAGE_SERVE_DOMAIN": "cdn.frostbase.test",
+				"STORAGE_SERVE_DOMAIN": "cdn.flarebase.test",
 				"STORAGE_SERVE_HOST_HEADER": "true",
 				"SENTRY_DSN": "",
 				"SENTRY_ENV": "test",
-			},
-		},
-		"production": {
-			// Pinned name: the web Worker's STORAGE_AGENT service binding
-			// resolves `storage-agent`, the auth/db precedent.
-			"name": "storage-agent",
-			"workers_dev": false,
-			"preview_urls": false,
-			"durable_objects": {
-				"bindings": [
-					{ "class_name": "StorageAgent", "name": "StorageAgent" },
-					{ "class_name": "StorageBucket", "name": "StorageBucket" },
-				],
-			},
-			// ONE shared bucket, key-prefixed per project (p/<projectId>/...).
-			// Never enable r2.dev and never attach a custom domain - see the
-			// header invariant.
-			"r2_buckets": [{ "binding": "BUCKET", "bucket_name": "cfbase-storage" }],
-			"services": [{ "binding": "AUTH_AGENT", "service": "auth-agent" }],
-			// The serving hostname belongs to THIS WORKER, which is what enforces
-			// the tenant prefix, the access modes, and the inline allowlist. The
-			// same hostname attached to the BUCKET as an R2 custom domain would
-			// serve `p/<pid>/<bucket>/<key>` raw to anyone - every tenant, no code
-			// in the path. Never both, never that.
-			//
-			// `custom_domain`, not a zone route: a route binds a URL PATTERN and
-			// creates no DNS, so it needs a placeholder record to be reachable at
-			// all, and declaring one for a hostname that is already a Worker
-			// custom domain conflicts on deploy. A custom domain owns the record
-			// and the hostname outright, which is what a dedicated serving
-			// hostname wants.
-			// cdn.cloudflarebase.com is the pre-rename hostname: still attached so
-			// object URLs already stored in apps keep resolving (see
-			// STORAGE_SERVE_DOMAIN_ALIASES), never minted on.
-			"routes": [
-				{ "pattern": "cdn.frostbase.dev", "custom_domain": true },
-				{ "pattern": "cdn.cloudflarebase.com", "custom_domain": true },
-			],
-			"vars": {
-				"EXPOSE_OPERATOR_API": "true",
-				"TRUSTED_ORIGINS": "",
-				// frostbase.dev's dedicated object-serving hostname, routed
-				// above. GET/HEAD only, at /<projectId>/<bucket>/<key> - note the
-				// shape differs from the raw R2 key, which carries the `p/` prefix
-				// this worker composes itself.
-				"STORAGE_SERVE_DOMAIN": "cdn.frostbase.dev",
-				// ...and it is genuinely reachable, so URLs may be handed out on it.
-				// Set ONLY where the custom domain above really exists: local and
-				// test name a host that resolves nowhere, so they leave this unset
-				// and keep minting on the request's origin.
-				"STORAGE_SERVE_DOMAIN_ROUTED": "true",
-				"STORAGE_SERVE_DOMAIN_ALIASES": "cdn.cloudflarebase.com",
-				// No DSN minted for this worker yet; add one alongside launch.
-				"SENTRY_DSN": "",
-				"SENTRY_ENV": "production",
-			},
-		},
-		"preview": {
-			"name": "storage-agent-preview",
-			"workers_dev": false,
-			"preview_urls": false,
-			"durable_objects": {
-				"bindings": [
-					{ "class_name": "StorageAgent", "name": "StorageAgent" },
-					{ "class_name": "StorageBucket", "name": "StorageBucket" },
-				],
-			},
-			// Preview gets its OWN bucket: preview code must never be able to
-			// serve or drain production tenants' objects.
-			"r2_buckets": [{ "binding": "BUCKET", "bucket_name": "cfbase-storage-preview" }],
-			"services": [{ "binding": "AUTH_AGENT", "service": "auth-agent-preview" }],
-			"vars": {
-				"EXPOSE_OPERATOR_API": "true",
-				"TRUSTED_ORIGINS": "",
-				"SENTRY_DSN": "",
-				"SENTRY_ENV": "preview",
 			},
 		},
 	},

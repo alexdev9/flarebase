@@ -1,5 +1,5 @@
 {
-	"name": "frostbase",
+	"name": "flarebase",
 	"private": true,
 	"version": "0.0.1",
 	"type": "module",
@@ -22,8 +22,7 @@
 		"test": "playwright test",
 		"test:unit": "node --import tsx --test src/lib/server/crawler.unit.test.ts src/lib/stale-build.unit.test.ts src/lib/server/project-scope.unit.test.ts src/lib/safe-redirect.unit.test.ts",
 		"test:e2e": "playwright test",
-		"test:e2e:ui": "playwright test --ui",
-		"deploy:production": "npm run build && wrangler deploy --env production"
+		"test:e2e:ui": "playwright test --ui"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

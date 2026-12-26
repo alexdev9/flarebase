@@ -30,17 +30,3 @@ export function safeNext(value: string | null, fallback = '/dashboard'): string 
 	if (resolved.origin !== PROBE_ORIGIN) return fallback;
 	return `${resolved.pathname}${resolved.search}${resolved.hash}`;
 }
-
-/**
- * The `Location` for a request on a moved hostname: the same path on the
- * canonical origin.
- *
- * Resolving the raw pathname as a URL reference made `//evil.example/x` a
- * network-path reference to evil.example. The canonical origin is fixed here
- * and the path is only ever appended to it.
- */
-export function movedLocation(pathname: string, search: string, canonicalOrigin: string): string {
-	const origin = new URL(canonicalOrigin).origin;
-	const path = `/${pathname.replace(/^[/\\]+/, '')}`;
-	return `${origin}${path}${search}`;
-}

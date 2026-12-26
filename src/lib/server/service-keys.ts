@@ -23,7 +23,7 @@ import { serviceKey } from './db/schema';
  * Object.
  */
 
-/** `fsb_` + 32 random bytes hex. Keys minted before the Frostbase rename carry
+/** `fsb_` + 32 random bytes hex. Keys minted before the Flarebase rename carry
  * `cfbs_` and stay valid: the stored digest covers the whole string, prefix
  * included, so they verify exactly as they always did. */
 export const SERVICE_KEY_PATTERN = /^(?:fsb|cfbs)_[0-9a-f]{64}$/;

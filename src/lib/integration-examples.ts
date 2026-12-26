@@ -145,7 +145,7 @@ curl ${url}/get-session \\
 const auth = createAuthAdmin({
 	url: '${origin}',
 	projectId: '${projectId}',
-	key: process.env.FROSTBASE_SERVICE_KEY
+	key: process.env.FLAREBASE_SERVICE_KEY
 });
 
 // Seed accounts, or migrate them off another provider: this bypasses the
@@ -166,8 +166,8 @@ await auth.setPassword(user.id, 'a-new-password');
 
 const { users } = await auth.listUsers({ limit: 50 });
 
-// url, projectId, and key fall back to FROSTBASE_URL /
-// FROSTBASE_PROJECT / FROSTBASE_SERVICE_KEY, so on a server that
+// url, projectId, and key fall back to FLAREBASE_URL /
+// FLAREBASE_PROJECT / FLAREBASE_SERVICE_KEY, so on a server that
 // already has them this is just createAuthAdmin(). Inside a Worker there is
 // no global process - secrets arrive on env: createAuthAdmin({ env }).`
 					}
@@ -249,7 +249,7 @@ todos.subscribe(
 import { desc } from 'drizzle-orm';
 import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
 
-// \`frostbase schema generate\` emits this from your declared columns.
+// \`flarebase schema generate\` emits this from your declared columns.
 const todos = sqliteTable('todos', {
   id: text('id').primaryKey(),
   title: text('title').notNull(),
@@ -476,7 +476,7 @@ const blob = await response.blob();`
 const storage = createStorageAdmin({
   url: '${origin}',
   projectId: '${projectId}',
-  key: process.env.FROSTBASE_SERVICE_KEY // { env } inside a Worker
+  key: process.env.FLAREBASE_SERVICE_KEY // { env } inside a Worker
 });
 
 const files = storage.bucket('${bucket}');

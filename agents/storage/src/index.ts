@@ -73,7 +73,7 @@ import {
  *   shares the console's origin, so an attacker-uploaded HTML file rendered
  *   inline would be stored XSS against every operator session.
  *
- * `STORAGE_SERVE_DOMAIN` (e.g. cdn.frostbase.dev) optionally serves
+ * `STORAGE_SERVE_DOMAIN` (e.g. cdn.flarebase.dev) optionally serves
  * GET/HEAD at `/<projectId>/<bucket>/<key>` on a dedicated hostname - a
  * WORKER route with identical enforcement. The R2 bucket itself must NEVER
  * carry r2.dev or a custom domain: that serves every tenant's keys raw.
@@ -315,7 +315,7 @@ class StorageService extends WorkerEntrypoint<Env> {
 			// Test-only: local workerd is dialled by port, not hostname, so the
 			// e2e stack stands the serving host in via a header. Ignored
 			// everywhere else.
-			const override = request.headers.get('x-frostbase-host');
+			const override = request.headers.get('x-flarebase-host');
 			if (override) host = override.split(':')[0];
 		}
 		if (host !== domain && !this.serveDomainAliases().includes(host)) return null;
@@ -1026,9 +1026,9 @@ class StorageService extends WorkerEntrypoint<Env> {
 	 * configured, and that is wrong for a reason neither environment made
 	 * obvious until a signed URL was actually fetched: a serve domain being
 	 * SET does not mean it is ROUTED. Production carries
-	 * `cdn.frostbase.dev` with its worker route still commented out
+	 * `cdn.flarebase.dev` with its worker route still commented out
 	 * pending DNS, and the e2e stack points at a host that resolves nowhere
-	 * and is reached only through the `x-frostbase-host` stand-in. Minting on it
+	 * and is reached only through the `x-flarebase-host` stand-in. Minting on it
 	 * would hand out URLs that resolve to nothing, in both.
 	 *
 	 * The request's own origin has no such failure mode - the caller just

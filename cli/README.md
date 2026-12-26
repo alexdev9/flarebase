@@ -1,16 +1,16 @@
 # @frostbase-dev/cli
 
-Scaffold and deploy a [Frostbase](https://github.com/frostbase-dev/frostbase)
+Scaffold and deploy a [Flarebase](https://github.com/alexdev9/flarebase)
 backend on your own Cloudflare account.
 
 ```bash
 npm install -g @frostbase-dev/cli
 
-frostbase init my-backend
+flarebase init my-backend
 cd my-backend
-frostbase add db          # optional: documents with live queries
+flarebase add db          # optional: documents with live queries
 npx wrangler login
-frostbase deploy
+flarebase deploy
 ```
 
 That gets you a working backend on your own account, with no secrets to
@@ -37,8 +37,8 @@ UI; cross-origin requests from unlisted origins get an explicit 403
 
 Available agents today: `auth` and `db`.
 
-To pin a version: `FROSTBASE_DB_SPEC=@frostbase-dev/db@0.1.3
-frostbase add db` (and `FROSTBASE_AUTH_SPEC` for auth).
+To pin a version: `FLAREBASE_DB_SPEC=@frostbase-dev/db@0.1.3
+flarebase add db` (and `FLAREBASE_AUTH_SPEC` for auth).
 
 ## Notes
 

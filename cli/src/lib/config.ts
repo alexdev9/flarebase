@@ -4,7 +4,7 @@ import path from 'node:path';
 import { UserError } from './log.js';
 
 /**
- * Where `frostbase login` parks the console origin and the operator
+ * Where `flarebase login` parks the console origin and the operator
  * session token. The token is an ordinary console session - visible in the
  * console's sessions list and revocable there - so the file holds nothing a
  * sign-out cannot invalidate.
@@ -15,14 +15,14 @@ export interface CliConfig {
 	token: string;
 }
 
-const configDir = (): string => path.join(os.homedir(), '.frostbase');
+const configDir = (): string => path.join(os.homedir(), '.flarebase');
 export const configPath = (): string => path.join(configDir(), 'config.json');
-/** Where logins lived before the Frostbase rename - read, never written. */
+/** Where logins lived before the Flarebase rename - read, never written. */
 const legacyConfigPath = (): string => path.join(os.homedir(), '.cloudflarebase', 'config.json');
 
 /** The hosted console moved domains; a session token is host-independent. */
 function migrateOrigin(origin: string): string {
-	return /^https:\/\/(www\.)?cloudflarebase\.com$/.test(origin) ? 'https://frostbase.dev' : origin;
+	return /^https:\/\/(www\.)?cloudflarebase\.com$/.test(origin) ? 'https://flarebase.dev' : origin;
 }
 
 export async function saveConfig(config: CliConfig): Promise<string> {
@@ -50,7 +50,7 @@ export async function loadConfig(): Promise<CliConfig> {
 			/* try the next file, then fall through to the error below */
 		}
 	}
-	throw new UserError('Not signed in to a console.', 'Run `frostbase login <console-url>` first.');
+	throw new UserError('Not signed in to a console.', 'Run `flarebase login <console-url>` first.');
 }
 
 export async function deleteConfig(): Promise<void> {

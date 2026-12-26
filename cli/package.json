@@ -1,29 +1,29 @@
 {
 	"name": "@frostbase-dev/cli",
 	"version": "0.7.0",
-	"description": "Scaffold and deploy a Frostbase backend on your own Cloudflare account.",
+	"description": "Scaffold and deploy a Flarebase backend on your own Cloudflare account.",
 	"license": "Apache-2.0",
 	"type": "module",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/frostbase-dev/frostbase.git",
+		"url": "git+https://github.com/alexdev9/flarebase.git",
 		"directory": "cli"
 	},
-	"homepage": "https://github.com/frostbase-dev/frostbase/tree/main/cli#readme",
-	"bugs": "https://github.com/frostbase-dev/frostbase/issues",
+	"homepage": "https://github.com/alexdev9/flarebase/tree/main/cli#readme",
+	"bugs": "https://github.com/alexdev9/flarebase/issues",
 	"keywords": [
 		"cloudflare",
 		"workers",
 		"durable-objects",
 		"cli",
-		"frostbase",
+		"flarebase",
 		"backend"
 	],
 	"publishConfig": {
 		"access": "public"
 	},
 	"bin": {
-		"frostbase": "dist/index.js"
+		"flarebase": "dist/index.js"
 	},
 	"files": [
 		"dist",

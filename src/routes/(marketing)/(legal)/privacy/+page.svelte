@@ -3,10 +3,10 @@
 </script>
 
 <svelte:head>
-	<title>Privacy Policy · Frostbase</title>
+	<title>Privacy Policy · Flarebase</title>
 	<meta
 		name="description"
-		content="What the hosted service at frostbase.dev collects, why, and how long it keeps it."
+		content="What the hosted service at flarebase.dev collects, why, and how long it keeps it."
 	/>
 </svelte:head>
 
@@ -14,15 +14,15 @@
 <p class="lead">Effective July 29, 2026</p>
 
 <p>
-	This policy describes what the hosted service at frostbase.dev collects and why. Frostbase is an
-	independent open-source project and is not affiliated with Cloudflare, Inc. If you run Frostbase
-	yourself, your deployment is operated by you — this policy covers only frostbase.dev.
+	This policy describes what the hosted service at flarebase.dev collects and why. Flarebase is an
+	independent open-source project and is not affiliated with Cloudflare, Inc. If you run Flarebase
+	yourself, your deployment is operated by you — this policy covers only flarebase.dev.
 </p>
 
 <h2>What we collect</h2>
 
 <p>
-	<strong>No accounts.</strong> frostbase.dev has no sign-up. The demo is anonymous, so we never collect
+	<strong>No accounts.</strong> flarebase.dev has no sign-up. The demo is anonymous, so we never collect
 	your email address, your name, or a password.
 </p>
 
@@ -86,13 +86,13 @@
 
 <p>
 	To request access to or deletion of your data, open a
-	<a href="https://github.com/frostbase-dev/frostbase/issues" target="_blank" rel="noreferrer"
+	<a href="https://github.com/alexdev9/flarebase/issues" target="_blank" rel="noreferrer"
 		>GitHub issue</a
 	>
 	and we will arrange a private channel — please don't post personal details in the public issue. For
 	security vulnerabilities, follow our
 	<a
-		href="https://github.com/frostbase-dev/frostbase/blob/main/SECURITY.md"
+		href="https://github.com/alexdev9/flarebase/blob/main/SECURITY.md"
 		target="_blank"
 		rel="noreferrer">security policy</a
 	>.
@@ -113,7 +113,7 @@
 
 <p>
 	Questions about this policy: open a
-	<a href="https://github.com/frostbase-dev/frostbase/issues" target="_blank" rel="noreferrer"
+	<a href="https://github.com/alexdev9/flarebase/issues" target="_blank" rel="noreferrer"
 		>GitHub issue</a
 	>. See also our <a href={resolve('/terms')}>Terms of Service</a>.
 </p>

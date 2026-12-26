@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import authManifestJson from '../../agents/auth/frostbase.agent.json';
-import dbManifestJson from '../../agents/db/frostbase.agent.json';
-import storageManifestJson from '../../agents/storage/frostbase.agent.json';
+import authManifestJson from '../../agents/auth/flarebase.agent.json';
+import dbManifestJson from '../../agents/db/flarebase.agent.json';
+import storageManifestJson from '../../agents/storage/flarebase.agent.json';
 
 /**
  * The agent manifest contract - see "The agent contract" in AGENTS.md.
  *
- * Each agent package ships a frostbase.agent.json declaring what it is
+ * Each agent package ships a flarebase.agent.json declaring what it is
  * and what the platform must do to host it. The app imports those files
  * DIRECTLY from agents/<name>/ - static declarative data, deliberately not a
  * copy: the console guard is generated from `routes`, and a stale copy would

@@ -20,4 +20,3 @@ Disallow: /api/
 Disallow: /agents/
 Disallow: /cli-auth
 
-Sitemap: https://frostbase.dev/sitemap.xml

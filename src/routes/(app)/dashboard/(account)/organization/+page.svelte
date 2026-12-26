@@ -181,7 +181,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.org.name} · Organization · Frostbase</title>
+	<title>{data.org.name} · Organization · Flarebase</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

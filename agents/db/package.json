@@ -1,16 +1,16 @@
 {
 	"name": "@frostbase-dev/db",
 	"version": "0.7.3",
-	"description": "Documents with live queries and schema-first SQL tables on Cloudflare Durable Objects, one isolated instance per collection or table - the database primitive behind Frostbase.",
+	"description": "Documents with live queries and schema-first SQL tables on Cloudflare Durable Objects, one isolated instance per collection or table - the database primitive behind Flarebase.",
 	"license": "Apache-2.0",
 	"type": "module",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/frostbase-dev/frostbase.git",
+		"url": "git+https://github.com/alexdev9/flarebase.git",
 		"directory": "agents/db"
 	},
-	"homepage": "https://github.com/frostbase-dev/frostbase/tree/main/agents/db#readme",
-	"bugs": "https://github.com/frostbase-dev/frostbase/issues",
+	"homepage": "https://github.com/alexdev9/flarebase/tree/main/agents/db#readme",
+	"bugs": "https://github.com/alexdev9/flarebase/issues",
 	"keywords": [
 		"cloudflare",
 		"workers",
@@ -19,7 +19,7 @@
 		"realtime",
 		"live-queries",
 		"agents",
-		"frostbase"
+		"flarebase"
 	],
 	"publishConfig": {
 		"access": "public"
@@ -44,14 +44,14 @@
 			"default": "./dist/drizzle.js"
 		},
 		"./wrangler-fragment.jsonc": "./template/wrangler-fragment.jsonc",
-		"./frostbase.agent.json": "./frostbase.agent.json",
+		"./flarebase.agent.json": "./flarebase.agent.json",
 		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist",
 		"template",
 		"NOTICE",
-		"frostbase.agent.json"
+		"flarebase.agent.json"
 	],
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
@@ -63,7 +63,6 @@
 		"start": "wrangler dev",
 		"cf-typegen": "wrangler types",
 		"dev:test": "wrangler dev --env test --ip 127.0.0.1 --port 8799 --persist-to ../../.wrangler/test-state/db-agent",
-		"deploy:production": "wrangler deploy --env production",
 		"migrations": "drizzle-kit generate && node scripts/generate-migrations.mjs"
 	},
 	"devDependencies": {

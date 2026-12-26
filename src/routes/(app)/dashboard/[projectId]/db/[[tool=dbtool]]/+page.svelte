@@ -974,7 +974,7 @@ export async function load({ request }) {
 const db = createDbAdmin({
 	url: '${origin}',
 	projectId: '${data.projectId}',
-	key: process.env.FROSTBASE_SERVICE_KEY
+	key: process.env.FLAREBASE_SERVICE_KEY
 });
 
 // No user, no session, no token to relay.
@@ -984,8 +984,8 @@ await db.collection('posts').patch(id, { votes: post.data.votes + 1 });
 const { docs } = await db.collection('posts').query({ limit: 25 });
 await db.table('orders').sql('SELECT * FROM orders WHERE id = ?', [id]);
 
-// url, projectId, and key all fall back to FROSTBASE_URL /
-// FROSTBASE_PROJECT / FROSTBASE_SERVICE_KEY, so on a server that
+// url, projectId, and key all fall back to FLAREBASE_URL /
+// FLAREBASE_PROJECT / FLAREBASE_SERVICE_KEY, so on a server that
 // already has them this is just createDbAdmin().
 //
 // Inside a Worker there is no global process - secrets arrive on env:
@@ -1023,7 +1023,7 @@ todos.subscribe(
 import { desc } from 'drizzle-orm';
 import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
 
-// \`frostbase schema generate\` emits this from your declared columns.
+// \`flarebase schema generate\` emits this from your declared columns.
 const todos = sqliteTable('todos', {
 	id: text('id').primaryKey(),
 	title: text('title').notNull(),
@@ -1058,7 +1058,7 @@ ws.onmessage = (event) => console.log(JSON.parse(event.data));
 </script>
 
 <svelte:head>
-	<title>{data.projectId} · Database · Frostbase</title>
+	<title>{data.projectId} · Database · Flarebase</title>
 	<!-- No project id: the console is noindex, so the only consumer of this is a
 	     link unfurler, and that card must not name a project. -->
 	<meta

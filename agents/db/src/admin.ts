@@ -28,16 +28,16 @@ import type { Typed } from './client.js';
  */
 
 export interface DbAdminOptions {
-	/** The console origin - e.g. `https://frostbase.dev`. NOT an agent base.
-	 * Falls back to `FROSTBASE_URL` / `CLOUDFLAREBASE_URL`. */
+	/** The console origin - e.g. `https://flarebase.dev`. NOT an agent base.
+	 * Falls back to `FLAREBASE_URL` / `CLOUDFLAREBASE_URL`. */
 	url?: string;
 	/** The project this key belongs to. Keys are scoped to ONE registry row,
 	 * never to a root's branches: for data the branch IS the isolation boundary.
-	 * Falls back to `FROSTBASE_PROJECT` / `CLOUDFLAREBASE_PROJECT`. */
+	 * Falls back to `FLAREBASE_PROJECT` / `CLOUDFLAREBASE_PROJECT`. */
 	projectId?: string;
 	/** A service key (`fsb_`, or a legacy `cfbs_`). An operator session bearer also works, but a key
 	 * is what belongs in an environment variable. Falls back to
-	 * `FROSTBASE_SERVICE_KEY` / `CLOUDFLAREBASE_SERVICE_KEY`. */
+	 * `FLAREBASE_SERVICE_KEY` / `CLOUDFLAREBASE_SERVICE_KEY`. */
 	key?: string;
 	/** Override the fetch implementation (tests, instrumented clients). */
 	fetch?: typeof fetch;
@@ -51,7 +51,7 @@ export interface DbAdminOptions {
  * alike: an explicit option wins, then the passed `env`, then the ambient
  * process environment.
  *
- * `FROSTBASE_*` is canonical; the `CLOUDFLAREBASE_*` and `CFBASE_*` spellings
+ * `FLAREBASE_*` is canonical; the `CLOUDFLAREBASE_*` and `CFBASE_*` spellings
  * from before the rename are still read so existing deployments keep working.
  */
 function resolve(
@@ -131,19 +131,19 @@ export function createDbAdmin(options: DbAdminOptions = {}) {
 	const url = resolve(
 		options,
 		options.url,
-		['FROSTBASE_URL', 'CLOUDFLAREBASE_URL', 'CFBASE_URL'],
+		['FLAREBASE_URL', 'CLOUDFLAREBASE_URL', 'CFBASE_URL'],
 		'a console URL',
 	);
 	const projectId = resolve(
 		options,
 		options.projectId,
-		['FROSTBASE_PROJECT', 'CLOUDFLAREBASE_PROJECT', 'CFBASE_PROJECT'],
+		['FLAREBASE_PROJECT', 'CLOUDFLAREBASE_PROJECT', 'CFBASE_PROJECT'],
 		'a project id',
 	);
 	const key = resolve(
 		options,
 		options.key,
-		['FROSTBASE_SERVICE_KEY', 'CLOUDFLAREBASE_SERVICE_KEY', 'CFBASE_SERVICE_KEY'],
+		['FLAREBASE_SERVICE_KEY', 'CLOUDFLAREBASE_SERVICE_KEY', 'CFBASE_SERVICE_KEY'],
 		'a service key',
 	);
 

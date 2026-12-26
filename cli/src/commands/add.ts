@@ -8,7 +8,7 @@ import { assertSafeArg, run, runOrFail } from '../lib/run.js';
 import { mergeWranglerConfig, parseJsonc, type WranglerFragment } from '../lib/wrangler-config.js';
 
 /**
- * `frostbase add <agent>` - install an agent into an existing Worker.
+ * `flarebase add <agent>` - install an agent into an existing Worker.
  *
  * Four steps, in dependency order, each idempotent so a failed run can simply
  * be re-run: install the package, merge its wrangler fragment, wire the
@@ -23,7 +23,7 @@ export async function addCommand(projectDir: string, args: string[]): Promise<vo
 			info(`  ${key.padEnd(8)} ${dim(spec.description)}`);
 		}
 		blank();
-		info('Usage: frostbase add <agent>');
+		info('Usage: flarebase add <agent>');
 		return;
 	}
 
@@ -80,7 +80,7 @@ export async function addCommand(projectDir: string, args: string[]): Promise<vo
 
 	blank();
 	success(`${spec.packageName} is installed.`);
-	info(`  Deploy with ${dim('frostbase deploy')} - it works right after.`);
+	info(`  Deploy with ${dim('flarebase deploy')} - it works right after.`);
 }
 
 /**
@@ -111,6 +111,6 @@ async function findWranglerConfig(projectDir: string): Promise<string> {
 	}
 	throw new UserError(
 		'No wrangler.jsonc found - this does not look like a Worker project.',
-		'Run `frostbase init <name>` to scaffold one.'
+		'Run `flarebase init <name>` to scaffold one.'
 	);
 }

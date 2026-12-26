@@ -3,7 +3,7 @@
 Object storage on Cloudflare R2 - buckets of files with per-bucket access
 modes, served through your worker with a sorted, pageable index. The storage
 primitive behind
-[Frostbase](https://github.com/frostbase-dev/frostbase).
+[Flarebase](https://github.com/alexdev9/flarebase).
 
 One `StorageAgent` Durable Object per project holds the bucket registry and
 access config; one `StorageBucket` per bucket holds the object index (keyset

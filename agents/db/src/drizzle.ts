@@ -2,7 +2,7 @@ import { drizzle, type SqliteRemoteDatabase } from 'drizzle-orm/sqlite-proxy';
 import type { TableSqlResponse, TableSqlResult } from './schemas.js';
 
 /**
- * The official drizzle driver for Frostbase SQL tables - a thin shim
+ * The official drizzle driver for Flarebase SQL tables - a thin shim
  * over the D1-shaped `/tables/<name>/sql` endpoint, exactly as designed
  * (db-table-design.md §10): the physical storage already matches what
  * drizzle emits, so the driver only moves statements and rows.

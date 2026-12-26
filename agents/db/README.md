@@ -2,7 +2,7 @@
 
 Firestore-style JSON documents with live queries, running on Cloudflare
 Durable Objects - one isolated instance per collection. The database
-primitive behind [Frostbase](https://github.com/frostbase-dev/frostbase).
+primitive behind [Flarebase](https://github.com/alexdev9/flarebase).
 
 ```bash
 npx @frostbase-dev/cli add db
@@ -126,5 +126,5 @@ them).
 
 ## License
 
-Apache-2.0. Frostbase is an independent project, not affiliated with or
+Apache-2.0. Flarebase is an independent project, not affiliated with or
 endorsed by Cloudflare, Inc. See NOTICE.

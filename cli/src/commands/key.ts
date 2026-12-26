@@ -5,7 +5,7 @@ import { blank, bold, dim, info, success, UserError, warn } from '../lib/log.js'
 import { projectFetch, readManagedConfig, targetProjectId } from '../lib/managed.js';
 
 /**
- * `frostbase key create|list|revoke` - project service keys.
+ * `flarebase key create|list|revoke` - project service keys.
  *
  * The credential a SERVER holds when there is no signed-in user to relay. The
  * console can mint one too; this exists so the whole loop - link a directory,
@@ -13,14 +13,14 @@ import { projectFetch, readManagedConfig, targetProjectId } from '../lib/managed
  *
  * OPERATOR SESSIONS ONLY, by the guard: a service key cannot mint or revoke
  * service keys, or it could grow and outlive itself. So this command needs
- * `frostbase login`, exactly like `secret put`.
+ * `flarebase login`, exactly like `secret put`.
  *
  * Keys are scoped to ONE project - never a root and its branches - because
  * for data the branch IS the isolation boundary.
  * `--branch` therefore targets a specific registry row rather than a family.
  */
 
-const ENV_VAR = 'FROSTBASE_SERVICE_KEY';
+const ENV_VAR = 'FLAREBASE_SERVICE_KEY';
 
 interface KeySummary {
 	id: string;
@@ -31,13 +31,13 @@ interface KeySummary {
 
 function usage(): never {
 	throw new UserError(
-		'Usage: frostbase key create <name> [--env-file [path]] [--branch <name>]\n' +
-			'       frostbase key list [--branch <name>]\n' +
-			'       frostbase key revoke <id> [--branch <name>]'
+		'Usage: flarebase key create <name> [--env-file [path]] [--branch <name>]\n' +
+			'       flarebase key list [--branch <name>]\n' +
+			'       flarebase key revoke <id> [--branch <name>]'
 	);
 }
 
-/** Upsert `FROSTBASE_SERVICE_KEY=` into a dotenv file, replacing any
+/** Upsert `FLAREBASE_SERVICE_KEY=` into a dotenv file, replacing any
  * existing line rather than appending a second one that the last read wins. */
 async function writeEnvFile(file: string, secret: string): Promise<'created' | 'updated'> {
 	const existing = await readFile(file, 'utf8').catch(() => null);
@@ -75,13 +75,13 @@ export async function keyCommand(projectDir: string, rest: string[]): Promise<vo
 
 	const managed = await readManagedConfig(projectDir);
 	if (!managed) {
-		throw new UserError('This directory is not initialized.', 'Run `frostbase init` first.');
+		throw new UserError('This directory is not initialized.', 'Run `flarebase init` first.');
 	}
 	const config = await loadConfig();
 	if (config.origin !== managed.origin) {
 		throw new UserError(
 			`This directory is linked to ${managed.origin}, but you are signed in to ${config.origin}.`,
-			`Run \`frostbase login ${managed.origin}\` first.`
+			`Run \`flarebase login ${managed.origin}\` first.`
 		);
 	}
 
@@ -97,7 +97,7 @@ export async function keyCommand(projectDir: string, rest: string[]): Promise<vo
 		blank();
 		if (!keys.length) {
 			info(`No service keys on ${bold(target)}.`);
-			info(dim('Create one with `frostbase key create <name>`.'));
+			info(dim('Create one with `flarebase key create <name>`.'));
 			return;
 		}
 		info(`Service keys on ${bold(target)}:`);

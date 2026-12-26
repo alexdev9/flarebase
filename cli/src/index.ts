@@ -12,19 +12,19 @@ import { schemaCommand } from './commands/schema.js';
 import { blank, bold, dim, error, info, UserError } from './lib/log.js';
 
 const usage = (): void => {
-	info(`${bold('frostbase')} - your backend, on your Cloudflare account`);
+	info(`${bold('flarebase')} - your backend, on your Cloudflare account`);
 	blank();
 	info('Usage:');
-	info(`  frostbase init <name>    ${dim('scaffold a Worker with the auth agent installed')}`);
-	info(`  frostbase init           ${dim('connect this directory to a managed console project')}`);
-	info(`  frostbase add <agent>    ${dim('install an agent into an existing Worker')}`);
-	info(`  frostbase deploy         ${dim('deploy this Worker with wrangler')}`);
-	info(`  frostbase key <cmd>      ${dim('create | list | revoke a project service key')}`);
-	info(`  frostbase login <url>    ${dim('authenticate against a console (browser approval)')}`);
-	info(`  frostbase logout         ${dim('revoke and forget the stored session')}`);
-	info(`  frostbase schema <cmd>   ${dim('generate | apply | drop, with --project and --branch')}`);
+	info(`  flarebase init <name>    ${dim('scaffold a Worker with the auth agent installed')}`);
+	info(`  flarebase init           ${dim('connect this directory to a managed console project')}`);
+	info(`  flarebase add <agent>    ${dim('install an agent into an existing Worker')}`);
+	info(`  flarebase deploy         ${dim('deploy this Worker with wrangler')}`);
+	info(`  flarebase key <cmd>      ${dim('create | list | revoke a project service key')}`);
+	info(`  flarebase login <url>    ${dim('authenticate against a console (browser approval)')}`);
+	info(`  flarebase logout         ${dim('revoke and forget the stored session')}`);
+	info(`  flarebase schema <cmd>   ${dim('generate | apply | drop, with --project and --branch')}`);
 	blank();
-	info(`Run ${dim('frostbase add')} with no agent to list what is installable.`);
+	info(`Run ${dim('flarebase add')} with no agent to list what is installable.`);
 };
 
 async function version(): Promise<string> {

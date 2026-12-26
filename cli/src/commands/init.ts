@@ -6,18 +6,18 @@ import { blank, bold, dim, info, step, success, UserError } from '../lib/log.js'
 import { runOrFail } from '../lib/run.js';
 
 /**
- * `frostbase init <name>` - scaffold a Worker and install the auth agent
+ * `flarebase init <name>` - scaffold a Worker and install the auth agent
  * into it.
  *
  * The scaffold is deliberately thin: a name, an empty entrypoint, and dev
- * tooling. Everything that makes it a Frostbase backend - bindings,
+ * tooling. Everything that makes it a Flarebase backend - bindings,
  * migrations, compatibility flags, vars - arrives through `add auth` from the
  * agent package's own fragment, so there is exactly one definition of a
  * working configuration and `init` can never drift from it.
  *
- * BARE `frostbase init` (no name) is the managed setup instead: wrangler
- * vocabulary for "initialize frostbase in the current directory" - it
- * connects this directory to a console project and writes frostbase.json
+ * BARE `flarebase init` (no name) is the managed setup instead: wrangler
+ * vocabulary for "initialize flarebase in the current directory" - it
+ * connects this directory to a console project and writes flarebase.json
  * (managed-init.ts).
  */
 export async function initCommand(cwd: string, args: string[]): Promise<void> {
@@ -38,7 +38,7 @@ export async function initCommand(cwd: string, args: string[]): Promise<void> {
 	if ((await readdir(projectDir)).length > 0) {
 		throw new UserError(
 			`${name}/ already exists and is not empty.`,
-			'Use `frostbase add auth` inside an existing Worker project instead.'
+			'Use `flarebase add auth` inside an existing Worker project instead.'
 		);
 	}
 
@@ -62,7 +62,7 @@ export async function initCommand(cwd: string, args: string[]): Promise<void> {
 	success(`${bold(name)} is ready.`);
 	info(`  ${dim('cd')} ${name}`);
 	info(`  ${dim('npx')} wrangler login   ${dim('(first time only)')}`);
-	info(`  ${dim('frostbase')} deploy`);
+	info(`  ${dim('flarebase')} deploy`);
 }
 
 function scaffold(name: string): Record<string, string> {
@@ -74,7 +74,7 @@ function scaffold(name: string): Record<string, string> {
 				version: '0.0.0',
 				type: 'module',
 				scripts: {
-					deploy: 'frostbase deploy',
+					deploy: 'flarebase deploy',
 					dev: 'wrangler dev',
 					'cf-typegen': 'wrangler types'
 				},
@@ -99,9 +99,9 @@ function scaffold(name: string): Record<string, string> {
 
 		// The entrypoint starts empty; \`add\` prepends each agent's re-export.
 		'src/index.ts': `/**
- * ${name} - a Frostbase backend.
+ * ${name} - a Flarebase backend.
  *
- * Agents are wired in by \`frostbase add <agent>\`, which re-exports each
+ * Agents are wired in by \`flarebase add <agent>\`, which re-exports each
  * agent's Durable Object class and fetch handler above this comment.
  */
 `,

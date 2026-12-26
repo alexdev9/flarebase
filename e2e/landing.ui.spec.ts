@@ -43,13 +43,13 @@ test.describe('landing page (frontend)', () => {
 			'npx @frostbase-dev/cli init my-backend'
 		);
 		await expect(page.getByTestId('agent-prompt')).toContainText(
-			'Read frostbase.dev/agents.md and set up Frostbase in this project'
+			'Read flarebase.dev/agents.md and set up Flarebase in this project'
 		);
 
 		// The prompt is only honest if the file it points at is actually served.
 		const response = await request.get('/agents.md');
 		expect(response.status()).toBe(200);
-		expect(await response.text()).toContain('# Set up Frostbase');
+		expect(await response.text()).toContain('# Set up Flarebase');
 	});
 
 	test('the pricing story and comparison table state the trade-offs', async ({ page }) => {
@@ -62,7 +62,7 @@ test.describe('landing page (frontend)', () => {
 		).toBeVisible();
 
 		const table = page.getByTestId('comparison-table');
-		for (const name of ['Frostbase', 'Firebase', 'Supabase']) {
+		for (const name of ['Flarebase', 'Firebase', 'Supabase']) {
 			await expect(table.getByRole('columnheader', { name })).toBeVisible();
 		}
 		// The branching row is the pitch in one line.

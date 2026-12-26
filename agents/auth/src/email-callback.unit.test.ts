@@ -9,7 +9,7 @@ import { resolveEmailCallback } from './email-callback.js';
  * is ever used, and only a path that cannot re-anchor the URL is rewritten.
  */
 
-const API = 'https://frostbase.dev';
+const API = 'https://flarebase.dev';
 const APP = 'https://app.example.com';
 const TRUSTED = [APP, 'http://localhost:3000'];
 

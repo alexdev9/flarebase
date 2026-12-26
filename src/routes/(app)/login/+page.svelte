@@ -289,7 +289,7 @@
 				? 'Setup locked'
 				: claiming
 					? 'Set up your console'
-					: 'Sign in'} · Frostbase</title
+					: 'Sign in'} · Flarebase</title
 	>
 	<meta name="robots" content="noindex" />
 </svelte:head>

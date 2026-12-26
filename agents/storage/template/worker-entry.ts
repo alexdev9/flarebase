@@ -1,5 +1,5 @@
 /**
- * Frostbase storage agent entrypoint (added by `frostbase add storage`).
+ * Flarebase storage agent entrypoint (added by `flarebase add storage`).
  *
  * Re-exporting the Durable Object classes from YOUR worker's entrypoint is
  * not optional plumbing - it is how the `StorageAgent` and `StorageBucket`

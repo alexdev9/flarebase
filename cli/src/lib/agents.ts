@@ -14,14 +14,14 @@ import { parseJsonc, type WranglerFragment } from './wrangler-config.js';
 export interface AgentSpec {
 	/** npm package installed into the user's project. */
 	packageName: string;
-	/** One-line description for `frostbase add` with no arguments. */
+	/** One-line description for `flarebase add` with no arguments. */
 	description: string;
 }
 
 /**
  * Everything beyond the package name - Durable Object classes, the entrypoint
  * export lines, the binding contract - comes from the package's own
- * frostbase.agent.json at add time (see manifest.ts), so a registry
+ * flarebase.agent.json at add time (see manifest.ts), so a registry
  * entry is genuinely just a name.
  */
 export const AGENTS: Record<string, AgentSpec> = {
@@ -41,12 +41,12 @@ export const AGENTS: Record<string, AgentSpec> = {
 
 /**
  * What `npm install` is actually given. Normally the package name, resolving
- * to the latest release; `FROSTBASE_<AGENT>_SPEC` overrides it for
+ * to the latest release; `FLAREBASE_<AGENT>_SPEC` overrides it for
  * pinning a prerelease - or, in this repository's own e2e tests, a packed
  * tarball that has never been published.
  */
 export function installSpec(agentName: string, spec: AgentSpec): string {
-	return process.env[`FROSTBASE_${agentName.toUpperCase()}_SPEC`] ?? spec.packageName;
+	return process.env[`FLAREBASE_${agentName.toUpperCase()}_SPEC`] ?? spec.packageName;
 }
 
 export function resolveAgent(name: string): AgentSpec {

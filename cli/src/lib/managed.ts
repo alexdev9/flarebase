@@ -3,12 +3,12 @@ import path from 'node:path';
 import { UserError } from './log.js';
 
 /**
- * Managed projects: `frostbase.json` links a directory to a project on a
+ * Managed projects: `flarebase.json` links a directory to a project on a
  * console, so commands that act on that project (`key`) know which one and
- * where without flags on every call. Written by bare `frostbase init`.
+ * where without flags on every call. Written by bare `flarebase init`.
  */
 
-export const MANAGED_FILE = 'frostbase.json';
+export const MANAGED_FILE = 'flarebase.json';
 /** The pre-rename spelling, still read when the new one is absent. */
 const LEGACY_MANAGED_FILE = 'cloudflarebase.json';
 
@@ -39,7 +39,7 @@ export async function readManagedConfig(projectDir: string): Promise<ManagedConf
 	) {
 		throw new UserError(
 			`${MANAGED_FILE} is malformed.`,
-			'Run `frostbase init` again to reconnect this directory.'
+			'Run `flarebase init` again to reconnect this directory.'
 		);
 	}
 	const origin = new URL(parsed.origin).origin;
@@ -47,7 +47,7 @@ export async function readManagedConfig(projectDir: string): Promise<ManagedConf
 	return {
 		project: parsed.project,
 		origin: /^https:\/\/(www\.)?cloudflarebase\.com$/.test(origin)
-			? 'https://frostbase.dev'
+			? 'https://flarebase.dev'
 			: origin
 	};
 }
