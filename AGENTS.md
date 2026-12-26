@@ -1,11 +1,73 @@
-# Flarebase
+# AGENTS.md — Flarebase
 
 The open-source Firebase alternative on Cloudflare. Every project gets its own
 Durable Objects, so one tenant's data is physically separate from the next —
 isolation by architecture, not by a `WHERE` clause.
 
+Self-hosted SvelteKit console + marketing site on Cloudflare Workers (Svelte 5,
+Tailwind v4, bits-ui/shadcn-svelte, Drizzle on D1), plus three agent Workers
+(auth, db, storage) and a CLI. Read this before changing code.
+
 This file is the map. Each agent carries its own `AGENTS.md` with the details
 that only matter inside it. Read that one before changing an agent.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | auth :8788, db :8789, storage :8791, web :5173 (runs every project) |
+| `npm run check` | `svelte-kit sync && svelte-check` |
+| `npm run lint` | prettier + eslint (cached) |
+| `npm run format` | prettier write |
+| `npm run build` | `vite build` (the SvelteKit Worker) |
+| `npm run deploy` | build + `wrangler deploy` |
+| `npm run deploy:all` | deploy auth, db, storage agents, then the console |
+| `npm run cf-typegen` | regenerate `src/worker-configuration.d.ts` |
+| `npm test` | full Playwright suite (`test:e2e`) against real workerd |
+| `npm run test:unit` | root Node unit tests (crawler, stale-build, project-scope, safe-redirect) |
+
+All three checks (`check`, `lint`, `test`) run in CI and all three must pass.
+The e2e suite boots a production-mirroring stack — the built SvelteKit worker on
+`:8797` plus the three agents on `:8798`, `:8799` and `:8801`, real service
+bindings, real DO SQLite. It is the check that actually catches things.
+
+Each agent is its own TypeScript project with its own unit tests:
+
+```bash
+cd agents/db && npx tsc --noEmit && npm run test:unit
+```
+
+## Features
+
+- Console dashboard: projects list, per-project overview, settings, analytics, API keys, service keys
+- Auth primitive: email magic link, Google, email/password, sessions, roles, admin SDK surface
+- Db primitive: collections, SQL tables (typed columns, shared live queries), views, gateways, branches, PITR/replication, remote config
+- Storage primitive: buckets, objects, signed URLs, key rotation, inline/reconcile
+- Project copilot (chat route on the console Worker, calls both agents over service bindings) + analytics/chat demo mode
+- OpenAPI document generated from the same zod schemas the routes parse, rendered at the API reference page
+- CLI (`@frostbase-dev/cli`): `add` a primitive to a consumer's Worker by merging its manifest's wrangler fragment
+- Self-host only: a fresh clone deploys with zero secrets; `DEMO_MODE` unset keeps the console private
+
+## Architecture & Data Flow
+
+```
+hooks.server.ts → console guard (classifyAccess + service-key auth)
+                → src/routes/api/projects/[projectId]/* (proxy routes)
+                → src/lib/server/agents.ts → service binding → agents/* (DO)
+dashboard UI    → src/routes/(app)/dashboard/* → /api/projects/* → agent
+```
+
+- **Root Worker (`/`)** — SvelteKit console + marketing, D1 registry
+  (`src/lib/server/db/schema.ts`), console session auth, the copilot chat route,
+  Sentry. No Durable Objects.
+- **Agents** — separate Workers with `workers_dev`/`preview_urls` false and no
+  route of their own; every external request arrives through the console guard.
+- **Service bindings** — the console calls an agent with
+  `binding.fetch(url, init)` (see gotchas) and never forwards the bearer.
+- **Manifests** — `agents/<name>/flarebase.agent.json` is imported **directly**
+  by the console; see The agent contract below.
+- **Client SDKs** — each agent's `client`/`admin` entrypoints are plain Node
+  modules with no bundler (hence `nodenext` + `.js` imports).
 
 ## Repository shape
 
@@ -16,7 +78,7 @@ types.
 | ---------------- | --------------- | -------------------------------------------------- |
 | `/`              | `flarebase` | none — SvelteKit console + marketing, D1 registry   |
 | `agents/auth`    | `auth-agent`    | `AuthAgent`                                          |
-| `agents/db`      | `db-agent`      | `DbAgent` `DbCollection` `DbTable` `DbGateway` `DbView` |
+| `agents/db`      | `db-agent`    | `DbAgent` `DbCollection` `DbTable` `DbGateway` `DbView` |
 | `agents/storage` | `storage-agent` | `StorageAgent` `StorageBucket`                       |
 | `cli`            | none            | `@frostbase-dev/cli`, runs on a consumer's machine  |
 
@@ -82,25 +144,19 @@ Service keys (`fsb_`, legacy `cfbs_`) are an **authentication** change, not an a
 one: they are verified in the console guard and travel to the agent over a
 service binding the console already authorized. No agent ever sees the bearer.
 
-## Commands
+## Where Things Live
 
-```bash
-npm run dev      # auth :8788, db :8789, storage :8791, web :5173
-npm run check    # svelte-check
-npm run lint     # prettier + eslint
-npm test         # full Playwright suite against real workerd
-```
-
-All three checks run in CI and all three must pass. The e2e suite boots a
-production-mirroring stack — the built SvelteKit worker on `:8797` plus the three
-agents on `:8798`, `:8799` and `:8801`, real service bindings, real DO SQLite. It is the
-check that actually catches things.
-
-Each agent is its own TypeScript project with its own unit tests:
-
-```bash
-cd agents/db && npx tsc --noEmit && npm run test:unit
-```
+- `src/routes/(app)/dashboard/` — console screens (`[projectId]/db|auth|storage|config|api|settings`); `(marketing)` is the public site; `src/routes/api/` holds the console-side proxy routes (`projects/[projectId]/*`, `cli`, `console`, `registry`).
+- `src/lib/server/` — registry (D1), console identity/setup, service keys, agent fetch helpers (`agents.ts`), copilot, crawler, project scope.
+- `src/lib/agent-registry.ts` — the single registry of agents (manifest imports, proxy prefixes, route access). `src/lib/agents.ts` — mirrored agent DTO types.
+- `src/lib/openapi/` — per-agent OpenAPI modules (`auth`, `db`, `storage`, `console`, `shared`, `index`); `src/lib/schemas/` — zod schemas shared by routes and OpenAPI.
+- `src/lib/components/` — console shell and app components; `ui/` — shadcn-svelte primitives (registry on demand, not a mirror).
+- `src/lib/console.ts` — console constants (reserved ids, dashboard pages, private surfaces); `src/lib/pricing.ts`, `src/lib/colo-locations.ts`, `src/lib/world-outline.ts` — static product data.
+- `src/hooks.server.ts` — the console guard; `src/hooks.client.ts` — client Sentry.
+- `agents/<name>/` — one npm project per primitive; see its own `AGENTS.md`.
+- `cli/src/` — `commands/`, `lib/` (`agents.ts` schema copy, `manifest.ts`, `wrangler-config.ts`).
+- `e2e/` — Playwright suites (api + ui) and setup; `scripts/` — dev orchestration, test lists, demo video, brand generation.
+- `wrangler.jsonc` / `wrangler.e2e.jsonc` — Worker configs; `worker-configuration.d.ts` — generated, never hand-edit.
 
 ## Conventions
 
@@ -170,6 +226,22 @@ These are expensive to rediscover.
   reports thousands of errors in generated code. Delete that directory first. CI
   is unaffected — it checks before building.
 
+## Standing Decisions
+
+Binding choices from past work — read before implementing, append when you make
+one. Format: **Rule:** bold imperative, scope + why + file pointer, ending with
+`(YYYY-MM-DD — what prompted it)`. Newest first; delete an entry the moment it
+stops being valid (never strike it or mark it obsolete).
+
+- **A fresh clone deploys with zero secrets:** `DEMO_MODE` is deliberately absent from `wrangler.jsonc` (unset = console private), every agent degrades without optional secrets, and claiming the console needs `CONSOLE_SETUP_TOKEN`. (2026-12-26 — rebrand fork to Flarebase, self-host only.)
+- **Every entrypoint drains its unused body** with `drainUnusedBody` before replying, or the worker wedges. (2026-11-17 — console: classify the decoded path the router dispatches on.)
+- **Service keys authenticate, they never authorize:** verified in the console guard, then the request travels over a service binding the console already authorized; no agent ever sees the bearer. (2026-10-07 — rename Cloudflarebase to Frostbase.)
+- **`cloudflarebase` stays in state-holding names** (D1 names, Analytics Engine datasets, JWT issuer, legacy inputs) because renaming orphans data or invalidates live tokens. (2026-10-07 — rename Cloudflarebase to Frostbase.)
+- **Releases ride CI with the npm registry as the ledger:** bump the changed packages' `package.json` versions in the release commit — CI publishes any package whose local version is not on the registry, so an unbumped version merges and publishes nothing; Workers deploy through Workers Builds on push (`preview` builds preview, `main` builds production), so push `preview`, verify, then merge. (2026-08-20 — release: auth 0.7.3, db 0.7.0, storage 0.4.0, hosting 0.7.0, cli 0.7.0.)
+- **Secrets never gate a deploy:** `secrets.required` only drives typegen and local-dev warnings, and a secret-gated capability stays off until someone runs `wrangler secret put` on the target worker around the release — CI cannot mint secrets, so never put them inside it. (2026-08-20 — HOSTING_MASTER_KEY is optional everywhere.)
+- **A manifest is the single declaration of an agent:** routes, bindings, secrets, sidebar and permission keys live in `flarebase.agent.json`, and the guard, proxy, sidebar and CLI all read it — adding a primitive means a package + one entry in `src/lib/agent-registry.ts` + one in `cli/src/lib/agents.ts`; a second copy of any of those facts is a bug. (2026-08-15 — agents: the operator plane is closed unless a deployment opens it.)
+- **The operator plane is closed by default on both layers:** `classifyAccess` in `src/hooks.server.ts` and each agent's `src/route-access.ts` fail closed to operator (404 byte-for-byte) unless the manifest opens it or `EXPOSE_OPERATOR_API=true`, and the `ROUTES` mirror is unit-tested against the manifest. (2026-08-15 — agents: the operator plane is closed unless a deployment opens it.)
+
 ## Releasing
 
 Releases ride CI, not hands. Bump the changed packages' `package.json`
@@ -190,4 +262,23 @@ them around the release, not inside it.
 ## Commits
 
 Explain why the change is needed, not just what it does. If you fixed a bug, say
-what was broken and how it showed up. No `Co-Authored-By` trailers.
+what was broken and how it showed up.
+
+When asked to commit, use this commit message template:
+
+```
+<type>(<scope>): <short summary under 72 chars>
+
+<Detailed explanation of what changed and why>
+
+<List specific changes if helpful>
+
+<Reference related issues/tickets>
+```
+
+`<type>` = conventional-commit type (`feat`, `fix`, `refactor`, `docs`, `chore`, …);
+`<scope>` = the touched area (e.g. `console`, `db`, `storage`, `auth`, `cli`).
+Omit any section that doesn't apply.
+
+**Never add trailer lines** — no `Co-Authored-By`, no `Generated-with`, no other
+footers; the message ends with the last prose section.

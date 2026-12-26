@@ -3,9 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://flarebase.dev"><strong>Hosted</strong></a> ·
-  <a href="https://flarebase.dev/dashboard">Live demo</a> ·
-  <a href="#self-host">Self-host</a> ·
+  <a href="#self-host"><strong>Self-host</strong></a> ·
+  <a href="#add-the-agents-to-a-worker-you-already-have">Add to a Worker</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
@@ -29,15 +28,12 @@ isolation by architecture, not by a `WHERE` clause.
 - **Storage** — buckets of files on R2: public/auth/owner access modes,
   signed URLs, multipart uploads, a file browser in the console.
 
-Use it hosted at [flarebase.dev](https://flarebase.dev), or run the
-whole stack on your own Cloudflare account. Same code either way.
+Run the whole stack on your own Cloudflare account.
 
-## Hosted
-
-Sign up, create a project, point your app at its id:
+Point your app at a project:
 
 ```ts
-const baseUrl = 'https://flarebase.dev/api/projects/<project-id>';
+const baseUrl = 'https://<your-console>/api/projects/<project-id>';
 // auth -> `${baseUrl}/auth`   db -> `${baseUrl}/db`
 ```
 
@@ -50,12 +46,12 @@ For a server credential, from the CLI:
 # the CLI is not published to npm — build it from this repo
 git clone https://github.com/alexdev9/flarebase.git && cd flarebase/cli
 npm ci && npm run build && npm link     # puts `flarebase` on your PATH
-flarebase login
+flarebase login https://<your-console>
 flarebase init                              # links this directory to a project
 flarebase key create server --env-file      # writes a service key to .env.local
 ```
 
-Limits: 5 projects per org, 5 branches per project.
+Limits: 5 projects per org, 5 branches per project (env-overridable).
 
 ## Self-host
 
@@ -184,7 +180,7 @@ Buckets of files with per-bucket access modes:
 import { createStorageClient } from '@frostbase-dev/storage/client';
 
 const storage = createStorageClient({
-	baseUrl: 'https://flarebase.dev/agents/storage-agent/<project-id>',
+	baseUrl: 'https://<your-console>/api/projects/<project-id>/storage',
 	getToken
 });
 
