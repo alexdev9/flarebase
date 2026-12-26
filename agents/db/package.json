@@ -59,10 +59,10 @@
 		"prepublishOnly": "npm run build",
 		"test:unit": "node --import tsx --test src/route-access.unit.test.ts src/access.unit.test.ts src/remote-config.unit.test.ts src/remote-config-eval.unit.test.ts src/remote-config-client.unit.test.ts src/query.unit.test.ts src/rules.unit.test.ts src/uuidv7.unit.test.ts src/table-schema.unit.test.ts src/table-query.unit.test.ts src/replication.unit.test.ts src/table-sql.unit.test.ts",
 		"deploy": "wrangler deploy",
-		"dev": "wrangler dev --env local --persist-to=../../.wrangler/state/ --ip 0.0.0.0 --port 8789",
+		"dev": "wrangler dev --env local --persist-to=../../.wrangler/state/ --ip 0.0.0.0 --port 8789 --inspector-port 9230",
 		"start": "wrangler dev",
 		"cf-typegen": "wrangler types",
-		"dev:test": "wrangler dev --env test --ip 127.0.0.1 --port 8799 --persist-to ../../.wrangler/test-state/db-agent",
+		"dev:test": "wrangler dev --env test --ip 127.0.0.1 --port 8799 --inspector-port 9233 --persist-to ../../.wrangler/test-state/db-agent",
 		"migrations": "drizzle-kit generate && node scripts/generate-migrations.mjs"
 	},
 	"devDependencies": {

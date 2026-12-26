@@ -55,10 +55,10 @@
 		"test:unit": "node --import tsx --test src/route-access.unit.test.ts src/access.unit.test.ts src/inline.unit.test.ts src/keys.unit.test.ts src/signing.unit.test.ts src/reconcile.unit.test.ts",
 		"prepublishOnly": "npm run build",
 		"deploy": "wrangler deploy",
-		"dev": "wrangler dev --env local --persist-to=../../.wrangler/state/ --ip 0.0.0.0 --port 8791",
+		"dev": "wrangler dev --env local --persist-to=../../.wrangler/state/ --ip 0.0.0.0 --port 8791 --inspector-port 9231",
 		"start": "wrangler dev",
 		"cf-typegen": "wrangler types",
-		"dev:test": "wrangler dev --env test --ip 127.0.0.1 --port 8801 --persist-to ../../.wrangler/test-state/storage-agent",
+		"dev:test": "wrangler dev --env test --ip 127.0.0.1 --port 8801 --inspector-port 9234 --persist-to ../../.wrangler/test-state/storage-agent",
 		"migrations": "drizzle-kit generate && node scripts/generate-migrations.mjs"
 	},
 	"devDependencies": {

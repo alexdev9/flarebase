@@ -50,10 +50,10 @@
 		"test:unit": "node --import tsx --test src/route-access.unit.test.ts src/email-callback.unit.test.ts",
 		"prepublishOnly": "npm run build",
 		"deploy": "wrangler deploy",
-		"dev": "wrangler dev --env local --persist-to=../../.wrangler/state/ --ip 0.0.0.0 --port 8788",
+		"dev": "wrangler dev --env local --persist-to=../../.wrangler/state/ --ip 0.0.0.0 --port 8788 --inspector-port 9229",
 		"start": "wrangler dev",
 		"cf-typegen": "wrangler types",
-		"dev:test": "wrangler dev --env test --ip 127.0.0.1 --port 8798 --persist-to ../../.wrangler/test-state/auth-agent",
+		"dev:test": "wrangler dev --env test --ip 127.0.0.1 --port 8798 --inspector-port 9232 --persist-to ../../.wrangler/test-state/auth-agent",
 		"migrations": "drizzle-kit generate && node scripts/generate-migrations.mjs"
 	},
 	"devDependencies": {
