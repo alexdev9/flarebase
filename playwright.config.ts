@@ -4,7 +4,7 @@ import { CONSOLE_STORAGE_STATE } from './e2e/helpers';
 /**
  * E2E tests against a production-mirroring local stack:
  *  - web: the BUILT SvelteKit worker running in workerd (`wrangler dev --env test`, :8797)
- *  - auth-agent: agent worker in workerd (`wrangler dev --env test`, :8798)
+ *  - flarebase-auth-agent: agent worker in workerd (`wrangler dev --env test`, :8798)
  *  - real service bindings via the wrangler dev registry, fresh DO/DB state per run
  *
  * Remote / BrowserStack usage:
@@ -77,21 +77,21 @@ export default defineConfig({
 		: [
 				{
 					command:
-						'node scripts/kill-port.mjs 8798 && node scripts/clean-dir.mjs .wrangler/test-state/auth-agent && npm run dev:test --prefix agents/auth',
+						'node scripts/kill-port.mjs 8798 && node scripts/clean-dir.mjs .wrangler/test-state/flarebase-auth-agent && npm run dev:test --prefix agents/auth',
 					url: 'http://localhost:8798/health',
 					reuseExistingServer: !process.env.CI,
 					timeout: 120_000
 				},
 				{
 					command:
-						'node scripts/kill-port.mjs 8799 && node scripts/clean-dir.mjs .wrangler/test-state/db-agent && npm run dev:test --prefix agents/db',
+						'node scripts/kill-port.mjs 8799 && node scripts/clean-dir.mjs .wrangler/test-state/flarebase-db-agent && npm run dev:test --prefix agents/db',
 					url: 'http://localhost:8799/health',
 					reuseExistingServer: !process.env.CI,
 					timeout: 120_000
 				},
 				{
 					command:
-						'node scripts/kill-port.mjs 8801 && node scripts/clean-dir.mjs .wrangler/test-state/storage-agent && npm run dev:test --prefix agents/storage',
+						'node scripts/kill-port.mjs 8801 && node scripts/clean-dir.mjs .wrangler/test-state/flarebase-storage-agent && npm run dev:test --prefix agents/storage',
 					url: 'http://localhost:8801/health',
 					reuseExistingServer: !process.env.CI,
 					timeout: 120_000

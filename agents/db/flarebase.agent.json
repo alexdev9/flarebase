@@ -4,19 +4,19 @@
 	"title": "Database",
 	"description": "Documents with live queries and SQL tables with typed columns - one Durable Object per collection or table.",
 	"packageName": "@flarebase/db",
-	"worker": "db-agent",
+	"worker": "flarebase-db-agent",
 	"durableObjects": [
-		{ "class": "DbAgent", "scope": "perProject" },
-		{ "class": "DbCollection", "scope": "perCollection" },
-		{ "class": "DbTable", "scope": "perTable" },
-		{ "class": "DbGateway", "scope": "perProject" },
-		{ "class": "DbView", "scope": "perView" }
+		{ "class": "FlarebaseDbAgent", "scope": "perProject", "renamedFrom": ["DbAgent"] },
+		{ "class": "FlarebaseDbCollection", "scope": "perCollection", "renamedFrom": ["DbCollection"] },
+		{ "class": "FlarebaseDbTable", "scope": "perTable", "renamedFrom": ["DbTable"] },
+		{ "class": "FlarebaseDbGateway", "scope": "perProject", "renamedFrom": ["DbGateway"] },
+		{ "class": "FlarebaseDbView", "scope": "perView", "renamedFrom": ["DbView"] }
 	],
 	"entrypoint": { "assertEnvType": "AssertDbAgentEnv" },
 	"erase": { "method": "DELETE", "path": "/internal/projects/:projectId" },
 	"bindings": {
-		"analyticsEngine": [{ "binding": "DB_EVENTS", "dataset": "cloudflarebase_db_events" }],
-		"services": [{ "binding": "AUTH_AGENT", "service": "auth-agent", "optional": true }]
+		"analyticsEngine": [{ "binding": "DB_EVENTS", "dataset": "flarebase_db_events" }],
+		"services": [{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent", "optional": true }]
 	},
 	"secrets": { "generated": [], "optional": [] },
 	"vars": {

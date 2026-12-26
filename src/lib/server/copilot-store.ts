@@ -15,7 +15,7 @@ import type { AgentChatMessage } from '$lib/agents';
  * collection with a `where` clause.
  *
  * The CONSOLE project rather than the customer's, deliberately. Flarebase
- * already runs its own operators on a real AuthAgent under this id; this is the
+ * already runs its own operators on a real FlarebaseAuthAgent under this id; this is the
  * same move for the database, and it keeps copilot history out of the
  * customer's own Collections list, where it would be visible, editable, and
  * droppable by the operator whose conversation it records.

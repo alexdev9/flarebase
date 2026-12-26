@@ -5,8 +5,8 @@ modes, served through your worker with a sorted, pageable index. The storage
 primitive behind
 [Flarebase](https://github.com/alexdev9/flarebase).
 
-One `StorageAgent` Durable Object per project holds the bucket registry and
-access config; one `StorageBucket` per bucket holds the object index (keyset
+One `FlarebaseStorageAgent` Durable Object per project holds the bucket registry and
+access config; one `FlarebaseStorageBucket` per bucket holds the object index (keyset
 paging, counts, owner scoping - everything R2's `list()` cannot do). Bytes
 never enter a Durable Object: the worker streams uploads straight to R2 and
 serves downloads with `Range`, conditional requests, and edge caching.

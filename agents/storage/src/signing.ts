@@ -416,5 +416,5 @@ export function agentObjectUrl(
 	key: string,
 ): string {
 	const encodedKey = key.split('/').map(encodeURIComponent).join('/');
-	return `${origin}/agents/storage-agent/${encodeURIComponent(projectId)}/buckets/${encodeURIComponent(bucket)}/objects/${encodedKey}`;
+	return `${origin}/agents/flarebase-storage-agent/${encodeURIComponent(projectId)}/buckets/${encodeURIComponent(bucket)}/objects/${encodedKey}`;
 }

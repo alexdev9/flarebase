@@ -85,7 +85,7 @@
 				<span
 					class="size-1.5 shrink-0 rounded-full bg-[oklch(0.72_0.15_150)] shadow-[0_0_7px_oklch(0.72_0.15_150/80%)]"
 				></span>
-				console · auth-agent · SQLite at the edge
+				console · flarebase-auth-agent · SQLite at the edge
 			</div>
 		</div>
 

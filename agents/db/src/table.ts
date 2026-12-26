@@ -82,7 +82,7 @@ import {
 	type TableMeta,
 	type TableSqlResult,
 } from './schemas.js';
-import { isDurableObjectReset, type DbAgent } from './agent.js';
+import { isDurableObjectReset, type FlarebaseDbAgent } from './agent.js';
 
 /**
  * One SQL table: typed columns over a physical SQLite table NAMED AFTER the
@@ -90,9 +90,9 @@ import { isDurableObjectReset, type DbAgent } from './agent.js';
  * updated_at) - the ORM-compatibility contract: drizzle/prisma-generated SQL
  * reads and writes the real schema unmodified. The live-query engine and the
  * access gate are inherited from LiveShard/access.ts, shared verbatim with
- * DbCollection.
+ * FlarebaseDbCollection.
  *
- * Instance name: `<projectId>:<tableName>` in the DbTable namespace. Tables
+ * Instance name: `<projectId>:<tableName>` in the FlarebaseDbTable namespace. Tables
  * are schema-first: there is NO auto-creation - an instance with no cached
  * meta pulls the parent's registry once, and an unregistered table answers
  * 404. The cached meta carries the pushed config AND the applied-schema
@@ -108,7 +108,7 @@ const STATS_REPORT_MS = 500;
 /** Compile refusals surface as 400s at REST/RPC boundaries. */
 class TableQueryError extends Error {}
 
-export class DbTable extends LiveShard {
+export class FlarebaseDbTable extends LiveShard {
 	private meta: TableMeta | null = null;
 	private verifier: ProjectJwtVerifier | null = null;
 	private statsTimer: ReturnType<typeof setTimeout> | null = null;
@@ -429,7 +429,8 @@ export class DbTable extends LiveShard {
 		const targets = listPushReplicas(this.ctx.storage.sql);
 		if (!targets.length) return;
 
-		const namespace = this.env.DbTable as unknown as DurableObjectNamespace<DbTable>;
+		const namespace = this.env
+			.FlarebaseDbTable as unknown as DurableObjectNamespace<FlarebaseDbTable>;
 		this.ctx.waitUntil(
 			(async () => {
 				for (const replica of targets) {
@@ -459,7 +460,7 @@ export class DbTable extends LiveShard {
 		});
 	}
 
-	/** Sibling routing for NEW subscribers; see DbCollection.repSubscribeTarget. */
+	/** Sibling routing for NEW subscribers; see FlarebaseDbCollection.repSubscribeTarget. */
 	async repSubscribeTarget(region: string): Promise<number> {
 		if (this.role.kind !== 'primary' || this.config?.replication !== 'auto' || this.config.demo) {
 			return 1;
@@ -606,7 +607,8 @@ export class DbTable extends LiveShard {
 	private async destroyReplicaInstances(): Promise<void> {
 		const name = this.ctx.id.name;
 		if (!name) return;
-		const namespace = this.env.DbTable as unknown as DurableObjectNamespace<DbTable>;
+		const namespace = this.env
+			.FlarebaseDbTable as unknown as DurableObjectNamespace<FlarebaseDbTable>;
 		for (const replica of listReplicas(this.ctx.storage.sql)) {
 			const stub = namespace.get(namespace.idFromName(`${name}:${replica.id}`));
 			try {
@@ -618,12 +620,13 @@ export class DbTable extends LiveShard {
 	}
 
 	private primaryTableStub() {
-		const namespace = this.env.DbTable as unknown as DurableObjectNamespace<DbTable>;
+		const namespace = this.env
+			.FlarebaseDbTable as unknown as DurableObjectNamespace<FlarebaseDbTable>;
 		return namespace.get(namespace.idFromName((this.role as ReplicaRole).primaryName));
 	}
 
 	private async forwardToPrimary(request: Request): Promise<Response> {
-		const namespace = this.env.DbTable as unknown as DurableObjectNamespace;
+		const namespace = this.env.FlarebaseDbTable as unknown as DurableObjectNamespace;
 		const stub = namespace.get(namespace.idFromName((this.role as ReplicaRole).primaryName));
 		return (await stub.fetch(request)) as unknown as Response;
 	}
@@ -700,7 +703,7 @@ export class DbTable extends LiveShard {
 				since: 0,
 				replicaId: role.replicaId,
 				region: role.region,
-			})) as unknown as Awaited<ReturnType<DbTable['repBootstrap']>>;
+			})) as unknown as Awaited<ReturnType<FlarebaseDbTable['repBootstrap']>>;
 			if (!boot.ok) return false;
 			// configure() plans and applies the physical DDL locally.
 			await this.configure(boot.config);
@@ -709,7 +712,7 @@ export class DbTable extends LiveShard {
 			let afterId: string | undefined;
 			for (;;) {
 				const chunk = (await primary.repSnapshotChunk(afterId)) as unknown as Awaited<
-					ReturnType<DbTable['repSnapshotChunk']>
+					ReturnType<FlarebaseDbTable['repSnapshotChunk']>
 				>;
 				for (const row of chunk.docs) this.applyRowImage(row);
 				if (chunk.nextAfterId === null) break;
@@ -814,7 +817,7 @@ export class DbTable extends LiveShard {
 	}
 
 	// -------------------------------------------------------------------------
-	// HTTP surface: /agents/db-agent/<pid>/tables/<name>/...
+	// HTTP surface: /agents/flarebase-db-agent/<pid>/tables/<name>/...
 
 	async fetch(request: Request): Promise<Response> {
 		// EVERY exit drains an unread body first - see drainUnusedBody.
@@ -1640,7 +1643,7 @@ export class DbTable extends LiveShard {
 	}
 
 	private async parentStub(projectId: string) {
-		const namespace = this.env.DbAgent as unknown as AgentNamespace<DbAgent>;
+		const namespace = this.env.FlarebaseDbAgent as unknown as AgentNamespace<FlarebaseDbAgent>;
 		// getAgentByName, never a raw namespace stub - see the twin comment in
 		// collection.ts: a raw RPC can reach a cold parent before onStart's
 		// migrations and turn every first touch into a 503.

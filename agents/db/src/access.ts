@@ -3,7 +3,7 @@ import { hasPermission } from './rules.js';
 import type { AccessMode } from './schemas.js';
 
 /**
- * The access gate and CORS policy shared by DbCollection and DbTable -
+ * The access gate and CORS policy shared by FlarebaseDbCollection and FlarebaseDbTable -
  * extracted (not copied) so the two engines can never drift on who gets in.
  * Behavior is exactly the collection v1 gate:
  *

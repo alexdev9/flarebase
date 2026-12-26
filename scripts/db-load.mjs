@@ -102,7 +102,7 @@ const RUN = `${Date.now().toString(36)}-s${SHARD_I}`;
 
 const COLLECTION = 'load_docs';
 const TABLE = 'load_rows';
-const BASE = `${TARGET}/agents/db-agent/${PROJECT}`;
+const BASE = `${TARGET}/agents/flarebase-db-agent/${PROJECT}`;
 const WS_BASE = BASE.replace(/^http/, 'ws');
 
 // ---------------------------------------------------------------------------

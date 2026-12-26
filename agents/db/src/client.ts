@@ -26,7 +26,7 @@ export type {
  * schemas the agent validates with - client and server cannot drift.
  *
  * `baseUrl` is either the direct agent base
- * (`https://worker.example.com/agents/db-agent/<projectId>`) or the console
+ * (`https://worker.example.com/agents/flarebase-db-agent/<projectId>`) or the console
  * proxy base (`https://console.example.com/api/projects/<projectId>/db`).
  * Subscriptions always use the direct `/agents/...` path - WebSockets bypass
  * the REST proxy exactly like the dashboard's own realtime - so a proxy base
@@ -135,12 +135,12 @@ interface ShardPaths {
 /** A console-proxy base rewrites to the direct agent path for sockets -
  * WebSockets bypass the REST proxy exactly like the dashboard's own. */
 function directAgentBase(baseUrl: string): string {
-	return baseUrl.replace(/\/api\/projects\/([^/]+)\/db$/, '/agents/db-agent/$1');
+	return baseUrl.replace(/\/api\/projects\/([^/]+)\/db$/, '/agents/flarebase-db-agent/$1');
 }
 
 /**
  * The one-socket realtime transport: every subscription rides a single
- * WebSocket to `/realtime` (a DbGateway in the subscriber's region), each
+ * WebSocket to `/realtime` (a FlarebaseDbGateway in the subscriber's region), each
  * frame addressed by subscription id. If the endpoint has NEVER answered -
  * an agent deployed before gateways existed - the transport marks itself
  * unsupported and every subscription falls back to its shard's own socket;

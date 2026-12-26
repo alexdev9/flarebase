@@ -8,7 +8,7 @@ import type { RequestHandler } from './$types';
 
 /**
  * Same-origin proxy for a project's Better Auth endpoints. The browser calls
- * /api/projects/<id>/auth/* and we forward to that project's AuthAgent over
+ * /api/projects/<id>/auth/* and we forward to that project's FlarebaseAuthAgent over
  * the service binding, so auth cookies live on the dashboard origin.
  */
 const proxy: RequestHandler = async ({ params, request, url, platform }) => {
@@ -24,7 +24,7 @@ const proxy: RequestHandler = async ({ params, request, url, platform }) => {
 	const headers = new Headers(request.headers);
 	const country = (request as Request & { cf?: { country?: string } }).cf?.country;
 	// Service-binding requests do not retain the outer request.cf object. Carry
-	// the edge-resolved country explicitly so the AuthAgent can write it to WAE.
+	// the edge-resolved country explicitly so the FlarebaseAuthAgent can write it to WAE.
 	if (country) headers.set('cf-ipcountry', country);
 
 	// Pass url + init (not a Request object): in dev the service binding is a

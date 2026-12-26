@@ -17,7 +17,7 @@
  *   than a setup card.
  *
  * Mechanically this is a WORKER concern and never a Durable Object. S1 refused
- * demo ids INSIDE `StorageAgent.onRequest`, which meant addressing the route
+ * demo ids INSIDE `FlarebaseStorageAgent.onRequest`, which meant addressing the route
  * provisioned the object first - a demo visit paid for a DO it only ever got a
  * 403 from. Everything here answers before any stub is dialled, so a demo
  * visit costs storage nothing: the console guard's zero-cost demo rule,

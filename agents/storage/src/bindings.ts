@@ -16,9 +16,9 @@ type AnyDurableObjectNamespace = DurableObjectNamespace<any>;
 
 export interface StorageAgentBindings {
 	/** The orchestrator Durable Object, one instance per project. */
-	StorageAgent: AnyDurableObjectNamespace;
+	FlarebaseStorageAgent: AnyDurableObjectNamespace;
 	/** One index Durable Object per bucket (`<projectId>:<bucket>`). */
-	StorageBucket: AnyDurableObjectNamespace;
+	FlarebaseStorageBucket: AnyDurableObjectNamespace;
 	/**
 	 * The shared R2 bucket, key-prefixed per project. Optional on purpose: R2
 	 * is an account-level opt-in behind a dashboard checkout, and without it
@@ -31,7 +31,7 @@ export interface StorageAgentBindings {
 	/** JWKS source for `auth`/`owner` buckets (multi-worker deployments). */
 	AUTH_AGENT?: Fetcher;
 	/** JWKS source in single-worker installs (`add auth` put the class here). */
-	AuthAgent?: AnyDurableObjectNamespace;
+	FlarebaseAuthAgent?: AnyDurableObjectNamespace;
 	/** Extra origins the object paths trust for CORS, comma-separated. */
 	TRUSTED_ORIGINS?: string;
 	/**

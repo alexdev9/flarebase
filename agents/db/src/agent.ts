@@ -79,10 +79,10 @@ interface StoredLocation extends PrimaryLocation {
  * window here would only re-read that cache and write the same value back. */
 const LOCATION_REFRESH_MS = 6 * 60 * 60 * 1000;
 import { planDdl, uniqueViolationColumn } from './table-schema.js';
-import type { DbCollection } from './collection.js';
-import type { DbGateway } from './gateway.js';
-import type { DbTable } from './table.js';
-import type { DbView } from './view.js';
+import type { FlarebaseDbCollection } from './collection.js';
+import type { FlarebaseDbGateway } from './gateway.js';
+import type { FlarebaseDbTable } from './table.js';
+import type { FlarebaseDbView } from './view.js';
 
 /**
  * JOIN1 materializes ONE instance per view, not one per region.
@@ -104,7 +104,7 @@ const VIEW_REGION = 'global';
  * to its collection children.
  *
  * The hot data path never touches this class - the worker entrypoint routes
- * collection traffic straight to DbCollection instances, which cache their
+ * collection traffic straight to FlarebaseDbCollection instances, which cache their
  * config locally. This class is the single authority that creates children
  * and pushes config to them; a child with no config pulls it here once
  * (`getCollectionConfig({ autoCreate: true })`), which is also what heals a
@@ -161,7 +161,7 @@ function parseStoredMembers(raw: string | null): string[] {
  *
  * `none` on the read side is refused for the same structural reason: a view is
  * a second copy of every member, so a member nobody may read through the public
- * API must not become readable by being joined. DbView re-checks it at read
+ * API must not become readable by being joined. FlarebaseDbView re-checks it at read
  * time as well - the member's config travels by replication, so a member closed
  * after the view was built has a window.
  */
@@ -303,7 +303,7 @@ export interface DbOverview {
 	state: DbAgentState;
 }
 
-export class DbAgent extends Agent<Env, DbAgentState> {
+export class FlarebaseDbAgent extends Agent<Env, DbAgentState> {
 	initialState: DbAgentState = {
 		projectId: '',
 		provisionedAt: null,
@@ -565,7 +565,8 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 		// Gateways hold only routing rows, but they are project-derived state:
 		// close their sockets and wipe them before the registry goes.
 		const gatewayRows = await this.db.select().from(gateways);
-		const gatewayNamespace = this.env.DbGateway as unknown as DurableObjectNamespace<DbGateway>;
+		const gatewayNamespace = this.env
+			.FlarebaseDbGateway as unknown as DurableObjectNamespace<FlarebaseDbGateway>;
 		for (const row of gatewayRows) {
 			try {
 				await gatewayNamespace.get(gatewayNamespace.idFromName(`${this.name}:${row.id}`)).destroy();
@@ -827,7 +828,7 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 	// Remote Config (RC1)
 	//
 	// The first Flarebase feature whose storage is the platform's own
-	// primitive rather than a private table. Parameters live in a real DbTable,
+	// primitive rather than a private table. Parameters live in a real FlarebaseDbTable,
 	// so publish is a PITR checkpoint, rollback is a restore, and export is a
 	// config backup - none of which had to be written here.
 	//
@@ -857,7 +858,7 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 			columns: REMOTE_CONFIG_COLUMNS,
 		};
 		const response = await this.configureTable(
-			new Request('https://db-agent/internal/remote-config', {
+			new Request('https://flarebase-db-agent/internal/remote-config', {
 				method: 'PUT',
 				body: JSON.stringify(body),
 			}),
@@ -1158,7 +1159,7 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 			removed: removedKeys,
 		});
 		const checkpoint = await this.adminCheckpoint(
-			new Request('https://db-agent/internal/remote-config/publish', {
+			new Request('https://flarebase-db-agent/internal/remote-config/publish', {
 				method: 'POST',
 				body: JSON.stringify({
 					// The console's default reason disappears into the summary; an
@@ -1260,7 +1261,7 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 				return Response.json({ error: 'no such table' }, { status: 404 });
 			}
 			const result = (await this.tableStub(name.data).adminQuery(query.data)) as unknown as Awaited<
-				ReturnType<DbTable['adminQuery']>
+				ReturnType<FlarebaseDbTable['adminQuery']>
 			>;
 			if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
 			const { ok: _ok, ...payload } = result;
@@ -1324,7 +1325,7 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 			}
 			const result = (await this.tableStub(name.data).adminAggregate(
 				aggregate.data,
-			)) as unknown as Awaited<ReturnType<DbTable['adminAggregate']>>;
+			)) as unknown as Awaited<ReturnType<FlarebaseDbTable['adminAggregate']>>;
 			if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
 			return Response.json({ results: result.results });
 		}
@@ -1345,7 +1346,7 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 		}
 		const body = await request.json().catch(() => null);
 		const result = (await this.tableStub(name).adminSql(body)) as unknown as Awaited<
-			ReturnType<DbTable['adminSql']>
+			ReturnType<FlarebaseDbTable['adminSql']>
 		>;
 		if (!result.ok) return Response.json({ success: false, error: result.error }, { status: 400 });
 		return Response.json({ success: true, batch: result.batch });
@@ -1367,7 +1368,7 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 				notFound: () => Response.json({ error: 'no such table' }, { status: 404 }),
 				exportChunk: async (afterId?: string) =>
 					(await stub().exportChunk(afterId)) as unknown as Awaited<
-						ReturnType<DbTable['exportChunk']>
+						ReturnType<FlarebaseDbTable['exportChunk']>
 					>,
 				importChunk: (lines: ImportLine[]) => stub().importRows(lines),
 				currentBookmark: () => stub().currentBookmark(),
@@ -1385,7 +1386,7 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 			notFound: () => Response.json({ error: 'no such collection' }, { status: 404 }),
 			exportChunk: async (afterId?: string) =>
 				(await stub().exportChunk(afterId)) as unknown as Awaited<
-					ReturnType<DbCollection['exportChunk']>
+					ReturnType<FlarebaseDbCollection['exportChunk']>
 				>,
 			importChunk: (lines: ImportLine[]) => stub().importDocs(lines),
 			currentBookmark: () => stub().currentBookmark(),
@@ -1847,7 +1848,7 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 			// the stub's type to never.
 			const ifAbsent = new URL(request.url).searchParams.get('ifAbsent') === '1';
 			const result = (await child.adminPut(docId, data.data, ifAbsent)) as unknown as Awaited<
-				ReturnType<DbCollection['adminPut']>
+				ReturnType<FlarebaseDbCollection['adminPut']>
 			>;
 			if (typeof result === 'object' && result !== null && 'conflict' in result) {
 				return Response.json({ error: 'a document with that id already exists' }, { status: 409 });
@@ -1860,7 +1861,7 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 		// back - /admin/query cannot filter on `id` at all.
 		if (request.method === 'GET') {
 			const found = (await child.adminGet(docId)) as unknown as Awaited<
-				ReturnType<DbCollection['adminGet']>
+				ReturnType<FlarebaseDbCollection['adminGet']>
 			>;
 			if (!found) return Response.json({ error: 'no such document' }, { status: 404 });
 			return Response.json(found);
@@ -1871,7 +1872,7 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 				return Response.json({ error: 'invalid document body' }, { status: 400 });
 			}
 			const merged = (await child.adminPatch(docId, data.data)) as unknown as Awaited<
-				ReturnType<DbCollection['adminPatch']>
+				ReturnType<FlarebaseDbCollection['adminPatch']>
 			>;
 			if (!merged) return Response.json({ error: 'no such document' }, { status: 404 });
 			return Response.json(merged);
@@ -2315,10 +2316,10 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 				return Response.json({ error: 'invalid row body' }, { status: 400 });
 			}
 			const ifAbsent = new URL(request.url).searchParams.get('ifAbsent') === '1';
-			let result: Awaited<ReturnType<DbTable['adminPut']>>;
+			let result: Awaited<ReturnType<FlarebaseDbTable['adminPut']>>;
 			try {
 				result = (await child.adminPut(rowId, data.data, ifAbsent)) as unknown as Awaited<
-					ReturnType<DbTable['adminPut']>
+					ReturnType<FlarebaseDbTable['adminPut']>
 				>;
 			} catch (error) {
 				const column = uniqueViolationColumn(error);
@@ -2345,7 +2346,7 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 		// single-row read.
 		if (request.method === 'GET') {
 			const found = (await child.adminGet(rowId)) as unknown as Awaited<
-				ReturnType<DbTable['adminGet']>
+				ReturnType<FlarebaseDbTable['adminGet']>
 			>;
 			if (!found) return Response.json({ error: 'no such row' }, { status: 404 });
 			return Response.json(found);
@@ -2355,10 +2356,10 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 			if (!data || typeof data.data !== 'object' || data.data === null) {
 				return Response.json({ error: 'invalid row body' }, { status: 400 });
 			}
-			let merged: Awaited<ReturnType<DbTable['adminPatch']>>;
+			let merged: Awaited<ReturnType<FlarebaseDbTable['adminPatch']>>;
 			try {
 				merged = (await child.adminPatch(rowId, data.data)) as unknown as Awaited<
-					ReturnType<DbTable['adminPatch']>
+					ReturnType<FlarebaseDbTable['adminPatch']>
 				>;
 			} catch (error) {
 				const column = uniqueViolationColumn(error);
@@ -2419,17 +2420,20 @@ export class DbAgent extends Agent<Env, DbAgentState> {
 	// Children, config push, state sync
 
 	private childStub(name: string) {
-		const namespace = this.env.DbCollection as unknown as DurableObjectNamespace<DbCollection>;
+		const namespace = this.env
+			.FlarebaseDbCollection as unknown as DurableObjectNamespace<FlarebaseDbCollection>;
 		return namespace.get(namespace.idFromName(`${this.name}:${name}`));
 	}
 
 	private tableStub(name: string) {
-		const namespace = this.env.DbTable as unknown as DurableObjectNamespace<DbTable>;
+		const namespace = this.env
+			.FlarebaseDbTable as unknown as DurableObjectNamespace<FlarebaseDbTable>;
 		return namespace.get(namespace.idFromName(`${this.name}:${name}`));
 	}
 
 	private viewStub(name: string) {
-		const namespace = this.env.DbView as unknown as DurableObjectNamespace<DbView>;
+		const namespace = this.env
+			.FlarebaseDbView as unknown as DurableObjectNamespace<FlarebaseDbView>;
 		return namespace.get(namespace.idFromName(viewInstanceName(this.name, name, VIEW_REGION, 1)));
 	}
 

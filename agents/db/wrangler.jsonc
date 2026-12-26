@@ -4,7 +4,7 @@
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "db-agent",
+	"name": "flarebase-db-agent",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-07-10",
 	"migrations": [
@@ -24,28 +24,38 @@
 			"new_sqlite_classes": ["DbView"],
 			"tag": "v4",
 		},
+		{
+			"renamed_classes": [
+				{ "from": "DbAgent", "to": "FlarebaseDbAgent" },
+				{ "from": "DbCollection", "to": "FlarebaseDbCollection" },
+				{ "from": "DbTable", "to": "FlarebaseDbTable" },
+				{ "from": "DbGateway", "to": "FlarebaseDbGateway" },
+				{ "from": "DbView", "to": "FlarebaseDbView" },
+			],
+			"tag": "v5",
+		},
 	],
 	"durable_objects": {
 		"bindings": [
 			{
-				"class_name": "DbAgent",
-				"name": "DbAgent",
+				"class_name": "FlarebaseDbAgent",
+				"name": "FlarebaseDbAgent",
 			},
 			{
-				"class_name": "DbCollection",
-				"name": "DbCollection",
+				"class_name": "FlarebaseDbCollection",
+				"name": "FlarebaseDbCollection",
 			},
 			{
-				"class_name": "DbTable",
-				"name": "DbTable",
+				"class_name": "FlarebaseDbTable",
+				"name": "FlarebaseDbTable",
 			},
 			{
-				"class_name": "DbGateway",
-				"name": "DbGateway",
+				"class_name": "FlarebaseDbGateway",
+				"name": "FlarebaseDbGateway",
 			},
 			{
-				"class_name": "DbView",
-				"name": "DbView",
+				"class_name": "FlarebaseDbView",
+				"name": "FlarebaseDbView",
 			},
 		],
 	},
@@ -67,11 +77,11 @@
 	 * AUTH_AGENT lets collections in `auth`/`owner` access mode fetch the auth
 	 * agent's JWKS to verify project JWTs. Deploy the auth agent first (the
 	 * repo's `deploy:all` orders this); without the binding - or in a
-	 * single-worker install where the AuthAgent Durable Object namespace exists
+	 * single-worker install where the FlarebaseAuthAgent Durable Object namespace exists
 	 * instead - public-mode collections still work and token-gated ones fail
 	 * closed with 503.
 	 */
-	"services": [{ "binding": "AUTH_AGENT", "service": "auth-agent" }],
+	"services": [{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent" }],
 
 	/**
 	 * No secret has to be set for this Worker to work.
@@ -126,40 +136,40 @@
 	"analytics_engine_datasets": [
 		{
 			"binding": "DB_EVENTS",
-			"dataset": "cloudflarebase_db_events",
+			"dataset": "flarebase_db_events",
 		},
 	],
 
 	"env": {
 		"local": {
-			"name": "db-agent-local",
+			"name": "flarebase-db-agent-local",
 
 			"durable_objects": {
 				"bindings": [
 					{
-						"class_name": "DbAgent",
-						"name": "DbAgent",
+						"class_name": "FlarebaseDbAgent",
+						"name": "FlarebaseDbAgent",
 					},
 					{
-						"class_name": "DbCollection",
-						"name": "DbCollection",
+						"class_name": "FlarebaseDbCollection",
+						"name": "FlarebaseDbCollection",
 					},
 					{
-						"class_name": "DbTable",
-						"name": "DbTable",
+						"class_name": "FlarebaseDbTable",
+						"name": "FlarebaseDbTable",
 					},
 					{
-						"class_name": "DbGateway",
-						"name": "DbGateway",
+						"class_name": "FlarebaseDbGateway",
+						"name": "FlarebaseDbGateway",
 					},
 					{
-						"class_name": "DbView",
-						"name": "DbView",
+						"class_name": "FlarebaseDbView",
+						"name": "FlarebaseDbView",
 					},
 				],
 			},
 
-			"services": [{ "binding": "AUTH_AGENT", "service": "auth-agent-local" }],
+			"services": [{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-local" }],
 
 			"vars": {
 				"EXPOSE_OPERATOR_API": "true",
@@ -171,13 +181,13 @@
 			"analytics_engine_datasets": [
 				{
 					"binding": "DB_EVENTS",
-					"dataset": "cloudflarebase_db_events_local",
+					"dataset": "flarebase_db_events_local",
 				},
 			],
 			"d1_databases": [
 				{
 					"binding": "LOCAL_ANALYTICS",
-					"database_name": "cloudflarebase-db-analytics-local",
+					"database_name": "flarebase-db-analytics-local",
 					"database_id": "33333333-3333-4333-8333-333333333333",
 				},
 			],
@@ -186,34 +196,34 @@
 		// Isolated environment for Playwright e2e runs (fresh state dir, own
 		// dev-registry name so it can coexist with a running `npm run dev`).
 		"test": {
-			"name": "db-agent-test",
+			"name": "flarebase-db-agent-test",
 
 			"durable_objects": {
 				"bindings": [
 					{
-						"class_name": "DbAgent",
-						"name": "DbAgent",
+						"class_name": "FlarebaseDbAgent",
+						"name": "FlarebaseDbAgent",
 					},
 					{
-						"class_name": "DbCollection",
-						"name": "DbCollection",
+						"class_name": "FlarebaseDbCollection",
+						"name": "FlarebaseDbCollection",
 					},
 					{
-						"class_name": "DbTable",
-						"name": "DbTable",
+						"class_name": "FlarebaseDbTable",
+						"name": "FlarebaseDbTable",
 					},
 					{
-						"class_name": "DbGateway",
-						"name": "DbGateway",
+						"class_name": "FlarebaseDbGateway",
+						"name": "FlarebaseDbGateway",
 					},
 					{
-						"class_name": "DbView",
-						"name": "DbView",
+						"class_name": "FlarebaseDbView",
+						"name": "FlarebaseDbView",
 					},
 				],
 			},
 
-			"services": [{ "binding": "AUTH_AGENT", "service": "auth-agent-test" }],
+			"services": [{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-test" }],
 
 			"vars": {
 				"EXPOSE_OPERATOR_API": "true",
@@ -242,13 +252,13 @@
 			"analytics_engine_datasets": [
 				{
 					"binding": "DB_EVENTS",
-					"dataset": "cloudflarebase_db_events_test",
+					"dataset": "flarebase_db_events_test",
 				},
 			],
 			"d1_databases": [
 				{
 					"binding": "LOCAL_ANALYTICS",
-					"database_name": "cloudflarebase-db-analytics-test",
+					"database_name": "flarebase-db-analytics-test",
 					"database_id": "44444444-4444-4444-8444-444444444444",
 				},
 			],

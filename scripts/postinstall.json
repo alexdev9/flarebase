@@ -4,15 +4,15 @@
 	"restartTries": 0,
 	"commands": [
 		{
-			"name": "auth-agent",
+			"name": "flarebase-auth-agent",
 			"command": "cd ./agents/auth && npm install"
 		},
 		{
-			"name": "db-agent",
+			"name": "flarebase-db-agent",
 			"command": "cd ./agents/db && npm install"
 		},
 		{
-			"name": "storage-agent",
+			"name": "flarebase-storage-agent",
 			"command": "cd ./agents/storage && npm install"
 		}
 	]

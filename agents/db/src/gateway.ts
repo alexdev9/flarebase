@@ -21,9 +21,9 @@ import {
 	type ServerFrame,
 	type ShardAddress,
 } from './schemas.js';
-import type { DbAgent } from './agent.js';
-import type { DbCollection } from './collection.js';
-import type { DbTable } from './table.js';
+import type { FlarebaseDbAgent } from './agent.js';
+import type { FlarebaseDbCollection } from './collection.js';
+import type { FlarebaseDbTable } from './table.js';
 
 /**
  * One client WebSocket for the whole database: N live queries across any mix
@@ -61,7 +61,7 @@ interface ShardRoutingEntry {
 	expires: number;
 }
 
-export class DbGateway extends DurableObject<Env> {
+export class FlarebaseDbGateway extends DurableObject<Env> {
 	private db: DrizzleSqliteDODatabase<typeof schema>;
 	private readonly projectId: string;
 	private readonly region: string;
@@ -342,8 +342,8 @@ export class DbGateway extends DurableObject<Env> {
 
 	private shardNamespace(kind: ShardAddress['kind']) {
 		return (kind === 'table'
-			? this.env.DbTable
-			: this.env.DbCollection) as unknown as DurableObjectNamespace;
+			? this.env.FlarebaseDbTable
+			: this.env.FlarebaseDbCollection) as unknown as DurableObjectNamespace;
 	}
 
 	private async remoteSubscribe(
@@ -355,7 +355,7 @@ export class DbGateway extends DurableObject<Env> {
 		token: string | undefined,
 	): Promise<RemoteSubscribeResult> {
 		const namespace = this.shardNamespace(kind) as unknown as DurableObjectNamespace<
-			DbCollection | DbTable
+			FlarebaseDbCollection | FlarebaseDbTable
 		>;
 		const stub = namespace.get(namespace.idFromName(instance));
 		// The cast collapses the stub's DbDocument-carrying union (the
@@ -377,7 +377,7 @@ export class DbGateway extends DurableObject<Env> {
 	): Promise<void> {
 		try {
 			const namespace = this.shardNamespace(kind) as unknown as DurableObjectNamespace<
-				DbCollection | DbTable
+				FlarebaseDbCollection | FlarebaseDbTable
 			>;
 			const stub = namespace.get(namespace.idFromName(instance));
 			await stub.remoteUnsubscribe({ connId, ...(subId ? { subId } : {}) });
@@ -390,7 +390,7 @@ export class DbGateway extends DurableObject<Env> {
 	// Parent plumbing (routing, origins, socket-pressure reports)
 
 	private async parentStub() {
-		const namespace = this.env.DbAgent as unknown as AgentNamespace<DbAgent>;
+		const namespace = this.env.FlarebaseDbAgent as unknown as AgentNamespace<FlarebaseDbAgent>;
 		// getAgentByName, never a raw namespace stub - see the twin comment in
 		// collection.ts: a raw RPC can reach a cold parent before onStart's
 		// migrations and turn every first touch into a 503.

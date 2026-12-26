@@ -389,7 +389,7 @@
 	}
 
 	/**
-	 * Live rows. The parent hands us a NEW `tables` array on every DbAgent state
+	 * Live rows. The parent hands us a NEW `tables` array on every FlarebaseDbAgent state
 	 * sync - shards report their counts ~500ms after a write, from any client -
 	 * and on its 5s poll, so reading it here is the refresh signal: the grid
 	 * follows writes made in another tab, from the SDK, or over REST, exactly

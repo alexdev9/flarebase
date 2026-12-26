@@ -248,7 +248,7 @@ export function storageBucketPath(projectId: string, bucket: string): string {
  * BUFFERING proxy, which is what every JSON proxy here is; the operator
  * object proxy below streams instead. */
 export function storageObjectsPath(projectId: string, bucket: string): string {
-	return `/agents/storage-agent/${projectId}/buckets/${bucket}/objects`;
+	return `/agents/flarebase-storage-agent/${projectId}/buckets/${bucket}/objects`;
 }
 
 export function storageObjectPath(projectId: string, bucket: string, key: string): string {
@@ -258,7 +258,7 @@ export function storageObjectPath(projectId: string, bucket: string, key: string
 /** Signed-URL minting: the PUBLIC door (needs whatever reading needs) and the
  * operator/service-key mirror over the console proxy. */
 export function storageSignedUrlsPath(projectId: string, bucket: string): string {
-	return `/agents/storage-agent/${projectId}/buckets/${bucket}/signed-urls`;
+	return `/agents/flarebase-storage-agent/${projectId}/buckets/${bucket}/signed-urls`;
 }
 
 export function storageAdminSignedUrlsPath(projectId: string, bucket: string): string {
@@ -271,7 +271,7 @@ export function storageSigningRotatePath(projectId: string): string {
 
 /** The OPERATOR object surface (console-guard gated, modes bypassed). */
 export function storageAdminObjectsPath(projectId: string, bucket: string): string {
-	return `/agents/storage-agent/${projectId}/admin/buckets/${bucket}/objects`;
+	return `/agents/flarebase-storage-agent/${projectId}/admin/buckets/${bucket}/objects`;
 }
 
 export function storageAdminObjectPath(projectId: string, bucket: string, key: string): string {

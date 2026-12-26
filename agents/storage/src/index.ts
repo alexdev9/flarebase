@@ -2,8 +2,8 @@ import * as Sentry from '@sentry/cloudflare';
 import { getAgentByName, routeAgentRequest } from 'agents';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import { checkAccess, corsHeadersFor, drainUnusedBody, withCors } from './access.js';
-import { StorageAgent as StorageAgentBase, type BucketAccessAnswer } from './agent.js';
-import { StorageBucket as StorageBucketBase, type BucketIdentity } from './bucket.js';
+import { FlarebaseStorageAgent as StorageAgentBase, type BucketAccessAnswer } from './agent.js';
+import { FlarebaseStorageBucket as StorageBucketBase, type BucketIdentity } from './bucket.js';
 import { parseObjectKey, r2ObjectKey } from './keys.js';
 import {
 	DEMO_BUCKET,
@@ -49,13 +49,13 @@ import {
 } from './signing.js';
 
 /**
- * storage-agent worker - the BYTE PATH lives here, not in a Durable Object.
+ * flarebase-storage-agent worker - the BYTE PATH lives here, not in a Durable Object.
  *
  * A Durable Object is 128 MB of memory and one thread; bytes never enter
  * one. This stateless worker streams request bodies straight to R2 and dials
- * the `StorageBucket` index only for small metadata RPCs. Everything else
+ * the `FlarebaseStorageBucket` index only for small metadata RPCs. Everything else
  * (overview, bucket admin, state sync) goes through `routeAgentRequest` to
- * `StorageAgent`.
+ * `FlarebaseStorageAgent`.
  *
  * Enforcement on the object paths (all of it here, because presigned/CDN
  * variants share this code and must share the policy):
@@ -149,7 +149,7 @@ class StorageService extends WorkerEntrypoint<Env> {
 		}
 
 		if (url.pathname === '/health') {
-			return Response.json({ service: 'storage-agent', status: 'ok' });
+			return Response.json({ service: 'flarebase-storage-agent', status: 'ok' });
 		}
 
 		// The object paths below are public by design and carry their own
@@ -162,7 +162,7 @@ class StorageService extends WorkerEntrypoint<Env> {
 		if (gated) return gated;
 
 		// Demo projects answer entirely from this worker, BEFORE any stub is
-		// dialled: S1 refused them inside StorageAgent.onRequest, which meant
+		// dialled: S1 refused them inside FlarebaseStorageAgent.onRequest, which meant
 		// addressing the route provisioned a Durable Object the request only
 		// ever got a 403 from. A demo visit now costs storage nothing at all.
 		const demo = await this.demoRoute(request, url);
@@ -174,7 +174,10 @@ class StorageService extends WorkerEntrypoint<Env> {
 			if (!projectIdSchema.safeParse(projectId).success) {
 				return Response.json({ error: 'invalid project id' }, { status: 400 });
 			}
-			const agent = await getAgentByName<Env, StorageAgentBase>(this.env.StorageAgent, projectId);
+			const agent = await getAgentByName<Env, StorageAgentBase>(
+				this.env.FlarebaseStorageAgent,
+				projectId,
+			);
 			await agent.destroy();
 			// The isolate must not keep trusting configs for an erased project.
 			for (const key of accessCache.keys()) {
@@ -206,7 +209,7 @@ class StorageService extends WorkerEntrypoint<Env> {
 			return Response.json(result);
 		}
 
-		// /agents/storage-agent/<pid>/buckets/<b>/uploads[/<id>[/parts/<n>|
+		// /agents/flarebase-storage-agent/<pid>/buckets/<b>/uploads[/<id>[/parts/<n>|
 		// /complete]] (+ admin mirror). The multipart control plane; part PUTs
 		// carry bytes and are verified statelessly from the signed envelope.
 		const uploadRoute = url.pathname.match(
@@ -230,7 +233,7 @@ class StorageService extends WorkerEntrypoint<Env> {
 			return response;
 		}
 
-		// /agents/storage-agent/<pid>/buckets/<b>/signed-urls (+ admin mirror).
+		// /agents/flarebase-storage-agent/<pid>/buckets/<b>/signed-urls (+ admin mirror).
 		// Body-addressed, deliberately NOT objects/<key...>/signed-url: a suffix
 		// route is ambiguous against an object whose key ENDS in `/signed-url`,
 		// and route grammar must never be reachable from user data.
@@ -256,8 +259,8 @@ class StorageService extends WorkerEntrypoint<Env> {
 			return response;
 		}
 
-		// /agents/storage-agent/<pid>/buckets/<b>/objects[/<key...>]
-		// /agents/storage-agent/<pid>/admin/buckets/<b>/objects[/<key...>]
+		// /agents/flarebase-storage-agent/<pid>/buckets/<b>/objects[/<key...>]
+		// /agents/flarebase-storage-agent/<pid>/admin/buckets/<b>/objects[/<key...>]
 		const objects = url.pathname.match(
 			/^\/agents\/[^/]+\/([^/]+)\/(admin\/)?buckets\/([^/]+)\/objects(\/.*)?$/,
 		);
@@ -624,7 +627,7 @@ class StorageService extends WorkerEntrypoint<Env> {
 
 		const id = crypto.randomUUID();
 		const agent = await getAgentByName<Env, StorageAgentBase>(
-			this.env.StorageAgent,
+			this.env.FlarebaseStorageAgent,
 			target.projectId,
 		);
 		const reserved = await agent.createUpload({
@@ -796,7 +799,7 @@ class StorageService extends WorkerEntrypoint<Env> {
 
 		const r2Key = r2ObjectKey(envelope.projectId, envelope.bucket, envelope.key);
 		const agent = await getAgentByName<Env, StorageAgentBase>(
-			this.env.StorageAgent,
+			this.env.FlarebaseStorageAgent,
 			envelope.projectId,
 		);
 		let object: R2Object;
@@ -859,7 +862,7 @@ class StorageService extends WorkerEntrypoint<Env> {
 			.abort()
 			.catch(() => undefined);
 		const agent = await getAgentByName<Env, StorageAgentBase>(
-			this.env.StorageAgent,
+			this.env.FlarebaseStorageAgent,
 			envelope.projectId,
 		);
 		await agent.releaseUpload(envelope.reservationId);
@@ -1484,7 +1487,7 @@ class StorageService extends WorkerEntrypoint<Env> {
 	}
 
 	private bucketStub(target: ObjectRouteTarget): StorageBucketBase {
-		const namespace = this.env.StorageBucket as unknown as DurableObjectNamespace;
+		const namespace = this.env.FlarebaseStorageBucket as unknown as DurableObjectNamespace;
 		return namespace.get(
 			namespace.idFromName(`${target.projectId}:${target.bucket}`),
 		) as unknown as StorageBucketBase;
@@ -1597,7 +1600,10 @@ class StorageService extends WorkerEntrypoint<Env> {
 		const cached = accessCache.get(cacheId);
 		if (!force && cached && cached.expires > Date.now()) return cached.answer;
 
-		const agent = await getAgentByName<Env, StorageAgentBase>(this.env.StorageAgent, projectId);
+		const agent = await getAgentByName<Env, StorageAgentBase>(
+			this.env.FlarebaseStorageAgent,
+			projectId,
+		);
 		const answer = await agent.getBucketAccess(bucket);
 		if (accessCache.size >= ACCESS_CACHE_MAX) accessCache.clear();
 		accessCache.set(cacheId, {
@@ -1695,11 +1701,11 @@ function contentTypeAllowed(contentType: string, allowed: string[]): boolean {
 	});
 }
 
-export const StorageAgent = Sentry.instrumentDurableObjectWithSentry(
+export const FlarebaseStorageAgent = Sentry.instrumentDurableObjectWithSentry(
 	sentryOptions,
 	StorageAgentBase,
 );
-export const StorageBucket = Sentry.instrumentDurableObjectWithSentry(
+export const FlarebaseStorageBucket = Sentry.instrumentDurableObjectWithSentry(
 	sentryOptions,
 	StorageBucketBase,
 );

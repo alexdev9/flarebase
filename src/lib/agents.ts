@@ -1,5 +1,5 @@
 /**
- * Contract between the SvelteKit dashboard and the auth-agent worker.
+ * Contract between the SvelteKit dashboard and the flarebase-auth-agent worker.
  *
  * Kept as local copies (not imported from agents/auth) so the two workers stay
  * separate TypeScript projects with their own generated Env types. Keep in
@@ -62,7 +62,7 @@ export const authAgentStateSchema = z
 	})
 	.meta({
 		id: 'AuthAgentState',
-		description: 'Synced in realtime from the AuthAgent via WebSocket state sync.'
+		description: 'Synced in realtime from the FlarebaseAuthAgent via WebSocket state sync.'
 	});
 
 export const overviewUserSchema = z
@@ -178,7 +178,7 @@ export const registryProjectSchema = z
 		parentId: z.string().nullable(),
 		/** The branch's short name (`staging`); null on roots (`main`). */
 		branchName: z.string().nullable(),
-		/** Owning organization (console AuthAgent org id); null = unowned
+		/** Owning organization (console FlarebaseAuthAgent org id); null = unowned
 		 * legacy/self-hosted row, visible to any operator. */
 		orgId: z.string().nullable(),
 		createdAt: z.iso.datetime()
@@ -538,7 +538,7 @@ export const dbBookmarkResolutionSchema = z
 
 /**
  * Server-controlled parameters an app reads at startup - feature flags, kill
- * switches, tuning values - stored in a platform-owned DbTable that is closed
+ * switches, tuning values - stored in a platform-owned FlarebaseDbTable that is closed
  * on both sides, so publish is a PITR checkpoint and rollback is a restore.
  *
  * Mirrors agents/db/src/schemas.ts; keep the two in sync.

@@ -3,11 +3,11 @@ import { WorkerEntrypoint } from 'cloudflare:workers';
 import { getAgentByName, routeAgentRequest } from 'agents';
 import { drainUnusedBody } from './access.js';
 import { gateOperatorRoutes } from './route-access.js';
-import { isDurableObjectReset, DbAgent as DbAgentBase } from './agent.js';
-import { DbCollection as DbCollectionBase } from './collection.js';
-import { DbGateway as DbGatewayBase, gatewayName } from './gateway.js';
-import { DbTable as DbTableBase } from './table.js';
-import { DbView as DbViewBase } from './view.js';
+import { isDurableObjectReset, FlarebaseDbAgent as DbAgentBase } from './agent.js';
+import { FlarebaseDbCollection as DbCollectionBase } from './collection.js';
+import { FlarebaseDbGateway as DbGatewayBase, gatewayName } from './gateway.js';
+import { FlarebaseDbTable as DbTableBase } from './table.js';
+import { FlarebaseDbView as DbViewBase } from './view.js';
 import { viewInstanceName } from './replication.js';
 import { regionHint, REGION_HINTS } from './region.js';
 import { replicaName } from './replication.js';
@@ -67,7 +67,7 @@ async function shardReplicationAuto(env: Env, projectId: string, shard: string):
 	const now = Date.now();
 	if (cached && cached.expires > now) return cached.auto;
 	try {
-		const agent = await getAgentByName<Env, DbAgentBase>(env.DbAgent, projectId);
+		const agent = await getAgentByName<Env, DbAgentBase>(env.FlarebaseDbAgent, projectId);
 		const routing = await agent.getShardRouting(shard);
 		const auto = routing?.replication === 'auto';
 		routingCache.set(key, { auto, expires: now + ROUTING_TTL_MS });
@@ -112,7 +112,7 @@ async function gatewaySibling(env: Env, projectId: string, region: string): Prom
 	const ttl = Number(env.SIBLING_ROUTING_TTL_MS ?? '') || SIBLING_TTL_MS;
 	let n = 1;
 	try {
-		const agent = await getAgentByName<Env, DbAgentBase>(env.DbAgent, projectId);
+		const agent = await getAgentByName<Env, DbAgentBase>(env.FlarebaseDbAgent, projectId);
 		const answer = await agent.gatewaySubscribeTarget(region);
 		if (Number.isInteger(answer) && answer >= 1) n = answer;
 	} catch {
@@ -137,8 +137,8 @@ async function subscribeSibling(
 	let n = 1;
 	try {
 		const namespace = (kind === 'tables'
-			? env.DbTable
-			: env.DbCollection) as unknown as DurableObjectNamespace;
+			? env.FlarebaseDbTable
+			: env.FlarebaseDbCollection) as unknown as DurableObjectNamespace;
 		const stub = namespace.get(namespace.idFromName(`${projectId}:${shard}`)) as unknown as {
 			repSubscribeTarget(region: string): Promise<number>;
 		};
@@ -180,14 +180,23 @@ function resolveCountry(request: Request, env: Env): string | null {
 	return claimed.toUpperCase();
 }
 
-export const DbAgent = Sentry.instrumentDurableObjectWithSentry(sentryOptions, DbAgentBase);
-export const DbCollection = Sentry.instrumentDurableObjectWithSentry(
+export const FlarebaseDbAgent = Sentry.instrumentDurableObjectWithSentry(
+	sentryOptions,
+	DbAgentBase,
+);
+export const FlarebaseDbCollection = Sentry.instrumentDurableObjectWithSentry(
 	sentryOptions,
 	DbCollectionBase,
 );
-export const DbTable = Sentry.instrumentDurableObjectWithSentry(sentryOptions, DbTableBase);
-export const DbGateway = Sentry.instrumentDurableObjectWithSentry(sentryOptions, DbGatewayBase);
-export const DbView = Sentry.instrumentDurableObjectWithSentry(sentryOptions, DbViewBase);
+export const FlarebaseDbTable = Sentry.instrumentDurableObjectWithSentry(
+	sentryOptions,
+	DbTableBase,
+);
+export const FlarebaseDbGateway = Sentry.instrumentDurableObjectWithSentry(
+	sentryOptions,
+	DbGatewayBase,
+);
+export const FlarebaseDbView = Sentry.instrumentDurableObjectWithSentry(sentryOptions, DbViewBase);
 
 /**
  * Worker entrypoint. Routing:
@@ -198,12 +207,12 @@ export const DbView = Sentry.instrumentDurableObjectWithSentry(sentryOptions, Db
  *   preview_urls false), so the endpoint is reachable only over the
  *   dashboard's service binding. The parent agent destroys every collection
  *   child before wiping itself.
- * - `/agents/db-agent/<pid>/collections/<c>/**` - the HOT PATH, dispatched
- *   straight to the DbCollection instance (`<pid>:<c>`) in ONE hop,
+ * - `/agents/flarebase-db-agent/<pid>/collections/<c>/**` - the HOT PATH, dispatched
+ *   straight to the FlarebaseDbCollection instance (`<pid>:<c>`) in ONE hop,
  *   including the /subscribe WebSocket upgrade.
- * - `/agents/db-agent/<pid>/tables/<t>/**` - the second hot path, same
- *   shape, straight to the DbTable instance.
- * - everything else under /agents/* - routeAgentRequest -> DbAgent
+ * - `/agents/flarebase-db-agent/<pid>/tables/<t>/**` - the second hot path, same
+ *   shape, straight to the FlarebaseDbTable instance.
+ * - everything else under /agents/* - routeAgentRequest -> FlarebaseDbAgent
  *   (/config, /overview, /admin/*, and the AgentClient state-sync socket).
  *   Never with `cors: true`: the agents own their per-project CORS policy.
  */
@@ -223,7 +232,7 @@ class DbService extends WorkerEntrypoint<Env> {
 		const url = new URL(request.url);
 
 		if (url.pathname === '/health') {
-			return Response.json({ service: 'db-agent', status: 'ok' });
+			return Response.json({ service: 'flarebase-db-agent', status: 'ok' });
 		}
 
 		// The collection and table paths below are public by design and carry
@@ -242,7 +251,7 @@ class DbService extends WorkerEntrypoint<Env> {
 			if (!projectIdSchema.safeParse(projectId).success) {
 				return Response.json({ error: 'invalid project id' }, { status: 400 });
 			}
-			const agent = await getAgentByName<Env, DbAgentBase>(this.env.DbAgent, projectId);
+			const agent = await getAgentByName<Env, DbAgentBase>(this.env.FlarebaseDbAgent, projectId);
 			try {
 				await agent.destroy();
 			} catch (error) {
@@ -254,9 +263,9 @@ class DbService extends WorkerEntrypoint<Env> {
 		}
 
 		// The gateway socket: one client WebSocket for the whole database,
-		// terminated on a DbGateway instance in the SUBSCRIBER'S region
+		// terminated on a FlarebaseDbGateway instance in the SUBSCRIBER'S region
 		// (locationHint) - shards RPC resolved frames back to it.
-		const realtime = url.pathname.match(/^\/agents\/db-agent\/([^/]+)\/realtime$/);
+		const realtime = url.pathname.match(/^\/agents\/flarebase-db-agent\/([^/]+)\/realtime$/);
 		if (realtime) {
 			const projectId = decodeURIComponent(realtime[1]);
 			if (!projectIdSchema.safeParse(projectId).success) {
@@ -279,8 +288,8 @@ class DbService extends WorkerEntrypoint<Env> {
 							).cf ?? {},
 						);
 			const sibling = await gatewaySibling(this.env, projectId, region);
-			const stub = this.env.DbGateway.get(
-				this.env.DbGateway.idFromName(gatewayName(projectId, region, sibling)),
+			const stub = this.env.FlarebaseDbGateway.get(
+				this.env.FlarebaseDbGateway.idFromName(gatewayName(projectId, region, sibling)),
 				{ locationHint: region as DurableObjectLocationHint },
 			);
 			const gatewayResponse = (await stub.fetch(request)) as unknown as Response;
@@ -292,7 +301,9 @@ class DbService extends WorkerEntrypoint<Env> {
 		// hop - the same one-hop shape as the shard paths. The instance name
 		// carries a region slot that JOIN1 always fills with `global`; making
 		// views regional later is a change here and nowhere else.
-		const view = url.pathname.match(/^\/agents\/db-agent\/([^/]+)\/views\/([^/]+)(\/.*)?$/);
+		const view = url.pathname.match(
+			/^\/agents\/flarebase-db-agent\/([^/]+)\/views\/([^/]+)(\/.*)?$/,
+		);
 		if (view) {
 			const projectId = decodeURIComponent(view[1]);
 			const name = decodeURIComponent(view[2]);
@@ -302,7 +313,7 @@ class DbService extends WorkerEntrypoint<Env> {
 			) {
 				return Response.json({ error: 'invalid project or view name' }, { status: 400 });
 			}
-			const namespace = this.env.DbView;
+			const namespace = this.env.FlarebaseDbView;
 			const stub = namespace.get(
 				namespace.idFromName(viewInstanceName(projectId, name, 'global', 1)),
 			);
@@ -312,7 +323,7 @@ class DbService extends WorkerEntrypoint<Env> {
 		}
 
 		const hot = url.pathname.match(
-			/^\/agents\/db-agent\/([^/]+)\/(collections|tables)\/([^/]+)(\/.*)?$/,
+			/^\/agents\/flarebase-db-agent\/([^/]+)\/(collections|tables)\/([^/]+)(\/.*)?$/,
 		);
 		if (hot) {
 			const projectId = decodeURIComponent(hot[1]);
@@ -325,7 +336,8 @@ class DbService extends WorkerEntrypoint<Env> {
 			}
 			// The two namespaces cannot cross wires: a name only routes within
 			// its own kind's namespace, whatever the registry says about it.
-			const namespace = hot[2] === 'tables' ? this.env.DbTable : this.env.DbCollection;
+			const namespace =
+				hot[2] === 'tables' ? this.env.FlarebaseDbTable : this.env.FlarebaseDbCollection;
 			const subPath = hot[4] ?? '/';
 
 			// Replicated reads land on the caller's region replica; everything
@@ -383,7 +395,9 @@ class DbService extends WorkerEntrypoint<Env> {
 
 		// Remote Config: the only PUBLIC coordinator route, and the only place in
 		// this worker that resolves who is asking.
-		const remoteConfig = url.pathname.match(/^\/agents\/db-agent\/([^/]+)\/remote-config$/);
+		const remoteConfig = url.pathname.match(
+			/^\/agents\/flarebase-db-agent\/([^/]+)\/remote-config$/,
+		);
 		if (remoteConfig) {
 			const configResponse = await this.serveRemoteConfig(
 				request,
@@ -403,7 +417,7 @@ class DbService extends WorkerEntrypoint<Env> {
 	}
 
 	/**
-	 * `GET /agents/db-agent/<pid>/remote-config` - the evaluated config.
+	 * `GET /agents/flarebase-db-agent/<pid>/remote-config` - the evaluated config.
 	 *
 	 * Three things happen here rather than in the Durable Object, and each for
 	 * its own reason:
@@ -446,7 +460,7 @@ class DbService extends WorkerEntrypoint<Env> {
 		// absent one contributes nothing. Remote Config never REQUIRES a token -
 		// config has to resolve for a logged-out first run, which is the whole
 		// moment it exists for - so a bad token is anonymous, not an error.
-		const agent = await getAgentByName<Env, DbAgentBase>(this.env.DbAgent, projectId);
+		const agent = await getAgentByName<Env, DbAgentBase>(this.env.FlarebaseDbAgent, projectId);
 		const bearer = request.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
 		const claims = bearer ? await agent.verifyProjectToken(bearer) : null;
 
@@ -508,7 +522,7 @@ class DbService extends WorkerEntrypoint<Env> {
 			}
 		}
 
-		const agent = await getAgentByName<Env, DbAgentBase>(this.env.DbAgent, projectId);
+		const agent = await getAgentByName<Env, DbAgentBase>(this.env.FlarebaseDbAgent, projectId);
 		const parameters = (await agent.remoteConfigPublished()) as EvaluableParameter[];
 
 		if (ttl > 0) {

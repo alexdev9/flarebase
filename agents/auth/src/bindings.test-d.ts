@@ -13,7 +13,7 @@
  * `DurableObjectNamespace<never>` would be misleading: `never` fails the
  * contravariant check that a real class passes.
  */
-import type { AuthAgent } from './agent.js';
+import type { FlarebaseAuthAgent } from './agent.js';
 import type { AssertAuthAgentEnv } from './bindings.js';
 
 /**
@@ -30,13 +30,13 @@ export type _SelfCheck = AssertAuthAgentEnv<Env>;
 
 /** The one required binding and nothing else. */
 interface ConsumerMinimal {
-	AuthAgent: DurableObjectNamespace<AuthAgent>;
+	FlarebaseAuthAgent: DurableObjectNamespace<FlarebaseAuthAgent>;
 }
 export type _Minimal = AssertAuthAgentEnv<ConsumerMinimal>;
 
 /** A fuller deployment, with the common optional bindings declared. */
 interface ConsumerFull {
-	AuthAgent: DurableObjectNamespace<AuthAgent>;
+	FlarebaseAuthAgent: DurableObjectNamespace<FlarebaseAuthAgent>;
 	AUTH_EVENTS: AnalyticsEngineDataset;
 	AI: Ai;
 	EMAIL: SendEmail;
@@ -55,14 +55,14 @@ export type _Full = AssertAuthAgentEnv<ConsumerFull>;
  * nothing else changes.
  */
 interface ConsumerNoEvents {
-	AuthAgent: DurableObjectNamespace<AuthAgent>;
+	FlarebaseAuthAgent: DurableObjectNamespace<FlarebaseAuthAgent>;
 	AI: Ai;
 }
 export type _NoEvents = AssertAuthAgentEnv<ConsumerNoEvents>;
 
 /** Bound the right name to the wrong resource - still rejected when present. */
 interface ConsumerWrongType {
-	AuthAgent: DurableObjectNamespace<AuthAgent>;
+	FlarebaseAuthAgent: DurableObjectNamespace<FlarebaseAuthAgent>;
 	AUTH_EVENTS: D1Database;
 }
 // @ts-expect-error AUTH_EVENTS must be an AnalyticsEngineDataset.
@@ -70,7 +70,7 @@ export type _WrongType = AssertAuthAgentEnv<ConsumerWrongType>;
 
 /** Optional bindings are still type-checked when present. */
 interface ConsumerWrongOptional {
-	AuthAgent: DurableObjectNamespace<AuthAgent>;
+	FlarebaseAuthAgent: DurableObjectNamespace<FlarebaseAuthAgent>;
 	AUTH_EVENTS: AnalyticsEngineDataset;
 	TRUSTED_ORIGINS: number;
 }

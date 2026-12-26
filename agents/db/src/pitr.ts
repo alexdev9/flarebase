@@ -4,7 +4,7 @@ import { restoreRequestSchema, type BookmarkOutcome, type RestoreOutcome } from 
 
 /**
  * Point-in-time recovery over the platform's DO SQLite bookmarks, shared by
- * DbCollection and DbTable - extracted (not copied) so the two engines cannot
+ * FlarebaseDbCollection and FlarebaseDbTable - extracted (not copied) so the two engines cannot
  * drift on the restore sequence, the unsupported-environment detection, or
  * the undo contract. Everything here is storage-level and engine-agnostic;
  * the callers stay thin RPC wrappers that supply their own labels.

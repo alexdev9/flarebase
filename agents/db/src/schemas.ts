@@ -1187,7 +1187,7 @@ export type RemoteConfigState = z.infer<typeof remoteConfigStateSchema>;
 /**
  * The declared columns of the parameter table.
  *
- * Deliberately a plain `DbTable` rather than storage inside DbAgent: the table
+ * Deliberately a plain `FlarebaseDbTable` rather than storage inside FlarebaseDbAgent: the table
  * then inherits point-in-time recovery, export/import, replication, and the
  * erase fan-out from machinery that is already tested - and a config rollback
  * rewinds ONLY the config, where restoring the coordinator would rewind the

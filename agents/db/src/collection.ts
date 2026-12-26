@@ -73,7 +73,7 @@ import {
 	type RepStatus,
 	type RestoreOutcome,
 } from './schemas.js';
-import { isDurableObjectReset, type DbAgent } from './agent.js';
+import { isDurableObjectReset, type FlarebaseDbAgent } from './agent.js';
 
 /**
  * One collection's documents, query engine, and live-query subscriptions.
@@ -91,7 +91,7 @@ import { isDurableObjectReset, type DbAgent } from './agent.js';
  * (worker -> this DO) is a single hop; config is cached locally and pushed
  * by the parent, so serving a request never consults the parent. The one
  * exception is first touch: an instance with no cached config pulls it once
- * via `DbAgent.getCollectionConfig({ autoCreate: true })`, which is also
+ * via `FlarebaseDbAgent.getCollectionConfig({ autoCreate: true })`, which is also
  * what heals a parent-side row whose config push failed.
  */
 
@@ -108,7 +108,7 @@ const STATS_REPORT_MS = 500;
 
 type DocumentRow = typeof documents.$inferSelect;
 
-export class DbCollection extends LiveShard {
+export class FlarebaseDbCollection extends LiveShard {
 	private config: CollectionConfig | null = null;
 	private verifier: ProjectJwtVerifier | null = null;
 	private statsTimer: ReturnType<typeof setTimeout> | null = null;
@@ -395,7 +395,8 @@ export class DbCollection extends LiveShard {
 		const targets = listPushReplicas(this.ctx.storage.sql);
 		if (!targets.length) return;
 
-		const namespace = this.env.DbCollection as unknown as DurableObjectNamespace<DbCollection>;
+		const namespace = this.env
+			.FlarebaseDbCollection as unknown as DurableObjectNamespace<FlarebaseDbCollection>;
 		this.ctx.waitUntil(
 			(async () => {
 				for (const replica of targets) {
@@ -562,7 +563,8 @@ export class DbCollection extends LiveShard {
 	private async destroyReplicaInstances(): Promise<void> {
 		const name = this.ctx.id.name;
 		if (!name) return;
-		const namespace = this.env.DbCollection as unknown as DurableObjectNamespace<DbCollection>;
+		const namespace = this.env
+			.FlarebaseDbCollection as unknown as DurableObjectNamespace<FlarebaseDbCollection>;
 		for (const replica of listReplicas(this.ctx.storage.sql)) {
 			const stub = namespace.get(namespace.idFromName(`${name}:${replica.id}`));
 			try {
@@ -578,13 +580,14 @@ export class DbCollection extends LiveShard {
 	// Replication: the replica role
 
 	private primaryStub() {
-		const namespace = this.env.DbCollection as unknown as DurableObjectNamespace<DbCollection>;
+		const namespace = this.env
+			.FlarebaseDbCollection as unknown as DurableObjectNamespace<FlarebaseDbCollection>;
 		return namespace.get(namespace.idFromName((this.role as ReplicaRole).primaryName));
 	}
 
 	/** Anything that is not a replicated read belongs to the primary. */
 	private async forwardToPrimary(request: Request): Promise<Response> {
-		const namespace = this.env.DbCollection as unknown as DurableObjectNamespace;
+		const namespace = this.env.FlarebaseDbCollection as unknown as DurableObjectNamespace;
 		const stub = namespace.get(namespace.idFromName((this.role as ReplicaRole).primaryName));
 		return (await stub.fetch(request)) as unknown as Response;
 	}
@@ -646,7 +649,7 @@ export class DbCollection extends LiveShard {
 				since: 0,
 				replicaId: role.replicaId,
 				region: role.region,
-			})) as unknown as Awaited<ReturnType<DbCollection['repBootstrap']>>;
+			})) as unknown as Awaited<ReturnType<FlarebaseDbCollection['repBootstrap']>>;
 			if (!boot.ok) return false;
 			await this.configure(boot.config);
 			await this.db.delete(documents);
@@ -654,7 +657,7 @@ export class DbCollection extends LiveShard {
 			let afterId: string | undefined;
 			for (;;) {
 				const chunk = (await primary.exportChunk(afterId)) as unknown as Awaited<
-					ReturnType<DbCollection['exportChunk']>
+					ReturnType<FlarebaseDbCollection['exportChunk']>
 				>;
 				for (const doc of chunk.docs) this.applyDocImage(doc);
 				if (chunk.nextAfterId === null) break;
@@ -758,7 +761,7 @@ export class DbCollection extends LiveShard {
 	}
 
 	// -------------------------------------------------------------------------
-	// HTTP surface: /agents/db-agent/<pid>/collections/<name>/...
+	// HTTP surface: /agents/flarebase-db-agent/<pid>/collections/<name>/...
 
 	async fetch(request: Request): Promise<Response> {
 		// EVERY exit drains an unread body first - see drainUnusedBody.
@@ -1316,7 +1319,7 @@ export class DbCollection extends LiveShard {
 	}
 
 	private async parentStub(projectId: string) {
-		const namespace = this.env.DbAgent as unknown as AgentNamespace<DbAgent>;
+		const namespace = this.env.FlarebaseDbAgent as unknown as AgentNamespace<FlarebaseDbAgent>;
 		// getAgentByName, never a raw namespace stub: plain RPC bypasses the
 		// SDK's fetch-path initialization, so a cold parent would serve the
 		// config pull before onStart's migrations and every first REST touch

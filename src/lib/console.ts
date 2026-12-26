@@ -71,7 +71,7 @@ export function demoRootId(projectId: string): string {
 
 /**
  * The console operator's identity: session plus organization memberships,
- * resolved in ONE round trip by the console AuthAgent's GET /console/me
+ * resolved in ONE round trip by the console FlarebaseAuthAgent's GET /console/me
  * (mirrored in agents/auth/src/agent.ts; keep both in sync) and memoized per
  * request as `locals.consoleIdentity`.
  */

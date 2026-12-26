@@ -268,7 +268,7 @@ const top = await db.select().from(todos).orderBy(desc(todos.votes)).limit(10);`
 			lang: 'javascript',
 			code: `// No SDK: one socket per collection, subscriptions multiplexed by id
 const ws = new WebSocket(
-  'wss://YOUR_HOST/agents/db-agent/PROJECT_ID/collections/posts/subscribe'
+  'wss://YOUR_HOST/agents/flarebase-db-agent/PROJECT_ID/collections/posts/subscribe'
 );
 ws.onopen = () => ws.send(JSON.stringify({
   type: 'subscribe', id: 'q1',
@@ -354,7 +354,7 @@ curl -H 'if-none-match: <etag>' '${url}/remote-config'`
 
 /**
  * Ready-to-paste storage snippets. `agentBase` is the project's storage AGENT
- * base (`<origin>/agents/storage-agent/<projectId>`) - the public object paths
+ * base (`<origin>/agents/flarebase-storage-agent/<projectId>`) - the public object paths
  * live there, not under the console proxy, which mirrors the operator surface
  * only. `bucket` is whichever bucket the operator is looking at, so the snippet
  * is about their data rather than a placeholder they have to rename.
@@ -364,7 +364,7 @@ export function buildStorageIntegrationExamples(
 	bucket: string,
 	options: { origin?: string; projectId?: string; serveOrigin?: string | null } = {}
 ): CodeExample[] {
-	const parts = agentBase.match(/^(.*)\/agents\/storage-agent\/([^/]+)$/);
+	const parts = agentBase.match(/^(.*)\/agents\/flarebase-storage-agent\/([^/]+)$/);
 	const origin = options.origin ?? parts?.[1] ?? '';
 	const projectId = options.projectId ?? parts?.[2] ?? '<project-id>';
 	// Only printed when the deployment really has one - the snippet has to be

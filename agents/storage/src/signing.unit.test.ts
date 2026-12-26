@@ -411,7 +411,7 @@ test('the two URL spellings address the same object, and neither leaks the R2 pr
 	const agent = agentObjectUrl('https://console.example', 'proj', 'avatars', 'me.png');
 	assert.equal(
 		agent,
-		'https://console.example/agents/storage-agent/proj/buckets/avatars/objects/me.png',
+		'https://console.example/agents/flarebase-storage-agent/proj/buckets/avatars/objects/me.png',
 	);
 
 	// `p/` is how the worker keys the object INSIDE the shared bucket - the

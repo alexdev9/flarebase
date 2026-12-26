@@ -33,7 +33,7 @@ import type { TableSqlResponse, TableSqlResult } from './schemas.js';
  */
 
 export interface DrizzleTableOptions {
-	/** Agent base (`.../agents/db-agent/<projectId>`) or console proxy base
+	/** Agent base (`.../agents/flarebase-db-agent/<projectId>`) or console proxy base
 	 * (`.../api/projects/<projectId>/db`) - same contract as the client SDK. */
 	baseUrl: string;
 	/** The declared table this database handle is scoped to. */

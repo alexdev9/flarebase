@@ -19,10 +19,10 @@ import {
 	type RemoteSubscribeResult,
 	type ServerFrame,
 } from './schemas.js';
-import type { DbGateway } from './gateway.js';
+import type { FlarebaseDbGateway } from './gateway.js';
 
 /**
- * The live-query engine, shared by DbCollection and DbTable as a base class
+ * The live-query engine, shared by FlarebaseDbCollection and FlarebaseDbTable as a base class
  * - extracted (not copied) so the two engines cannot drift on subscription
  * survival, windowed-diff semantics, or the socket protocol. Everything here
  * is the collection v1 machinery verbatim; the subclasses supply what
@@ -296,7 +296,7 @@ export abstract class LiveShard extends DurableObject<Env> {
 	}
 
 	// -------------------------------------------------------------------------
-	// The gateway surface: subscriptions held by a DbGateway on behalf of a
+	// The gateway surface: subscriptions held by a FlarebaseDbGateway on behalf of a
 	// client socket that lives THERE. The shard runs the same live engine over
 	// them; only delivery differs (RPC to the gateway instead of a socket
 	// send). The token is re-verified here - the gateway is never trusted.
@@ -523,7 +523,8 @@ export abstract class LiveShard extends DurableObject<Env> {
 	private async flushGatewayFrames(
 		byGateway: Map<string, Map<string, ServerFrame[]>>,
 	): Promise<void> {
-		const namespace = this.env.DbGateway as unknown as DurableObjectNamespace<DbGateway>;
+		const namespace = this.env
+			.FlarebaseDbGateway as unknown as DurableObjectNamespace<FlarebaseDbGateway>;
 		for (const [gateway, perConn] of byGateway) {
 			const stub = namespace.get(namespace.idFromName(gateway));
 			for (const [connId, frames] of perConn) {

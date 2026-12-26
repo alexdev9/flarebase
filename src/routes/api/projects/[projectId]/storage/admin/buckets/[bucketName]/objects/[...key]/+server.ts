@@ -16,7 +16,7 @@ import type { RequestHandler } from './$types';
  * handlers buffer bodies) - they take the `/agents/*` passthrough to the
  * worker's streaming path" - and that was right while every consumer of the
  * object surface held a SESSION: the console's upload UI and the whole e2e
- * suite both dial `/agents/storage-agent/<pid>/admin/buckets/<b>/objects/...`
+ * suite both dial `/agents/flarebase-storage-agent/<pid>/admin/buckets/<b>/objects/...`
  * directly.
  *
  * A `cfbs_` service key cannot. `isServiceKeySurface` matches only under

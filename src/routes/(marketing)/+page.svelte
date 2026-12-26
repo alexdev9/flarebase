@@ -157,7 +157,7 @@
 		{
 			icon: Boxes,
 			title: 'One agent per primitive',
-			desc: "Auth lives in your project's AuthAgent Durable Object; every database collection gets a Durable Object of its own - embedded SQLite, strongly consistent, no connection pool, no separate database to run."
+			desc: "Auth lives in your project's FlarebaseAuthAgent Durable Object; every database collection gets a Durable Object of its own - embedded SQLite, strongly consistent, no connection pool, no separate database to run."
 		},
 		{
 			icon: Radio,
@@ -233,7 +233,13 @@
 		{ id: 'apac', x: 395, y: 98, arc: 'M120,72 Q257.5,57 395,98' },
 		// The Australian replica serves the SQL-table side of the database -
 		// typed rows replicate exactly like documents.
-		{ id: 'oc', x: 445, y: 190, arc: 'M120,72 Q282.5,103 445,190', note: 'DbTable · todos' }
+		{
+			id: 'oc',
+			x: 445,
+			y: 190,
+			arc: 'M120,72 Q282.5,103 445,190',
+			note: 'FlarebaseDbTable · todos'
+		}
 	];
 	/** db skin: replica index serving each subscriber; null marks a writer. */
 	const nearestReplica: (number | null)[] = [null, null, 1, 3, 0];
@@ -258,7 +264,7 @@
 		{ label: 'POST /query', detail: 'orderBy votes desc', sync: false },
 		{ label: 'subscribe', detail: 'nearest replica: apac', sync: true },
 		{ label: 'POST /documents', detail: 'comment added', sync: false },
-		{ label: 'sql · INSERT INTO todos', detail: 'DbTable row', sync: false },
+		{ label: 'sql · INSERT INTO todos', detail: 'FlarebaseDbTable row', sync: false },
 		{ label: 'live query · todos', detail: 'table rows → oc', sync: true },
 		{ label: 'live query', detail: '→ 5 subscribers', sync: true }
 	];
@@ -510,7 +516,7 @@
 										role="tablist"
 										aria-label="Agent"
 									>
-										{#each [['db', 'db-agent'], ['auth', 'auth-agent']] as const as [id, label] (id)}
+										{#each [['db', 'flarebase-db-agent'], ['auth', 'flarebase-auth-agent']] as const as [id, label] (id)}
 											<button
 												type="button"
 												role="tab"
@@ -687,7 +693,9 @@
 												y={agent.y + 40}
 												text-anchor="middle"
 												class="fill-muted-foreground font-mono text-[9px]"
-												>{heroTab === 'db' ? 'DbCollection · posts' : 'AuthAgent · DO SQLite'}</text
+												>{heroTab === 'db'
+													? 'FlarebaseDbCollection · posts'
+													: 'FlarebaseAuthAgent · DO SQLite'}</text
 											>
 											<text
 												x={dashboard.x}

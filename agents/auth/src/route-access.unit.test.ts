@@ -54,16 +54,16 @@ const gate = (path: string, env: { EXPOSE_OPERATOR_API?: string } = {}) =>
 	gateOperatorRoutes(new URL(`https://app.example${path}`), env);
 
 test('a public Worker serves public routes and refuses the rest', () => {
-	assert.equal(gate('/agents/auth-agent/p1/api/auth/sign-in/email'), null);
-	assert.equal(gate('/agents/auth-agent/p1/config'), null);
+	assert.equal(gate('/agents/flarebase-auth-agent/p1/api/auth/sign-in/email'), null);
+	assert.equal(gate('/agents/flarebase-auth-agent/p1/config'), null);
 
 	for (const path of [
-		'/agents/auth-agent/p1/admin/users',
-		'/agents/auth-agent/p1/admin/roles',
-		'/agents/auth-agent/p1/overview',
-		'/agents/auth-agent/p1/analytics',
-		'/agents/auth-agent/p1/console/me',
-		'/agents/auth-agent/p1',
+		'/agents/flarebase-auth-agent/p1/admin/users',
+		'/agents/flarebase-auth-agent/p1/admin/roles',
+		'/agents/flarebase-auth-agent/p1/overview',
+		'/agents/flarebase-auth-agent/p1/analytics',
+		'/agents/flarebase-auth-agent/p1/console/me',
+		'/agents/flarebase-auth-agent/p1',
 		'/internal/projects/p1',
 		'/fleet/overview',
 	]) {
@@ -74,16 +74,19 @@ test('a public Worker serves public routes and refuses the rest', () => {
 test('a traversal cannot reach an operator route through a public prefix', () => {
 	// The URL parser normalizes before the gate reads the path, so the
 	// classification runs on what the agent will actually dispatch on.
-	assert.equal(gate('/agents/auth-agent/p1/api/auth/../admin/users')?.status, 404);
-	assert.equal(gate('/agents/auth-agent/p1/api/auth/%2e%2e/admin/users')?.status, 404);
+	assert.equal(gate('/agents/flarebase-auth-agent/p1/api/auth/../admin/users')?.status, 404);
+	assert.equal(gate('/agents/flarebase-auth-agent/p1/api/auth/%2e%2e/admin/users')?.status, 404);
 });
 
 test('the flag opens the operator plane for a control-plane-only Worker', () => {
-	assert.equal(gate('/agents/auth-agent/p1/admin/users', { EXPOSE_OPERATOR_API: 'true' }), null);
+	assert.equal(
+		gate('/agents/flarebase-auth-agent/p1/admin/users', { EXPOSE_OPERATOR_API: 'true' }),
+		null,
+	);
 	assert.equal(gate('/internal/projects/p1', { EXPOSE_OPERATOR_API: 'true' }), null);
 	// Only the exact string - a truthy-looking value is not an opt-in.
 	assert.equal(
-		gate('/agents/auth-agent/p1/admin/users', { EXPOSE_OPERATOR_API: '1' })?.status,
+		gate('/agents/flarebase-auth-agent/p1/admin/users', { EXPOSE_OPERATOR_API: '1' })?.status,
 		404,
 	);
 });

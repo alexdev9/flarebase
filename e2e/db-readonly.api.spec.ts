@@ -250,10 +250,10 @@ test.describe('db agent (the none access mode)', () => {
 		// one-socket gateway and the table's own direct socket.
 		const token = await projectUserToken(baseURL, 'readonly-live');
 		const gateway = await LiveSocket.connect(
-			`${WEB_WS}/agents/db-agent/${DB_PROJECT}/realtime?cfb-region=weur`
+			`${WEB_WS}/agents/flarebase-db-agent/${DB_PROJECT}/realtime?cfb-region=weur`
 		);
 		const direct = await LiveSocket.connect(
-			`${WEB_WS}/agents/db-agent/${DB_PROJECT}/tables/${table}/subscribe`
+			`${WEB_WS}/agents/flarebase-db-agent/${DB_PROJECT}/tables/${table}/subscribe`
 		);
 		try {
 			gateway.send({

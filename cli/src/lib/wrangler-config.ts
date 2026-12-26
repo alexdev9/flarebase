@@ -22,7 +22,12 @@ export interface WranglerFragment {
 	main?: string;
 	compatibility_date?: string;
 	compatibility_flags?: string[];
-	migrations?: Array<{ tag?: string; new_sqlite_classes?: string[]; new_classes?: string[] }>;
+	migrations?: Array<{
+		tag?: string;
+		new_sqlite_classes?: string[];
+		new_classes?: string[];
+		renamed_classes?: ClassRename[];
+	}>;
 	durable_objects?: { bindings?: Array<{ name: string; class_name: string }> };
 	analytics_engine_datasets?: Array<{ binding: string; dataset?: string }>;
 	ai?: { binding: string };
@@ -72,6 +77,12 @@ function detectFormatting(text: string): FormattingOptions {
 	};
 }
 
+/** A Durable Object class renamed by a newer agent package version. */
+export interface ClassRename {
+	from: string;
+	to: string;
+}
+
 /** Next unused `vN` migration tag. */
 function nextMigrationTag(existing: WranglerFragment['migrations']): string {
 	const highest = (existing ?? []).reduce((max, migration) => {
@@ -81,7 +92,33 @@ function nextMigrationTag(existing: WranglerFragment['migrations']): string {
 	return `v${highest + 1}`;
 }
 
-export function mergeWranglerConfig(text: string, fragment: WranglerFragment): MergeResult {
+/**
+ * Every Durable Object class the migration history has declared, including
+ * rename targets: a renamed class keeps its state and counts as registered,
+ * so re-running `add` must not declare it again as a new class.
+ */
+function registeredClasses(migrations: WranglerFragment['migrations']): Set<string> {
+	const classes = new Set<string>();
+	for (const migration of migrations ?? []) {
+		for (const name of [
+			...(migration.new_sqlite_classes ?? []),
+			...(migration.new_classes ?? [])
+		]) {
+			classes.add(name);
+		}
+		for (const { from, to } of migration.renamed_classes ?? []) {
+			classes.delete(from);
+			classes.add(to);
+		}
+	}
+	return classes;
+}
+
+export function mergeWranglerConfig(
+	text: string,
+	fragment: WranglerFragment,
+	renames: ClassRename[] = []
+): MergeResult {
 	const config = parseJsonc<WranglerFragment>(text, 'wrangler.jsonc');
 	const formattingOptions = detectFormatting(text);
 	const changes: MergeChange[] = [];
@@ -113,6 +150,40 @@ export function mergeWranglerConfig(text: string, fragment: WranglerFragment): M
 		}
 	}
 
+	/*
+	 * Renamed classes first: an install that predates the rename has the old
+	 * class in its migration history and a binding named after it. Wrangler
+	 * only carries state across a rename via `renamed_classes`, and the binding
+	 * has to be repointed or the new class never reaches `env`.
+	 */
+	{
+		const current = parseJsonc<WranglerFragment>(output, 'wrangler.jsonc');
+		const classes = registeredClasses(current.migrations);
+		const applicable = renames.filter(({ from, to }) => classes.has(from) && !classes.has(to));
+		if (applicable.length > 0) {
+			const tag = nextMigrationTag(current.migrations);
+			edit(
+				['migrations', (current.migrations ?? []).length],
+				{ tag, renamed_classes: applicable },
+				`added migration ${tag} renaming ${applicable.map(({ from, to }) => `${from} -> ${to}`).join(', ')}`
+			);
+			const bindings = parseJsonc<WranglerFragment>(output, 'wrangler.jsonc').durable_objects
+				?.bindings;
+			for (let i = 0; i < (bindings?.length ?? 0); i += 1) {
+				const binding = bindings?.[i];
+				const rename = binding
+					? applicable.find(({ from }) => binding.class_name === from || binding.name === from)
+					: undefined;
+				if (!rename) continue;
+				edit(
+					['durable_objects', 'bindings', i],
+					{ ...binding, name: rename.to, class_name: rename.to },
+					`repointed binding ${rename.from} to ${rename.to}`
+				);
+			}
+		}
+	}
+
 	// Durable Object bindings, matched on binding name.
 	for (const binding of fragment.durable_objects?.bindings ?? []) {
 		const current =
@@ -133,21 +204,16 @@ export function mergeWranglerConfig(text: string, fragment: WranglerFragment): M
 	 * tag rather than reusing or editing an existing one.
 	 */
 	for (const migration of fragment.migrations ?? []) {
-		const currentConfig = parseJsonc<WranglerFragment>(output, 'wrangler.jsonc');
-		const current = currentConfig.migrations ?? [];
-		const registered = new Set(
-			current.flatMap((entry) => [
-				...(entry.new_sqlite_classes ?? []),
-				...(entry.new_classes ?? [])
-			])
-		);
+		const current = parseJsonc<WranglerFragment>(output, 'wrangler.jsonc');
+		const currentMigrations = current.migrations ?? [];
+		const registered = registeredClasses(current.migrations);
 		const missing = (migration.new_sqlite_classes ?? []).filter(
 			(className) => !registered.has(className)
 		);
 		if (missing.length > 0) {
-			const tag = nextMigrationTag(current);
+			const tag = nextMigrationTag(currentMigrations);
 			edit(
-				['migrations', current.length],
+				['migrations', currentMigrations.length],
 				{ tag, new_sqlite_classes: missing },
 				`added migration ${tag} for ${missing.join(', ')}`
 			);

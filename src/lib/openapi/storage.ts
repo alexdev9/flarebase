@@ -17,7 +17,7 @@ import {
 /**
  * Storage agent module (S1). Only the
  * operator-plane endpoints are path items: the OBJECT paths live on the
- * direct agent base (`/agents/storage-agent/<pid>/buckets/...`, because
+ * direct agent base (`/agents/flarebase-storage-agent/<pid>/buckets/...`, because
  * bytes must not transit the JSON proxy, whose handlers buffer bodies) -
  * outside this document's server URL, so they are described in the tag text
  * rather than mis-addressed as path items.
@@ -45,8 +45,8 @@ export const storageOpenApi: AgentOpenApiModule = {
 				'downloads, and listings live on the direct agent path (the JSON proxy',
 				'buffers bodies, and 100 MB bodies must stream):',
 				'',
-				'- `GET|PUT|DELETE <origin>/agents/storage-agent/<projectId>/buckets/<bucket>/objects/<key>`',
-				'- `GET  <origin>/agents/storage-agent/<projectId>/buckets/<bucket>/objects?prefix=&cursor=&limit=`',
+				'- `GET|PUT|DELETE <origin>/agents/flarebase-storage-agent/<projectId>/buckets/<bucket>/objects/<key>`',
+				'- `GET  <origin>/agents/flarebase-storage-agent/<projectId>/buckets/<bucket>/objects?prefix=&cursor=&limit=`',
 				'',
 				'Uploads are single-shot up to 100 MB (`Content-Length` required;',
 				'multipart for larger files arrives with S2). `auth`/`owner` buckets',

@@ -50,7 +50,7 @@ export const createBranchSchema = z
 	})
 	.meta({ id: 'CreateBranchRequest' });
 
-// Mirrors the AuthAgent's rules in agents/auth/src/schemas.ts - keep both in sync
+// Mirrors the FlarebaseAuthAgent's rules in agents/auth/src/schemas.ts - keep both in sync
 // so requests that pass here are never rejected by the agent with a vaguer error.
 export const allowedOriginSchema = z
 	.string()

@@ -64,7 +64,7 @@ test.describe('storage client SDK', () => {
 
 	function client() {
 		return createStorageClient({
-			baseUrl: `${origin}/agents/storage-agent/${CLIENT_PROJECT}`,
+			baseUrl: `${origin}/agents/flarebase-storage-agent/${CLIENT_PROJECT}`,
 			getToken: () => token
 		});
 	}
@@ -169,7 +169,7 @@ test.describe('storage client SDK', () => {
 
 	test('without a token the modes still bite', async () => {
 		const anonymous = createStorageClient({
-			baseUrl: `${origin}/agents/storage-agent/${CLIENT_PROJECT}`
+			baseUrl: `${origin}/agents/flarebase-storage-agent/${CLIENT_PROJECT}`
 		}).from(BUCKET);
 		await expect(anonymous.list()).rejects.toMatchObject({ status: 401 });
 		await expect(anonymous.download(`${run}/notes.txt`)).rejects.toMatchObject({ status: 401 });
@@ -204,7 +204,7 @@ test.describe('storage client SDK', () => {
 		// Drive the protocol directly so the parts are real and distinguishable
 		// - the SDK slices a Blob, which would hide an ordering bug.
 		const context = await playwright.request.newContext({ baseURL: origin });
-		const base = `/agents/storage-agent/${CLIENT_PROJECT}/buckets/${BUCKET}/uploads`;
+		const base = `/agents/flarebase-storage-agent/${CLIENT_PROJECT}/buckets/${BUCKET}/uploads`;
 		const auth = { authorization: `Bearer ${token}` };
 		const key = `${run}/ordered.bin`;
 		try {
@@ -252,7 +252,7 @@ test.describe('storage client SDK', () => {
 
 	test('a wrong-sized part fails at that part, not at completion', async ({ playwright }) => {
 		const context = await playwright.request.newContext({ baseURL: origin });
-		const base = `/agents/storage-agent/${CLIENT_PROJECT}/buckets/${BUCKET}/uploads`;
+		const base = `/agents/flarebase-storage-agent/${CLIENT_PROJECT}/buckets/${BUCKET}/uploads`;
 		const auth = { authorization: `Bearer ${token}` };
 		try {
 			const size = 8 * 1024 * 1024 + 1024;
@@ -290,7 +290,7 @@ test.describe('storage client SDK', () => {
 	}) => {
 		const context = await playwright.request.newContext({ baseURL: origin });
 		const auth = { authorization: `Bearer ${token}` };
-		const base = `/agents/storage-agent/${CLIENT_PROJECT}/buckets/${BUCKET}/uploads`;
+		const base = `/agents/flarebase-storage-agent/${CLIENT_PROJECT}/buckets/${BUCKET}/uploads`;
 		try {
 			const created = await context.post(base, {
 				headers: { ...auth, 'content-type': 'application/json' },
@@ -301,7 +301,7 @@ test.describe('storage client SDK', () => {
 			// The same token, replayed against a different bucket on the same
 			// project. The envelope names its bucket, so this is not ours.
 			const elsewhere = await context.put(
-				`/agents/storage-agent/${CLIENT_PROJECT}/buckets/spec-signed/uploads/${session.uploadId}/parts/1`,
+				`/agents/flarebase-storage-agent/${CLIENT_PROJECT}/buckets/spec-signed/uploads/${session.uploadId}/parts/1`,
 				{
 					headers: { ...auth, 'content-type': 'application/octet-stream' },
 					data: Buffer.from('x'.repeat(1024))

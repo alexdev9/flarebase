@@ -44,7 +44,13 @@ export async function addCommand(projectDir: string, args: string[]): Promise<vo
 	step('Merging wrangler configuration');
 	const { fragment } = await readFragment(projectDir, spec);
 	const configText = await readFile(configPath, 'utf8');
-	const merged = mergeWranglerConfig(configText, fragment);
+	const merged = mergeWranglerConfig(
+		configText,
+		fragment,
+		manifest.durableObjects.flatMap((entry) =>
+			(entry.renamedFrom ?? []).map((from) => ({ from, to: entry.class }))
+		)
+	);
 	if (merged.changes.length > 0) {
 		await writeFile(configPath, merged.text, 'utf8');
 		for (const change of merged.changes) {

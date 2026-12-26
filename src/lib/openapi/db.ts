@@ -83,7 +83,7 @@ export const dbOpenApi: AgentOpenApiModule = {
 				'also require a permission key on the JWT (granted via auth roles); collections can enforce',
 				'document rules (`DbValidator`) on public writes, tables enforce their declared column schema.',
 				'',
-				'**Live queries**: open a WebSocket to `/agents/db-agent/{projectId}/collections/{collection}/subscribe`',
+				'**Live queries**: open a WebSocket to `/agents/flarebase-db-agent/{projectId}/collections/{collection}/subscribe`',
 				'(or `/tables/{table}/subscribe`) and send a `DbSubscribeFrame`; the server answers with a',
 				'`DbServerFrame` snapshot in query order, then pushes added/modified/removed deltas as writes happen.',
 				'',

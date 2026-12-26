@@ -77,9 +77,9 @@ types.
 | Path             | Worker          | Durable Objects                                    |
 | ---------------- | --------------- | -------------------------------------------------- |
 | `/`              | `flarebase` | none — SvelteKit console + marketing, D1 registry   |
-| `agents/auth`    | `auth-agent`    | `AuthAgent`                                          |
-| `agents/db`      | `db-agent`    | `DbAgent` `DbCollection` `DbTable` `DbGateway` `DbView` |
-| `agents/storage` | `storage-agent` | `StorageAgent` `StorageBucket`                       |
+| `agents/auth`    | `flarebase-auth-agent`    | `FlarebaseAuthAgent`                                          |
+| `agents/db`      | `flarebase-db-agent`    | `FlarebaseDbAgent` `FlarebaseDbCollection` `FlarebaseDbTable` `FlarebaseDbGateway` `FlarebaseDbView` |
+| `agents/storage` | `flarebase-storage-agent` | `FlarebaseStorageAgent` `FlarebaseStorageBucket`                       |
 | `cli`            | none            | `@flarebase/cli`, runs on a consumer's machine  |
 
 **Never import runtime code or generated Worker types across those
@@ -198,14 +198,21 @@ service binding the console already authorized. No agent ever sees the bearer.
 
 These are expensive to rediscover.
 
-- **`cloudflarebase` survives in names that hold state, on purpose.** The
-  project was Cloudflarebase until October 2026. D1 database names
-  (`cloudflarebase-control-plane*`), Analytics Engine datasets
-  (`cloudflarebase_*_events`) and the JWT issuer
-  (`cloudflarebase:<project>`) keep the old spelling,
-  because renaming them orphans data or invalidates live tokens. Legacy
-  inputs are still accepted: `cfbs_` service keys, `CLOUDFLAREBASE_*` env
-  vars, `cloudflarebase.json`, `~/.cloudflarebase`. cloudflarebase.com stays
+- **Every account-visible resource carries the `flarebase` brand.** Workers
+  are `flarebase`, `flarebase-auth-agent`, `flarebase-db-agent`,
+  `flarebase-storage-agent`; D1 databases `flarebase-control-plane*`;
+  Analytics Engine datasets `flarebase_*_events`; Durable Object classes
+  `Flarebase*`. A rename of a live DO class ships as a `renamed_classes`
+  migration (never edit a tag already applied), so a fresh replay and an
+  existing deployment both land on the new name. Only the JWT issuer
+  (`cloudflarebase:<project>`) and legacy inputs keep the old spelling —
+  changing the issuer invalidates live tokens. A DO rename also carries
+  `renamedFrom` on the manifest's `durableObjects` entry so `flarebase add`
+  emits the `renamed_classes` migration for an existing consumer install.
+  Renaming a D1 database or a dataset has no migration path: the deploy
+  provisions a new empty resource and orphans the old one. Legacy inputs are still
+  accepted: `cfbs_` service keys, `CLOUDFLAREBASE_*` env vars,
+  `cloudflarebase.json`, `~/.cloudflarebase`. cloudflarebase.com stays
   attached to the console: pages 301 to flarebase.dev, the API keeps
   answering.
 - **Durable Object SQLite refuses `pragma_table_info()`** (SQLITE_AUTH) and
@@ -236,7 +243,7 @@ stops being valid (never strike it or mark it obsolete).
 - **A fresh clone deploys with zero secrets:** `DEMO_MODE` is deliberately absent from `wrangler.jsonc` (unset = console private), every agent degrades without optional secrets, and claiming the console needs `CONSOLE_SETUP_TOKEN`. (2026-12-26 — rebrand fork to Flarebase, self-host only.)
 - **Every entrypoint drains its unused body** with `drainUnusedBody` before replying, or the worker wedges. (2026-11-17 — console: classify the decoded path the router dispatches on.)
 - **Service keys authenticate, they never authorize:** verified in the console guard, then the request travels over a service binding the console already authorized; no agent ever sees the bearer. (2026-10-07 — rename Cloudflarebase to Frostbase.)
-- **`cloudflarebase` stays in state-holding names** (D1 names, Analytics Engine datasets, JWT issuer, legacy inputs) because renaming orphans data or invalidates live tokens. (2026-10-07 — rename Cloudflarebase to Frostbase.)
+- **Everything deployed or published carries the `flarebase` brand:** workers `flarebase-*-agent`, DO classes `Flarebase*`, D1 `flarebase-control-plane*`, datasets `flarebase_*_events`, R2 buckets `flarebase-storage-*`, npm packages `@flarebase/*` — so nothing in an operator's Cloudflare account can be mistaken for another project's resources; DO renames ride `renamed_classes` migrations (self-host tags in `wrangler.jsonc`, consumer installs via `renamedFrom` in the manifest). (2026-12-26 — self-host deploy into a shared account.)
 - **Releases ride CI with the npm registry as the ledger:** bump the changed packages' `package.json` versions in the release commit — CI publishes any package whose local version is not on the registry, so an unbumped version merges and publishes nothing; Workers deploy through Workers Builds on push (`preview` builds preview, `main` builds production), so push `preview`, verify, then merge. (2026-08-20 — release: auth 0.7.3, db 0.7.0, storage 0.4.0, hosting 0.7.0, cli 0.7.0.)
 - **Secrets never gate a deploy:** `secrets.required` only drives typegen and local-dev warnings, and a secret-gated capability stays off until someone runs `wrangler secret put` on the target worker around the release — CI cannot mint secrets, so never put them inside it. (2026-08-20 — HOSTING_MASTER_KEY is optional everywhere.)
 - **A manifest is the single declaration of an agent:** routes, bindings, secrets, sidebar and permission keys live in `flarebase.agent.json`, and the guard, proxy, sidebar and CLI all read it — adding a primitive means a package + one entry in `src/lib/agent-registry.ts` + one in `cli/src/lib/agents.ts`; a second copy of any of those facts is a bug. (2026-08-15 — agents: the operator plane is closed unless a deployment opens it.)

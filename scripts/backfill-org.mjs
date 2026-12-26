@@ -54,8 +54,7 @@ if (!/^[a-z-]+$/.test(env)) {
 	process.exit(1);
 }
 
-const database =
-	env === 'preview' ? 'cloudflarebase-control-plane-preview' : 'cloudflarebase-control-plane';
+const database = env === 'preview' ? 'flarebase-control-plane-preview' : 'flarebase-control-plane';
 
 function d1(sql) {
 	const output = execFileSync(

@@ -13,7 +13,7 @@ import type { AccessMode } from './schemas.js';
  * verification, which makes it the assertion rather than a gap.
  */
 
-const NO_ENV = {} as { AUTH_AGENT?: Fetcher; AuthAgent?: DurableObjectNamespace };
+const NO_ENV = {} as { AUTH_AGENT?: Fetcher; FlarebaseAuthAgent?: DurableObjectNamespace };
 
 function request(token?: string): Request {
 	return new Request('https://agent.example/buckets/assets/objects/logo.png', {

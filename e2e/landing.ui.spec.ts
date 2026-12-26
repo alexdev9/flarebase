@@ -24,12 +24,12 @@ test.describe('landing page (frontend)', () => {
 
 		// The hero visual opens on the db agent and the tabs are real controls.
 		const heroTabs = page.getByRole('tablist', { name: 'Agent' });
-		await expect(heroTabs.getByRole('tab', { name: 'db-agent' })).toHaveAttribute(
+		await expect(heroTabs.getByRole('tab', { name: 'flarebase-db-agent' })).toHaveAttribute(
 			'aria-selected',
 			'true'
 		);
-		await heroTabs.getByRole('tab', { name: 'auth-agent' }).click();
-		await expect(page.getByText('AuthAgent · DO SQLite')).toBeVisible();
+		await heroTabs.getByRole('tab', { name: 'flarebase-auth-agent' }).click();
+		await expect(page.getByText('FlarebaseAuthAgent · DO SQLite')).toBeVisible();
 	});
 
 	test('the install section offers the CLI command and the agent prompt', async ({

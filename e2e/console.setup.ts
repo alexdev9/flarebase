@@ -33,7 +33,7 @@ setup('claim the console owner', async ({ request }) => {
 	// already. Same claim, same refusal, whatever the encoding.
 	for (const spelling of [
 		'/api/projects/console/auth/sign-up%2Femail',
-		'/agents/auth-agent/console/api/auth/sign-up%2Femail'
+		'/agents/flarebase-auth-agent/console/api/auth/sign-up%2Femail'
 	]) {
 		const encoded = await request.post(spelling, { data: CONSOLE_OWNER });
 		expect(encoded.status(), `${spelling} must not slip past the claim gate`).not.toBe(200);

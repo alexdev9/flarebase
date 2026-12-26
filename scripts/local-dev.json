@@ -4,15 +4,15 @@
 	"restartTries": 0,
 	"commands": [
 		{
-			"name": "auth-agent",
+			"name": "flarebase-auth-agent",
 			"command": "npm run dev --prefix ./agents/auth"
 		},
 		{
-			"name": "db-agent",
+			"name": "flarebase-db-agent",
 			"command": "npm run dev --prefix ./agents/db"
 		},
 		{
-			"name": "storage-agent",
+			"name": "flarebase-storage-agent",
 			"command": "npm run dev --prefix ./agents/storage"
 		},
 		{

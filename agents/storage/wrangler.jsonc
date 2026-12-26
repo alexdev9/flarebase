@@ -23,15 +23,24 @@
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "storage-agent",
+	"name": "flarebase-storage-agent",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-07-10",
 	"compatibility_flags": ["nodejs_compat", "nodejs_als"],
-	"migrations": [{ "new_sqlite_classes": ["StorageAgent", "StorageBucket"], "tag": "v1" }],
+	"migrations": [
+		{ "new_sqlite_classes": ["StorageAgent", "StorageBucket"], "tag": "v1" },
+		{
+			"renamed_classes": [
+				{ "from": "StorageAgent", "to": "FlarebaseStorageAgent" },
+				{ "from": "StorageBucket", "to": "FlarebaseStorageBucket" },
+			],
+			"tag": "v2",
+		},
+	],
 	"durable_objects": {
 		"bindings": [
-			{ "class_name": "StorageAgent", "name": "StorageAgent" },
-			{ "class_name": "StorageBucket", "name": "StorageBucket" },
+			{ "class_name": "FlarebaseStorageAgent", "name": "FlarebaseStorageAgent" },
+			{ "class_name": "FlarebaseStorageBucket", "name": "FlarebaseStorageBucket" },
 		],
 	},
 	"observability": {
@@ -45,11 +54,11 @@
 	 * AUTH_AGENT lets buckets in `auth`/`owner` access mode fetch the auth
 	 * agent's JWKS to verify project JWTs. Deploy the auth agent first (the
 	 * repo's `deploy:all` orders this); without the binding - or in a
-	 * single-worker install where the AuthAgent Durable Object namespace
+	 * single-worker install where the FlarebaseAuthAgent Durable Object namespace
 	 * exists instead - public-mode buckets still work and token-gated ones
 	 * fail closed with 503.
 	 */
-	"services": [{ "binding": "AUTH_AGENT", "service": "auth-agent" }],
+	"services": [{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent" }],
 	"vars": {
 		/**
 		 * Serves the agent's own surfaces (/overview, /admin/*, the state-sync
@@ -91,17 +100,17 @@
 	},
 	"env": {
 		"local": {
-			"name": "storage-agent-local",
+			"name": "flarebase-storage-agent-local",
 			"durable_objects": {
 				"bindings": [
-					{ "class_name": "StorageAgent", "name": "StorageAgent" },
-					{ "class_name": "StorageBucket", "name": "StorageBucket" },
+					{ "class_name": "FlarebaseStorageAgent", "name": "FlarebaseStorageAgent" },
+					{ "class_name": "FlarebaseStorageBucket", "name": "FlarebaseStorageBucket" },
 				],
 			},
 			// Local dev runs against miniflare's R2 simulator - full fidelity,
 			// no account subscription involved.
-			"r2_buckets": [{ "binding": "BUCKET", "bucket_name": "cfbase-storage-local" }],
-			"services": [{ "binding": "AUTH_AGENT", "service": "auth-agent-local" }],
+			"r2_buckets": [{ "binding": "BUCKET", "bucket_name": "flarebase-storage-local" }],
+			"services": [{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-local" }],
 			"vars": {
 				"EXPOSE_OPERATOR_API": "true",
 				// The Vite dev server's origin - object paths answer CORS for it.
@@ -115,15 +124,15 @@
 			},
 		},
 		"test": {
-			"name": "storage-agent-test",
+			"name": "flarebase-storage-agent-test",
 			"durable_objects": {
 				"bindings": [
-					{ "class_name": "StorageAgent", "name": "StorageAgent" },
-					{ "class_name": "StorageBucket", "name": "StorageBucket" },
+					{ "class_name": "FlarebaseStorageAgent", "name": "FlarebaseStorageAgent" },
+					{ "class_name": "FlarebaseStorageBucket", "name": "FlarebaseStorageBucket" },
 				],
 			},
-			"r2_buckets": [{ "binding": "BUCKET", "bucket_name": "cfbase-storage-test" }],
-			"services": [{ "binding": "AUTH_AGENT", "service": "auth-agent-test" }],
+			"r2_buckets": [{ "binding": "BUCKET", "bucket_name": "flarebase-storage-test" }],
+			"services": [{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-test" }],
 			"vars": {
 				"EXPOSE_OPERATOR_API": "true",
 				"TRUSTED_ORIGINS": "",

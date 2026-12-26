@@ -366,7 +366,7 @@ export interface ViewRole {
 const VIEW_SUFFIX = /^(.+):v:([a-z][a-z0-9_-]{0,63}):([a-z-]+):(\d+)$/;
 
 /** The view's identity from its instance name, or null for a malformed one
- * (a bare stub with no name included) - a DbView cannot serve without it.
+ * (a bare stub with no name included) - a FlarebaseDbView cannot serve without it.
  * The project id comes from the NAME rather than from pushed config, so a
  * view can resolve its members before the parent has ever reached it. */
 export function parseViewRole(instanceName: string | undefined): ViewRole | null {

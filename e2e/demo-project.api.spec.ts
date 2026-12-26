@@ -90,7 +90,7 @@ test.describe('demo project', () => {
 	}) => {
 		// Regression: the collection's lazy config pull used a raw namespace
 		// stub, which bypasses the SDK's fetch-path initialization - so a parent
-		// DbAgent that had never been woken over HTTP had no schema yet, the
+		// FlarebaseDbAgent that had never been woken over HTTP had no schema yet, the
 		// pull died on "no such table: collections", and EVERY first REST touch
 		// of a fresh project answered a persistent 503. Every other test here
 		// provisions through the admin surface first (which wakes the parent

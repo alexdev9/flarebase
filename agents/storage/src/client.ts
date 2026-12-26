@@ -27,7 +27,7 @@ import { SIGNED_URL_MAX_TTL_SECONDS, type SignedMethod } from './signing.js';
 export interface StorageClientOptions {
 	/**
 	 * The agent base for your project -
-	 * `https://<your-console>/agents/storage-agent/<projectId>`.
+	 * `https://<your-console>/agents/flarebase-storage-agent/<projectId>`.
 	 *
 	 * The console proxy base (`.../api/projects/<projectId>/storage`) is
 	 * accepted and rewritten, because it is the natural guess and the public
@@ -156,7 +156,7 @@ function normalizeBaseUrl(input: string): string {
 	const trimmed = input.replace(/\/+$/, '');
 	const proxy = trimmed.match(/^(.*)\/api\/projects\/([^/]+)\/storage$/);
 	if (!proxy) return trimmed;
-	return `${proxy[1]}/agents/storage-agent/${proxy[2]}`;
+	return `${proxy[1]}/agents/flarebase-storage-agent/${proxy[2]}`;
 }
 
 /** Percent-encode each segment while keeping `/` as a real separator. */

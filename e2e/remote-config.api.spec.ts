@@ -22,7 +22,7 @@ import {
  *    config. Deletes are drafts too - the one edit you would most expect to
  *    take effect immediately, and the one it would hurt most if it did.
  * 2. **The storage is closed and reserved.** The parameter table is a real
- *    DbTable with both sides in `none` mode, and the `cfb_` prefix stops the
+ *    FlarebaseDbTable with both sides in `none` mode, and the `cfb_` prefix stops the
  *    generic table routes reconfiguring or dropping it - otherwise the Tables
  *    page is one dropdown away from letting every client rewrite the flags.
  */

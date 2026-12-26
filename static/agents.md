@@ -30,7 +30,7 @@ base URLs (replace `<id>`):
 ```
 Auth     https://flarebase.dev/api/projects/<id>/auth
 Database https://flarebase.dev/api/projects/<id>/db
-Storage  https://flarebase.dev/agents/storage-agent/<id>
+Storage  https://flarebase.dev/agents/flarebase-storage-agent/<id>
 OpenAPI  https://flarebase.dev/api/projects/<id>/openapi.json
 Console  https://flarebase.dev/dashboard/<id>
 ```
@@ -100,9 +100,9 @@ The deployed Worker serves every project id under these bases - pick one id
 provisions it:
 
 ```
-Auth     https://<worker>.workers.dev/agents/auth-agent/<project>/api/auth
-Database https://<worker>.workers.dev/agents/db-agent/<project>
-Storage  https://<worker>.workers.dev/agents/storage-agent/<project>
+Auth     https://<worker>.workers.dev/agents/flarebase-auth-agent/<project>/api/auth
+Database https://<worker>.workers.dev/agents/flarebase-db-agent/<project>
+Storage  https://<worker>.workers.dev/agents/flarebase-storage-agent/<project>
 ```
 
 No secrets are required: each project generates its own signing key. Sign-in
@@ -113,7 +113,7 @@ separate domain serving the UI.
 ### Verify (Path B)
 
 ```bash
-curl -s https://<worker>.workers.dev/agents/auth-agent/<project>/config
+curl -s https://<worker>.workers.dev/agents/flarebase-auth-agent/<project>/config
 ```
 
 JSON config comes back. Operator routes (`/admin/*`, `/overview`) answer 404

@@ -88,7 +88,7 @@ test.describe('project agents (backend)', () => {
 
 	test('agent state sync surface is reachable through the web origin', async ({ request }) => {
 		// Same path the dashboard's WebSocket uses (hooks.server.ts passthrough).
-		const response = await request.get(`/agents/auth-agent/${SEED_PROJECT}/overview`);
+		const response = await request.get(`/agents/flarebase-auth-agent/${SEED_PROJECT}/overview`);
 		expect(response.ok()).toBe(true);
 		const overview = await response.json();
 		expect(overview.projectId).toBe(SEED_PROJECT);

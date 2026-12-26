@@ -13,7 +13,7 @@
 interface Env {
 	/**
 	 * Optional override for the signed-URL signing secret. Generated and kept
-	 * by `StorageAgent` when unset (a manifest `secrets.generated` value), so
+	 * by `FlarebaseStorageAgent` when unset (a manifest `secrets.generated` value), so
 	 * an install needs nothing configured; supplying it takes ownership of the
 	 * value and pins it to secret version 0. Declared in no wrangler config on
 	 * purpose - it is `wrangler secret put` material, and a same-named `vars`

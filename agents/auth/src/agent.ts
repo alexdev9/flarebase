@@ -317,14 +317,14 @@ interface BehavioralAnalytics {
 const DEFAULT_CHAT_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 
 /**
- * One AuthAgent per Flarebase project. The agent is a SQLite-backed
+ * One FlarebaseAuthAgent per Flarebase project. The agent is a SQLite-backed
  * Durable Object that runs a full Better Auth stack for the project - users,
  * sessions, accounts and verifications all live in the agent's own database
  * (via Drizzle ORM) - pushes live auth activity to connected dashboards
  * through the Agents SDK state sync, and answers analytics questions about
  * its own data (/analytics, /chat).
  *
- * Addressed as /agents/auth-agent/<projectId>/...
+ * Addressed as /agents/flarebase-auth-agent/<projectId>/...
  */
 /** The role the console's own surfaces are gated on (src/hooks.server.ts). */
 const ADMIN_ROLE = 'admin';
@@ -334,7 +334,7 @@ const DEFAULT_ROLES: RoleDefinition[] = [
 	{ name: ADMIN_ROLE, permissions: ['*'] },
 ];
 
-export class AuthAgent extends Agent<Env, AuthAgentState> {
+export class FlarebaseAuthAgent extends Agent<Env, AuthAgentState> {
 	initialState: AuthAgentState = {
 		projectId: '',
 		provisionedAt: null,
@@ -994,7 +994,7 @@ export class AuthAgent extends Agent<Env, AuthAgentState> {
 		if (!projectIdSchema.safeParse(this.name).success) {
 			return Response.json({ error: 'invalid project id' }, { status: 400 });
 		}
-		// Requests arrive with the full /agents/auth-agent/<name>/... path.
+		// Requests arrive with the full /agents/flarebase-auth-agent/<name>/... path.
 		const subPath = url.pathname.match(/\/agents\/[^/]+\/[^/]+(\/.*)?$/)?.[1] ?? '/';
 
 		if (subPath === '/overview') {
@@ -1058,7 +1058,7 @@ export class AuthAgent extends Agent<Env, AuthAgentState> {
 			try {
 				return Response.json(await this.answerQuestion(body.data.question, clientKey));
 			} catch (error) {
-				console.error('AuthAgent AI request failed', error);
+				console.error('FlarebaseAuthAgent AI request failed', error);
 				return Response.json(
 					{ error: 'Workers AI could not answer this request' },
 					{ status: 502 },
@@ -2025,7 +2025,7 @@ export class AuthAgent extends Agent<Env, AuthAgentState> {
 			countries: behavioral.countries,
 			activityByDay: behavioral.activityByDay,
 			engine: {
-				dataset: this.env.WAE_DATASET ?? 'cloudflarebase_auth_events',
+				dataset: this.env.WAE_DATASET ?? 'flarebase_auth_events',
 				enabled: this.waeConfig !== null || !!this.env.LOCAL_ANALYTICS,
 				status: analyticsError
 					? 'error'
@@ -2272,7 +2272,7 @@ export class AuthAgent extends Agent<Env, AuthAgentState> {
 	async answerQuestion(question: string, clientKey: string): Promise<AgentChatReply> {
 		const a = await this.getAnalytics();
 		if (!this.env.AI) {
-			throw new Error('Workers AI binding is required for the AuthAgent');
+			throw new Error('Workers AI binding is required for the FlarebaseAuthAgent');
 		}
 
 		const history = await this.getChatMessages(clientKey, 20);

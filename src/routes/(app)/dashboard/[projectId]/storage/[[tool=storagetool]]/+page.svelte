@@ -97,7 +97,7 @@
 		return body?.error ?? fallback;
 	}
 
-	const agentBase = $derived(`/agents/storage-agent/${projectId}/admin/buckets`);
+	const agentBase = $derived(`/agents/flarebase-storage-agent/${projectId}/admin/buckets`);
 
 	async function loadObjects(nextCursor: string | null = null, quiet = false) {
 		if (!activeBucket) return;
@@ -349,7 +349,7 @@
 
 	async function uploadMultipart(key: string, file: File) {
 		if (!activeBucket) return;
-		const base = `/agents/storage-agent/${projectId}/admin/buckets/${encodeURIComponent(activeBucket.name)}/uploads`;
+		const base = `/agents/flarebase-storage-agent/${projectId}/admin/buckets/${encodeURIComponent(activeBucket.name)}/uploads`;
 		const created = await fetch(base, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
@@ -637,7 +637,7 @@
 
 	const snippets = $derived(
 		buildStorageIntegrationExamples(
-			`${page.url.origin}/agents/storage-agent/${projectId}`,
+			`${page.url.origin}/agents/flarebase-storage-agent/${projectId}`,
 			activeBucket?.name ?? 'my-bucket',
 			{ origin: page.url.origin, projectId, serveOrigin: overview.serveOrigin ?? null }
 		)
@@ -1000,7 +1000,7 @@
 						<div>
 							<Label>Storage base URL</Label>
 							<code class="mt-2 block overflow-x-auto rounded-lg border bg-muted/50 p-3 text-xs">
-								{page.url.origin}/agents/storage-agent/{projectId}
+								{page.url.origin}/agents/flarebase-storage-agent/{projectId}
 							</code>
 						</div>
 						<CodeExamples examples={snippets} />

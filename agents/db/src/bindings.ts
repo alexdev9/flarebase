@@ -18,28 +18,28 @@ type AnyDurableObjectNamespace = DurableObjectNamespace<any>;
 
 export interface DbAgentBindings {
 	/** The per-project coordinator class. Required. */
-	DbAgent: AnyDurableObjectNamespace;
+	FlarebaseDbAgent: AnyDurableObjectNamespace;
 	/** The per-collection store class. Required. */
-	DbCollection: AnyDurableObjectNamespace;
+	FlarebaseDbCollection: AnyDurableObjectNamespace;
 	/** The per-table store class (typed columns, ORM-compatible). Required. */
-	DbTable: AnyDurableObjectNamespace;
+	FlarebaseDbTable: AnyDurableObjectNamespace;
 	/** The realtime gateway class (one client socket, all shards). Required. */
-	DbGateway: AnyDurableObjectNamespace;
+	FlarebaseDbGateway: AnyDurableObjectNamespace;
 	/** The join-view class (read-only copies of several tables in one SQLite,
 	 * followed from their change logs). Required. */
-	DbView: AnyDurableObjectNamespace;
+	FlarebaseDbView: AnyDurableObjectNamespace;
 	/** Document/collection events; auto-creates on first write. Required. */
 	DB_EVENTS: AnalyticsEngineDataset;
 
 	/**
-	 * JWKS sources for verifying auth-agent project JWTs, both optional:
-	 * AUTH_AGENT is a service binding to a separate auth worker; AuthAgent is
+	 * JWKS sources for verifying flarebase-auth-agent project JWTs, both optional:
+	 * AUTH_AGENT is a service binding to a separate auth worker; FlarebaseAuthAgent is
 	 * the Durable Object namespace present when `add auth` put both agents in
 	 * one Worker. With neither, token-gated collections fail closed with 503
 	 * and public collections work untouched.
 	 */
 	AUTH_AGENT?: Fetcher;
-	AuthAgent?: AnyDurableObjectNamespace;
+	FlarebaseAuthAgent?: AnyDurableObjectNamespace;
 
 	/** Comma-separated EXTRA trusted origins; own origin is automatic. */
 	TRUSTED_ORIGINS?: string;

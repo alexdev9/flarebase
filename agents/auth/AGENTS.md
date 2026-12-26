@@ -1,6 +1,6 @@
 # @flarebase/auth
 
-Better Auth on a Durable Object. One `AuthAgent` per project, addressed by
+Better Auth on a Durable Object. One `FlarebaseAuthAgent` per project, addressed by
 project id, each with its own embedded SQLite and its own signing keypair.
 
 Read the root [AGENTS.md](../../AGENTS.md) first — the cross-project import ban,
@@ -10,7 +10,7 @@ the manifest contract, and the two-layer access model all apply here.
 
 ```
 src/index.ts        WorkerEntrypoint: /health, erase fan-in, routeAgentRequest
-src/agent.ts        the AuthAgent DO — routing, admin surface, analytics, chat
+src/agent.ts        the FlarebaseAuthAgent DO — routing, admin surface, analytics, chat
 src/auth.ts         the Better Auth instance and its hooks
 src/email-callback.ts  emailed links redirect back to the app that asked
 src/admin.ts        server-side admin client (targets the CONSOLE, not the agent)
@@ -31,7 +31,7 @@ Everything else is the **operator plane** and authenticates nobody:
 `/internal/*`. It is designed to sit behind a console that has already checked
 who is calling. On a consumer's Worker there is no such console, so those routes
 answer 404 unless `EXPOSE_OPERATOR_API=true` — which is only safe on a Worker
-with no public hostname. Reach them from your own code through the `AuthAgent`
+with no public hostname. Reach them from your own code through the `FlarebaseAuthAgent`
 namespace binding instead.
 
 `PUT /admin/roles` is the reason this matters: granting `*` to the default role
@@ -73,7 +73,7 @@ turns every project JWT into an admin token.
 - **Outbound mail is attacker-influenced.** Org names, inviter addresses, and
   reset URLs all land inside an HTML body sent from the deployment's verified
   sender. Interpolate through `escapeHtml` / `headerSafe`, never raw.
-- **`AuthAgent` is the only binding with no fallback.** Everything else degrades:
+- **`FlarebaseAuthAgent` is the only binding with no fallback.** Everything else degrades:
   `AI` only powers `/chat`, `EMAIL` only affects verification mail. That
   resilience is deliberate and is not an invitation to omit them.
 - **A deployment trusts its own origin automatically.** `TRUSTED_ORIGINS` (the

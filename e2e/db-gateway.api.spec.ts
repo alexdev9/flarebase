@@ -16,7 +16,7 @@ import {
 import { LiveSocket, WEB_WS } from './live-socket';
 
 /**
- * The realtime gateway: ONE WebSocket to `/agents/db-agent/<pid>/realtime`
+ * The realtime gateway: ONE WebSocket to `/agents/flarebase-db-agent/<pid>/realtime`
  * multiplexing live queries across collections AND tables. The gateway holds
  * no data - shards register the subscription (`remoteSubscribe`, re-verifying
  * tokens themselves) and deliver resolved frames back by RPC - so these specs
@@ -31,7 +31,7 @@ const run = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toStrin
 const SIBLING_TTL_MS = 400;
 
 function realtimeUrl(region = 'weur'): string {
-	return `${WEB_WS}/agents/db-agent/${DB_PROJECT}/realtime?cfb-region=${region}`;
+	return `${WEB_WS}/agents/flarebase-db-agent/${DB_PROJECT}/realtime?cfb-region=${region}`;
 }
 
 const realtimeAdminPath = `/api/projects/${DB_PROJECT}/db/admin/realtime`;

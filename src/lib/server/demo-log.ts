@@ -13,7 +13,7 @@ import { demoProject } from '$lib/server/db/schema';
  * needs the Cloudflare credentials that a fleet dashboard used to need a
  * password for:
  *
- *   npx wrangler d1 execute cloudflarebase-control-plane --remote \
+ *   npx wrangler d1 execute flarebase-control-plane --remote \
  *     --command "select count(*) as demos from demo_project"
  *
  * `absorbFleetDemos` lived here too and is gone with /admin: it back-filled

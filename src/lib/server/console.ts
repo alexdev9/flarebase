@@ -6,7 +6,7 @@ import { z } from 'zod';
 export type { ConsoleIdentity } from '$lib/console';
 
 /**
- * The console authenticates its operators against a dedicated AuthAgent - the
+ * The console authenticates its operators against a dedicated FlarebaseAuthAgent - the
  * same stack every customer project runs. Flarebase's own dashboard is
  * therefore its first customer.
  *
@@ -119,7 +119,7 @@ function sessionLookupHeaders(
 }
 
 /**
- * Resolves the operator session by asking the console's AuthAgent, forwarding
+ * Resolves the operator session by asking the console's FlarebaseAuthAgent, forwarding
  * the browser's cookies - and, for the CLI, a bearer `Authorization` header
  * (the agent accepts session tokens as bearers; that is the documented
  * external-client path on every project instance, the console included).

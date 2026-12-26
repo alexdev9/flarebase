@@ -87,7 +87,7 @@ export function agentUrl(
  * parameters, so `%2F` and `%2E%2E` arrive as real slashes and real dot
  * segments; interpolating them into a URL string hands the URL parser a
  * traversal, and it resolves it. `/api/projects/<id>/auth/..%2F..%2Fadmin%2Fusers`
- * therefore normalised to `/agents/auth-agent/<id>/admin/users` - the operator
+ * therefore normalised to `/agents/flarebase-auth-agent/<id>/admin/users` - the operator
  * user list - on a route the guard had already classified PUBLIC from its
  * `auth/` prefix, so it answered 200 to anyone. One more level up crossed into
  * another project entirely.

@@ -12,19 +12,19 @@ Five classes, and the instance **name** is what decides behaviour:
 
 | Class          | Instance name                     | What it is                              |
 | -------------- | --------------------------------- | --------------------------------------- |
-| `DbAgent`      | `<pid>`                           | per-project coordinator, registry, admin |
-| `DbCollection` | `<pid>:<collection>`              | one schemaless JSON collection           |
-| `DbTable`      | `<pid>:<table>`                   | one typed SQL table                      |
-| `DbGateway`    | `<pid>:gw:<region>:<n>`           | one multiplexed client WebSocket         |
-| `DbView`       | `<pid>:v:<view>:global:<n>`       | read-only join over 2–5 member tables    |
+| `FlarebaseDbAgent`      | `<pid>`                           | per-project coordinator, registry, admin |
+| `FlarebaseDbCollection` | `<pid>:<collection>`              | one schemaless JSON collection           |
+| `FlarebaseDbTable`      | `<pid>:<table>`                   | one typed SQL table                      |
+| `FlarebaseDbGateway`    | `<pid>:gw:<region>:<n>`           | one multiplexed client WebSocket         |
+| `FlarebaseDbView`       | `<pid>:v:<view>:global:<n>`       | read-only join over 2–5 member tables    |
 
 Collection and table replicas append `:r:<region>:<n>` to the primary's name.
 Project and shard names cannot contain `:`, so the suffix is unambiguous;
 `parseShardRole` in `src/replication.ts` derives the role from the name alone.
 
-**The hot data path never touches `DbAgent`.** The worker entrypoint dispatches
+**The hot data path never touches `FlarebaseDbAgent`.** The worker entrypoint dispatches
 `/collections/<c>/**` and `/tables/<t>/**` straight to the shard in one hop,
-subscribe upgrades included. `DbAgent` is the single authority that creates
+subscribe upgrades included. `FlarebaseDbAgent` is the single authority that creates
 children and pushes config; a child with no config pulls it once, which is also
 what heals a failed push.
 
@@ -36,11 +36,11 @@ real regions later is a routing change, not a data migration.
 
 ```
 src/index.ts         WorkerEntrypoint: hot-path dispatch, erase, region hints
-src/agent.ts         DbAgent — registry, admin surface, demo TTL, erase fan-out
-src/collection.ts    DbCollection — JSON documents
-src/table.ts         DbTable — typed columns over a real SQLite table
-src/view.ts          DbView — the join view (JOIN1)
-src/gateway.ts       DbGateway — one socket for the whole database
+src/agent.ts         FlarebaseDbAgent — registry, admin surface, demo TTL, erase fan-out
+src/collection.ts    FlarebaseDbCollection — JSON documents
+src/table.ts         FlarebaseDbTable — typed columns over a real SQLite table
+src/view.ts          FlarebaseDbView — the join view (JOIN1)
+src/gateway.ts       FlarebaseDbGateway — one socket for the whole database
 src/live.ts          LiveShard — the live-query engine, SHARED by collection+table
 src/access.ts        access gate + CORS, SHARED by collection+table
 src/pitr.ts          point-in-time recovery over DO storage bookmarks
@@ -106,11 +106,11 @@ compiler/matcher parity can be pinned by a unit test at all.
 - **Views are eventually consistent (~3s).** Built for reporting reads, not
   invariants.
 - **Remote Config gets versioning for free because a table is a Durable
-  Object.** Its parameters live in a `DbTable` (`cfb_remote_config`), so publish
+  Object.** Its parameters live in a `FlarebaseDbTable` (`cfb_remote_config`), so publish
   is a PITR checkpoint on that instance, the change history is its restore
   points, and rollback is a restore that rewinds *only the config*. That is the
   whole reason the feature stores nothing of its own — and the reason it must
-  never move into `DbAgent`, whose storage is the shard registry: restoring
+  never move into `FlarebaseDbAgent`, whose storage is the shard registry: restoring
   there would rewind every collection and table declaration with it.
 - **A new `DbActivityEvent` type must reach the console mirror
   (`src/lib/agents.ts`) in the same commit.** The console parses agent state on

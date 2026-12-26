@@ -28,9 +28,9 @@ declare global {
 
 		interface Platform {
 			env: Env & {
-				/** Service binding to the auth-agent worker (fetch-only interface). */
+				/** Service binding to the flarebase-auth-agent worker (fetch-only interface). */
 				AUTH_AGENT: Fetcher;
-				/** Service binding to the db-agent worker (fetch-only interface). */
+				/** Service binding to the flarebase-db-agent worker (fetch-only interface). */
 				DB_AGENT: Fetcher;
 				/**
 				 * Optional per-tenant ceiling overrides (registry.ts defaults both

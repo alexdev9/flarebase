@@ -137,8 +137,8 @@ test.describe('organizations and ownership', () => {
 				// and reassign their roles.
 				for (const path of [
 					overviewPath('console'),
-					'/agents/auth-agent/console/admin/users',
-					'/agents/auth-agent/console/overview'
+					'/agents/flarebase-auth-agent/console/admin/users',
+					'/agents/flarebase-auth-agent/console/overview'
 				]) {
 					const refused = await anon.get(path, { headers: asInvitee });
 					expect(refused.status(), `${path} is admin-only`).toBe(404);

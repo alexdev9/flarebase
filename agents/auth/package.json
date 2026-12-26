@@ -1,6 +1,6 @@
 {
 	"name": "@flarebase/auth",
-	"version": "0.7.6",
+	"version": "0.8.0",
 	"description": "Better Auth on a Cloudflare Durable Object, one instance per project - the auth primitive behind Flarebase.",
 	"license": "Apache-2.0",
 	"type": "module",
@@ -53,7 +53,7 @@
 		"dev": "wrangler dev --env local --persist-to=../../.wrangler/state/ --ip 0.0.0.0 --port 8788 --inspector-port 9229",
 		"start": "wrangler dev",
 		"cf-typegen": "wrangler types",
-		"dev:test": "wrangler dev --env test --ip 127.0.0.1 --port 8798 --inspector-port 9232 --persist-to ../../.wrangler/test-state/auth-agent",
+		"dev:test": "wrangler dev --env test --ip 127.0.0.1 --port 8798 --inspector-port 9232 --persist-to ../../.wrangler/test-state/flarebase-auth-agent",
 		"migrations": "drizzle-kit generate && node scripts/generate-migrations.mjs"
 	},
 	"devDependencies": {

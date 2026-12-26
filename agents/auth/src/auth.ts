@@ -109,7 +109,7 @@ export async function ensureConsoleAdmin(db: AuthDatabase): Promise<void> {
 }
 
 export interface ProjectAuthConfig {
-	/** Flarebase project id - one AuthAgent (and one auth database) per project. */
+	/** Flarebase project id - one FlarebaseAuthAgent (and one auth database) per project. */
 	projectId: string;
 	/** Drizzle handle over the Durable Object's embedded SQLite database. */
 	db: AuthDatabase;
@@ -182,7 +182,7 @@ export interface ProjectAuthConfig {
  */
 export function createProjectAuth(config: ProjectAuthConfig) {
 	return betterAuth({
-		appName: `cloudflarebase:${config.projectId}`,
+		appName: `flarebase:${config.projectId}`,
 		// The PUBLIC path of this project's auth endpoints on a dashboard
 		// deployment, not the agent-internal /api/auth the DO dispatches on
 		// (agent.ts rewrites ingress to this base). Better Auth derives every

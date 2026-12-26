@@ -27,7 +27,7 @@ export function hasPermission(required: string | null, claimed: string[] | undef
 
 export async function checkAccess(
 	request: Request,
-	env: { AUTH_AGENT?: Fetcher; AuthAgent?: DurableObjectNamespace },
+	env: { AUTH_AGENT?: Fetcher; FlarebaseAuthAgent?: DurableObjectNamespace },
 	projectId: string,
 	mode: AccessMode,
 	permission: string | null,

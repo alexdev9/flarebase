@@ -9,13 +9,13 @@ Read the root [AGENTS.md](../../AGENTS.md) first.
 
 | Class           | Instance name        | What it is                                   |
 | --------------- | -------------------- | -------------------------------------------- |
-| `StorageAgent`  | `<pid>`              | bucket registry, access config, quota, erase  |
-| `StorageBucket` | `<pid>:<bucket>`     | the object index — one row per key            |
+| `FlarebaseStorageAgent`  | `<pid>`              | bucket registry, access config, quota, erase  |
+| `FlarebaseStorageBucket` | `<pid>:<bucket>`     | the object index — one row per key            |
 
-`StorageBucket` is a plain `DurableObject`, deliberately **not** an SDK Agent:
+`FlarebaseStorageBucket` is a plain `DurableObject`, deliberately **not** an SDK Agent:
 it is addressed by anonymous public traffic through the worker, and SDK
 state-sync frames would leak operator data onto that path. Same reasoning as
-`DbCollection`.
+`FlarebaseDbCollection`.
 
 `src/index.ts` (1700 lines) is the data plane — routing, streaming, signing,
 serving. `src/agent.ts` is control plane only.

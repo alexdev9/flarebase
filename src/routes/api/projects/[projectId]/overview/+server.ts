@@ -6,7 +6,7 @@ import {
 } from '$lib/server/auth-agent';
 import type { RequestHandler } from './$types';
 
-/** Polling endpoint: snapshot of a project's auth state from its AuthAgent. */
+/** Polling endpoint: snapshot of a project's auth state from its FlarebaseAuthAgent. */
 export const GET: RequestHandler = async ({ params, url, platform }) => {
 	const projectId = assertProjectId(params.projectId);
 	const agent = requireAuthAgent(platform);

@@ -51,15 +51,15 @@ const gate = (path: string, env: { EXPOSE_OPERATOR_API?: string } = {}) =>
 	gateOperatorRoutes(new URL(`https://app.example${path}`), env);
 
 test('a public Worker serves the data paths and refuses the rest', () => {
-	assert.equal(gate('/agents/db-agent/p1/collections/orders/query'), null);
-	assert.equal(gate('/agents/db-agent/p1/tables/users/rows'), null);
-	assert.equal(gate('/agents/db-agent/p1/realtime'), null);
+	assert.equal(gate('/agents/flarebase-db-agent/p1/collections/orders/query'), null);
+	assert.equal(gate('/agents/flarebase-db-agent/p1/tables/users/rows'), null);
+	assert.equal(gate('/agents/flarebase-db-agent/p1/realtime'), null);
 
 	for (const path of [
-		'/agents/db-agent/p1/admin/query',
-		'/agents/db-agent/p1/admin/collections/orders/export',
-		'/agents/db-agent/p1/overview',
-		'/agents/db-agent/p1',
+		'/agents/flarebase-db-agent/p1/admin/query',
+		'/agents/flarebase-db-agent/p1/admin/collections/orders/export',
+		'/agents/flarebase-db-agent/p1/overview',
+		'/agents/flarebase-db-agent/p1',
 		'/internal/projects/p1',
 	]) {
 		assert.equal(gate(path)?.status, 404, path);
@@ -67,12 +67,18 @@ test('a public Worker serves the data paths and refuses the rest', () => {
 });
 
 test('a traversal cannot reach an operator route through a public prefix', () => {
-	assert.equal(gate('/agents/db-agent/p1/collections/../admin/query')?.status, 404);
-	assert.equal(gate('/agents/db-agent/p1/collections/%2e%2e/admin/query')?.status, 404);
+	assert.equal(gate('/agents/flarebase-db-agent/p1/collections/../admin/query')?.status, 404);
+	assert.equal(gate('/agents/flarebase-db-agent/p1/collections/%2e%2e/admin/query')?.status, 404);
 });
 
 test('the flag opens the operator plane for a control-plane-only Worker', () => {
-	assert.equal(gate('/agents/db-agent/p1/admin/query', { EXPOSE_OPERATOR_API: 'true' }), null);
+	assert.equal(
+		gate('/agents/flarebase-db-agent/p1/admin/query', { EXPOSE_OPERATOR_API: 'true' }),
+		null,
+	);
 	assert.equal(gate('/internal/projects/p1', { EXPOSE_OPERATOR_API: 'true' }), null);
-	assert.equal(gate('/agents/db-agent/p1/admin/query', { EXPOSE_OPERATOR_API: '1' })?.status, 404);
+	assert.equal(
+		gate('/agents/flarebase-db-agent/p1/admin/query', { EXPOSE_OPERATOR_API: '1' })?.status,
+		404,
+	);
 });

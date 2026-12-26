@@ -1,8 +1,8 @@
 import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 /**
- * One drizzle pipeline serves BOTH Durable Object classes: DbAgent (the
- * per-project coordinator) uses `collections`; DbCollection (one instance per
+ * One drizzle pipeline serves BOTH Durable Object classes: FlarebaseDbAgent (the
+ * per-project coordinator) uses `collections`; FlarebaseDbCollection (one instance per
  * collection) uses `documents`, `subscriptions`, and `collection_meta`.
  * Migrations apply idempotently in each class, so tables a class never
  * touches simply stay empty - simpler than two drizzle configs. Revisit only
@@ -10,7 +10,7 @@ import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlit
  */
 
 /**
- * DbAgent only: the authoritative shard registry for one project - both
+ * FlarebaseDbAgent only: the authoritative shard registry for one project - both
  * kinds. `name` stays the sole primary key, so a name is unique ACROSS
  * collections and tables (changing the PK would force a table rebuild
  * migration; global uniqueness is also simply less confusing). `kind`
@@ -49,7 +49,7 @@ export const collections = sqliteTable('collections', {
 	reportedAt: integer('reported_at', { mode: 'timestamp_ms' }),
 });
 
-/** DbCollection only: the documents of ONE collection. */
+/** FlarebaseDbCollection only: the documents of ONE collection. */
 export const documents = sqliteTable(
 	'documents',
 	{
@@ -68,7 +68,7 @@ export const documents = sqliteTable(
 );
 
 /**
- * DbCollection only: live-query subscriptions. The WebSocket attachment
+ * FlarebaseDbCollection only: live-query subscriptions. The WebSocket attachment
  * holds nothing but the connection id - THIS table is what survives
  * hibernation, so a woken instance restores full context from SQLite.
  */
@@ -86,7 +86,7 @@ export const subscriptions = sqliteTable(
 		/** JSON id[] of the last delivered window - orderBy+limit queries only. */
 		lastMembership: text('last_membership'),
 		/** Gateway instance name when the subscriber connected through a
-		 * DbGateway; null = a socket held locally. Delivery is the ONLY
+		 * FlarebaseDbGateway; null = a socket held locally. Delivery is the ONLY
 		 * difference: via-rows get frames by RPC instead of a socket send. */
 		via: text('via'),
 		createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
@@ -98,7 +98,7 @@ export const subscriptions = sqliteTable(
 );
 
 /**
- * DbAgent only: captured PITR bookmarks per collection - the D1-Time-Travel
+ * FlarebaseDbAgent only: captured PITR bookmarks per collection - the D1-Time-Travel
  * style restore points the dashboard lists. Bookmarks come from the child's
  * storage back-end; rows older than the platform's 30-day window are pruned
  * on read, and a collection delete drops its rows.
@@ -116,7 +116,7 @@ export const restorePoints = sqliteTable(
 	(table) => [index('restore_points_collection').on(table.collection)],
 );
 
-/** DbCollection only: single-row cached config pushed from the parent. */
+/** FlarebaseDbCollection only: single-row cached config pushed from the parent. */
 export const collectionMeta = sqliteTable('collection_meta', {
 	/** Always 1. */
 	id: integer('id').primaryKey(),
@@ -194,7 +194,7 @@ export const viewSources = sqliteTable('view_sources', {
 });
 
 /**
- * DbAgent only: every gateway instance that has ever accepted a socket,
+ * FlarebaseDbAgent only: every gateway instance that has ever accepted a socket,
  * registered durably for the erase fan-out and the sibling-spawn picker
  * (reported socket counts, exactly like `replicas.sockets`).
  */
@@ -207,7 +207,7 @@ export const gateways = sqliteTable('gateways', {
 });
 
 /**
- * DbGateway only: which shard each client subscription addresses - the whole
+ * FlarebaseDbGateway only: which shard each client subscription addresses - the whole
  * durable state of a gateway (`connId -> socket` lives in the hibernation
  * API; this maps `connId/subId -> shard instance`), so a woken instance can
  * clean up shard-side rows when a socket closes.

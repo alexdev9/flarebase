@@ -20,7 +20,10 @@ export const agentManifestSchema = z.strictObject({
 		.array(
 			z.strictObject({
 				class: z.string().min(1),
-				scope: z.enum(['perProject', 'perCollection', 'perTable', 'perBucket', 'perView'])
+				scope: z.enum(['perProject', 'perCollection', 'perTable', 'perBucket', 'perView']),
+				/** Former class names this class replaced - `add` turns them into
+				 * `renamed_classes` migrations so existing state survives. */
+				renamedFrom: z.array(z.string().min(1)).optional()
 			})
 		)
 		.min(1),

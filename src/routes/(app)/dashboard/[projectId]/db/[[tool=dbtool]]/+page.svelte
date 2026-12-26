@@ -231,12 +231,12 @@
 		}
 	});
 
-	// Realtime: connect to this project's DbAgent. In dev the agent worker runs
+	// Realtime: connect to this project's FlarebaseDbAgent. In dev the agent worker runs
 	// on :8789; in production /agents/* is proxied by hooks.server.ts.
 	$effect(() => {
 		const projectId = data.projectId;
 		const client = new AgentClient<DbAgentState>({
-			agent: 'db-agent',
+			agent: 'flarebase-db-agent',
 			name: projectId,
 			host: dev ? 'localhost:8789' : window.location.host,
 			onStateUpdate: (state) => {
@@ -1048,7 +1048,7 @@ const top = await db.select().from(todos).orderBy(desc(todos.votes)).limit(10);`
 			label: 'Raw WebSocket',
 			lang: 'javascript',
 			code: `const ws = new WebSocket(
-	'${origin.replace(/^http/, 'ws')}/agents/db-agent/${data.projectId}/collections/posts/subscribe'
+	'${origin.replace(/^http/, 'ws')}/agents/flarebase-db-agent/${data.projectId}/collections/posts/subscribe'
 );
 ws.onopen = () => ws.send(JSON.stringify({ type: 'subscribe', id: 'q1', query: { limit: 50 } }));
 ws.onmessage = (event) => console.log(JSON.parse(event.data));

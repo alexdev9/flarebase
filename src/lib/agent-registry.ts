@@ -28,7 +28,10 @@ export const agentManifestSchema = z.strictObject({
 		.array(
 			z.strictObject({
 				class: z.string().min(1),
-				scope: z.enum(['perProject', 'perCollection', 'perTable', 'perBucket', 'perView'])
+				scope: z.enum(['perProject', 'perCollection', 'perTable', 'perBucket', 'perView']),
+				/** Former class names this class replaced - `flarebase add` turns
+				 * them into `renamed_classes` migrations so existing state survives. */
+				renamedFrom: z.array(z.string().min(1)).optional()
 			})
 		)
 		.min(1),
@@ -143,7 +146,7 @@ const byPrefix = new Map<string, AppAgentEntry>(
 	Object.values(AGENT_REGISTRY).map((entry) => [entry.manifest.proxy.apiPrefix, entry])
 );
 
-/** `auth-agent` -> the auth entry; unknown segments -> undefined (guard fails closed). */
+/** `flarebase-auth-agent` -> the auth entry; unknown segments -> undefined (guard fails closed). */
 export function agentByWorkerSegment(segment: string): AppAgentEntry | undefined {
 	return byWorker.get(segment);
 }

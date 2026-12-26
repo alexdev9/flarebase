@@ -4,7 +4,7 @@
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "auth-agent",
+	"name": "flarebase-auth-agent",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-07-10",
 	"migrations": [
@@ -17,12 +17,16 @@
 			"deleted_classes": ["MyDurableObject"],
 			"tag": "v2",
 		},
+		{
+			"renamed_classes": [{ "from": "AuthAgent", "to": "FlarebaseAuthAgent" }],
+			"tag": "v3",
+		},
 	],
 	"durable_objects": {
 		"bindings": [
 			{
-				"class_name": "AuthAgent",
-				"name": "AuthAgent",
+				"class_name": "FlarebaseAuthAgent",
+				"name": "FlarebaseAuthAgent",
 			},
 		],
 	},
@@ -119,9 +123,9 @@
 	 * writes need no credentials):
 	 *
 	 *   "analytics_engine_datasets": [
-	 *     { "binding": "AUTH_EVENTS", "dataset": "cloudflarebase_auth_events" }
+	 *     { "binding": "AUTH_EVENTS", "dataset": "flarebase_auth_events" }
 	 *   ],
-	 *   "vars": { "WAE_DATASET": "cloudflarebase_auth_events" }
+	 *   "vars": { "WAE_DATASET": "flarebase_auth_events" }
 	 *
 	 * Every environment below is flarebase.dev's own and declares it: those
 	 * accounts have it enabled.
@@ -129,7 +133,7 @@
 
 	"env": {
 		"local": {
-			"name": "auth-agent-local",
+			"name": "flarebase-auth-agent-local",
 			"ai": {
 				"binding": "AI",
 				"remote": true,
@@ -143,8 +147,8 @@
 			"durable_objects": {
 				"bindings": [
 					{
-						"class_name": "AuthAgent",
-						"name": "AuthAgent",
+						"class_name": "FlarebaseAuthAgent",
+						"name": "FlarebaseAuthAgent",
 					},
 				],
 			},
@@ -165,20 +169,20 @@
 				"DEMO_TTL_HOURS": "720",
 				"EMAIL_FROM": "auth@example.com",
 				"TRUSTED_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8788",
-				"WAE_DATASET": "cloudflarebase_auth_events_local",
+				"WAE_DATASET": "flarebase_auth_events_local",
 				"EXPOSE_OPERATOR_API": "true",
 			},
 
 			"analytics_engine_datasets": [
 				{
 					"binding": "AUTH_EVENTS",
-					"dataset": "cloudflarebase_auth_events_local",
+					"dataset": "flarebase_auth_events_local",
 				},
 			],
 			"d1_databases": [
 				{
 					"binding": "LOCAL_ANALYTICS",
-					"database_name": "cloudflarebase-auth-analytics-local",
+					"database_name": "flarebase-auth-analytics-local",
 					"database_id": "11111111-1111-4111-8111-111111111111",
 				},
 			],
@@ -187,13 +191,13 @@
 		// Isolated environment for Playwright e2e runs (fresh state dir, own
 		// dev-registry name so it can coexist with a running `npm run dev`).
 		"test": {
-			"name": "auth-agent-test",
+			"name": "flarebase-auth-agent-test",
 
 			"durable_objects": {
 				"bindings": [
 					{
-						"class_name": "AuthAgent",
-						"name": "AuthAgent",
+						"class_name": "FlarebaseAuthAgent",
+						"name": "FlarebaseAuthAgent",
 					},
 				],
 			},
@@ -212,20 +216,20 @@
 				// which console.setup.ts performs and every operator spec depends
 				// on. A real demo deployment sets both.
 				"TRUSTED_ORIGINS": "http://localhost:8797,http://127.0.0.1:8797",
-				"WAE_DATASET": "cloudflarebase_auth_events_test",
+				"WAE_DATASET": "flarebase_auth_events_test",
 				"EXPOSE_OPERATOR_API": "true",
 			},
 
 			"analytics_engine_datasets": [
 				{
 					"binding": "AUTH_EVENTS",
-					"dataset": "cloudflarebase_auth_events_test",
+					"dataset": "flarebase_auth_events_test",
 				},
 			],
 			"d1_databases": [
 				{
 					"binding": "LOCAL_ANALYTICS",
-					"database_name": "cloudflarebase-auth-analytics-test",
+					"database_name": "flarebase-auth-analytics-test",
 					"database_id": "22222222-2222-4222-8222-222222222222",
 				},
 			],

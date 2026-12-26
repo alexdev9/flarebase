@@ -5,8 +5,8 @@ import type { ProjectJwtVerifier } from './jwt.js';
 import type { AccessMode } from './schemas.js';
 
 /**
- * The shared gate. `access.ts` is EXTRACTED, not copied - DbCollection and
- * DbTable both call this one function - so a mode's behavior only has to be
+ * The shared gate. `access.ts` is EXTRACTED, not copied - FlarebaseDbCollection and
+ * FlarebaseDbTable both call this one function - so a mode's behavior only has to be
  * pinned once, and pinning it here is what stops the two engines drifting on
  * who gets in.
  *

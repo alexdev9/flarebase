@@ -3,7 +3,7 @@ import { importJWK, jwtVerify, type JWK } from 'jose';
 import { jwksResponseSchema, jwtClaimsSchema, type JwtClaims } from './schemas.js';
 
 /**
- * Verifies auth-agent project JWTs without coupling the agents at runtime.
+ * Verifies flarebase-auth-agent project JWTs without coupling the agents at runtime.
  *
  * Better Auth's jwt plugin signs with a per-project keypair (EdDSA by
  * default; operators can configure RS256/ES256) and serves the public keys
@@ -12,7 +12,7 @@ import { jwksResponseSchema, jwtClaimsSchema, type JwtClaims } from './schemas.j
  * 1. `AUTH_AGENT` (service binding) - this repo's multi-worker deployment.
  *    The auth worker has no public URL, so the fetch uses a synthetic host
  *    over the binding, the same idiom as the console's erase fan-out.
- * 2. `AuthAgent` (Durable Object namespace) - consumer single-worker
+ * 2. `FlarebaseAuthAgent` (Durable Object namespace) - consumer single-worker
  *    installs, where `add auth` put the class in the same Worker. A Worker
  *    fetching its own hostname would trip recursion protection, so the
  *    namespace is the supported single-worker mechanism.
@@ -33,7 +33,7 @@ const ALLOWED_ALGS = ['EdDSA', 'RS256', 'ES256'];
 interface JwksAuthEnv {
 	AUTH_AGENT?: Fetcher;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	AuthAgent?: DurableObjectNamespace<any>;
+	FlarebaseAuthAgent?: DurableObjectNamespace<any>;
 }
 
 interface CachedJwks {
@@ -56,7 +56,7 @@ export class ProjectJwtVerifier {
 	) {}
 
 	get configured(): boolean {
-		return Boolean(this.env.AUTH_AGENT || this.env.AuthAgent);
+		return Boolean(this.env.AUTH_AGENT || this.env.FlarebaseAuthAgent);
 	}
 
 	async verify(token: string): Promise<VerifyResult> {
@@ -170,15 +170,15 @@ export class ProjectJwtVerifier {
 	}
 
 	private fetchJwksResponse(): Promise<Response> | null {
-		const url = `https://auth-agent/agents/auth-agent/${this.projectId}/api/auth/jwks`;
+		const url = `https://flarebase-auth-agent/agents/flarebase-auth-agent/${this.projectId}/api/auth/jwks`;
 		if (this.env.AUTH_AGENT) {
 			return this.env.AUTH_AGENT.fetch(url) as unknown as Promise<Response>;
 		}
-		if (this.env.AuthAgent) {
+		if (this.env.FlarebaseAuthAgent) {
 			// Instantiating get()/fetch() over DurableObjectNamespace<any> sends
 			// tsc into unbounded recursion; the parameterless namespace type has
 			// the same runtime shape without the explosion.
-			const namespace = this.env.AuthAgent as unknown as DurableObjectNamespace;
+			const namespace = this.env.FlarebaseAuthAgent as unknown as DurableObjectNamespace;
 			const stub = namespace.get(namespace.idFromName(this.projectId));
 			return stub.fetch(url) as unknown as Promise<Response>;
 		}

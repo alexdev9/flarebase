@@ -73,9 +73,9 @@
 	// the login page, which prints the exact command.
 
 	"services": [
-		{ "binding": "AUTH_AGENT", "service": "auth-agent" },
-		{ "binding": "DB_AGENT", "service": "db-agent" },
-		{ "binding": "STORAGE_AGENT", "service": "storage-agent" }
+		{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent" },
+		{ "binding": "DB_AGENT", "service": "flarebase-db-agent" },
+		{ "binding": "STORAGE_AGENT", "service": "flarebase-storage-agent" }
 	],
 
 	// Control plane: the project registry. `database_id` is deliberately
@@ -86,7 +86,7 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "cloudflarebase-control-plane"
+			"database_name": "flarebase-control-plane"
 		}
 	],
 
@@ -151,7 +151,7 @@
 			"d1_databases": [
 				{
 					"binding": "DB",
-					"database_name": "cloudflarebase-control-plane",
+					"database_name": "flarebase-control-plane",
 					"database_id": "local"
 				}
 			],
@@ -164,9 +164,9 @@
 			],
 
 			"services": [
-				{ "binding": "AUTH_AGENT", "service": "auth-agent-local" },
-				{ "binding": "DB_AGENT", "service": "db-agent-local" },
-				{ "binding": "STORAGE_AGENT", "service": "storage-agent-local" }
+				{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-local" },
+				{ "binding": "DB_AGENT", "service": "flarebase-db-agent-local" },
+				{ "binding": "STORAGE_AGENT", "service": "flarebase-storage-agent-local" }
 			],
 			"ratelimits": [
 				{
@@ -178,7 +178,7 @@
 		},
 
 		// Isolated environment for Playwright e2e runs - same shape as production
-		// (built worker in workerd + service binding), but bound to auth-agent-test.
+		// (built worker in workerd + service binding), but bound to flarebase-auth-agent-test.
 		"test": {
 			"routes": [],
 
@@ -197,7 +197,7 @@
 			"d1_databases": [
 				{
 					"binding": "DB",
-					"database_name": "cloudflarebase-control-plane",
+					"database_name": "flarebase-control-plane",
 					"database_id": "local"
 				}
 			],
@@ -210,9 +210,9 @@
 			],
 
 			"services": [
-				{ "binding": "AUTH_AGENT", "service": "auth-agent-test" },
-				{ "binding": "DB_AGENT", "service": "db-agent-test" },
-				{ "binding": "STORAGE_AGENT", "service": "storage-agent-test" }
+				{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-test" },
+				{ "binding": "DB_AGENT", "service": "flarebase-db-agent-test" },
+				{ "binding": "STORAGE_AGENT", "service": "flarebase-storage-agent-test" }
 			],
 			"ratelimits": [
 				{

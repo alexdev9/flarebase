@@ -24,7 +24,7 @@ your `wrangler.jsonc`, and regenerate types.
 
 ```ts
 // src/index.ts
-export { AuthAgent, default } from '@flarebase/auth';
+export { FlarebaseAuthAgent, default } from '@flarebase/auth';
 ```
 
 ```bash
@@ -47,7 +47,7 @@ import type { AssertAuthAgentEnv } from '@flarebase/auth';
 export type _AuthAgentBindings = AssertAuthAgentEnv<Env>;
 ```
 
-Only one binding is required: `AuthAgent`, the Durable Object namespace.
+Only one binding is required: `FlarebaseAuthAgent`, the Durable Object namespace.
 Everything else degrades gracefully when absent: `AI` only powers `/chat`,
 `EMAIL`/`EMAIL_FROM` only affect verification mail, and `BETTER_AUTH_SECRET`
 is optional because each project generates its own signing key.
@@ -68,10 +68,10 @@ other domains serving your UI, or apps calling the API from elsewhere.
 
 Mounting the default export publishes two routes to the internet:
 
-| Route                                       | Who calls it           |
-| ------------------------------------------- | ---------------------- |
-| `/agents/auth-agent/<projectId>/api/auth/*` | Better Auth - your app |
-| `/agents/auth-agent/<projectId>/config`     | Public client config   |
+| Route                                                 | Who calls it           |
+| ----------------------------------------------------- | ---------------------- |
+| `/agents/flarebase-auth-agent/<projectId>/api/auth/*` | Better Auth - your app |
+| `/agents/flarebase-auth-agent/<projectId>/config`     | Public client config   |
 
 Everything else - `/overview`, `/analytics`, `/chat`, `/admin/*` (users,
 sessions, roles, sign-in settings), the state-sync socket, `/internal/*` -
@@ -79,14 +79,16 @@ is the **operator plane**, and it authenticates nobody. It is designed to sit
 behind a console that has already checked who is calling. On your Worker there
 is no such console, so those routes answer 404.
 
-Reach them from your own code through the `AuthAgent` Durable Object namespace
+Reach them from your own code through the `FlarebaseAuthAgent` Durable Object namespace
 binding, which no HTTP caller can:
 
 ```ts
 import { getAgentByName } from 'agents';
 
-const agent = await getAgentByName(env.AuthAgent, projectId);
-const users = await agent.fetch(`https://agent/agents/auth-agent/${projectId}/admin/users`);
+const agent = await getAgentByName(env.FlarebaseAuthAgent, projectId);
+const users = await agent.fetch(
+	`https://agent/agents/flarebase-auth-agent/${projectId}/admin/users`,
+);
 ```
 
 If you would rather serve the operator routes over HTTP, put your own

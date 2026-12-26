@@ -365,12 +365,12 @@
 		requireEmailVerification = data.overview.state.authPolicy?.requireEmailVerification ?? false;
 	});
 
-	// Realtime: connect to this project's AuthAgent. In dev the agent worker
+	// Realtime: connect to this project's FlarebaseAuthAgent. In dev the agent worker
 	// runs on :8788; in production /agents/* is proxied by hooks.server.ts.
 	$effect(() => {
 		const projectId = data.projectId;
 		const client = new AgentClient<AuthAgentState>({
-			agent: 'auth-agent',
+			agent: 'flarebase-auth-agent',
 			name: projectId,
 			host: dev ? 'localhost:8788' : window.location.host,
 			onStateUpdate: (state) => {
@@ -876,8 +876,8 @@
 		<div>
 			<h1 class="text-2xl font-semibold">Authentication</h1>
 			<p class="mt-1 text-sm text-muted-foreground">
-				Served by this project's AuthAgent - a Durable Object running Better Auth on its own SQLite
-				database.
+				Served by this project's FlarebaseAuthAgent - a Durable Object running Better Auth on its
+				own SQLite database.
 			</p>
 		</div>
 		<Badge variant="outline" class="gap-1.5" data-testid="connection-status">

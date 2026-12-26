@@ -32,7 +32,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       # Spins up the production-mirroring local stack (built SvelteKit worker
-      # + auth-agent, both in workerd) with fresh state, then runs the suite.
+      # + flarebase-auth-agent, both in workerd) with fresh state, then runs the suite.
       - name: Run e2e tests
         run: npm test
 

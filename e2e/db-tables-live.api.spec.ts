@@ -12,7 +12,7 @@ import { AGENT_WS, LiveSocket, WEB_WS } from './live-socket';
 const run = `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
 
 function subscribeUrl(base: string, table: string): string {
-	return `${base}/agents/db-agent/${DB_PROJECT}/tables/${table}/subscribe`;
+	return `${base}/agents/flarebase-db-agent/${DB_PROJECT}/tables/${table}/subscribe`;
 }
 
 test.describe('db agent (live queries over tables)', () => {

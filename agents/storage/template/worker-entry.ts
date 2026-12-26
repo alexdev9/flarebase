@@ -2,13 +2,13 @@
  * Flarebase storage agent entrypoint (added by `flarebase add storage`).
  *
  * Re-exporting the Durable Object classes from YOUR worker's entrypoint is
- * not optional plumbing - it is how the `StorageAgent` and `StorageBucket`
+ * not optional plumbing - it is how the `FlarebaseStorageAgent` and `FlarebaseStorageBucket`
  * bindings in wrangler.jsonc resolve. If your project already has a default
  * export, drop the `default` re-export below and keep your own:
  *
- *   export { StorageAgent, StorageBucket } from '@flarebase/storage';
+ *   export { FlarebaseStorageAgent, FlarebaseStorageBucket } from '@flarebase/storage';
  */
-export { StorageAgent, StorageBucket, default } from '@flarebase/storage';
+export { FlarebaseStorageAgent, FlarebaseStorageBucket, default } from '@flarebase/storage';
 
 /**
  * Compile-time binding contract: if wrangler.jsonc is missing a binding the

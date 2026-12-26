@@ -65,7 +65,7 @@ const CONFIRM = 'erase-console-operators';
  * that was claimed by a stranger before the gate existed, and for one whose
  * owner account is simply lost.
  *
- * Destructive on purpose: it erases the console AuthAgent, so EVERY operator
+ * Destructive on purpose: it erases the console FlarebaseAuthAgent, so EVERY operator
  * account, session and organization on the deployment goes with it, and the
  * console returns to unclaimed so the same unlock can claim it. Project data
  * is untouched - each project is its own instance - but registry rows are

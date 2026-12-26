@@ -1,8 +1,8 @@
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 /**
- * ONE drizzle pipeline for both classes (the db-agent precedent): StorageAgent
- * and StorageBucket apply the same inlined migrations idempotently, and the
+ * ONE drizzle pipeline for both classes (the flarebase-db-agent precedent): FlarebaseStorageAgent
+ * and FlarebaseStorageBucket apply the same inlined migrations idempotently, and the
  * tables a class does not use simply stay empty.
  *
  * R2 is the source of truth for BYTES; these rows are metadata. The parent's
@@ -12,7 +12,7 @@ import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
  * sort or filter.
  */
 
-/** StorageAgent: the project's buckets, their access config, and debounced
+/** FlarebaseStorageAgent: the project's buckets, their access config, and debounced
  * absolute counters reported by each bucket's index as a heartbeat. */
 export const buckets = sqliteTable('buckets', {
 	name: text('name').primaryKey(),
@@ -47,7 +47,7 @@ export const buckets = sqliteTable('buckets', {
 
 export type BucketRecord = typeof buckets.$inferSelect;
 
-/** StorageBucket: one row per stored object - the sorted, pageable index. */
+/** FlarebaseStorageBucket: one row per stored object - the sorted, pageable index. */
 export const objects = sqliteTable(
 	'objects',
 	{
@@ -70,7 +70,7 @@ export const objects = sqliteTable(
 export type ObjectRecord = typeof objects.$inferSelect;
 
 /**
- * StorageAgent: open multipart uploads, which are RESERVATIONS as much as
+ * FlarebaseStorageAgent: open multipart uploads, which are RESERVATIONS as much as
  * records. An in-flight upload has bytes landing in R2 that no index row
  * counts yet, so without a reservation a project could start ten uploads that
  * each individually fit under the quota and collectively blow past it.

@@ -16,7 +16,7 @@ steps; both templates ship in the package.
 ## What you get
 
 - **Collections of JSON documents** - CRUD over REST, one Durable Object per
-  collection, addressed as `/agents/db-agent/<projectId>/collections/<name>`.
+  collection, addressed as `/agents/flarebase-db-agent/<projectId>/collections/<name>`.
 - **Queries** - `where` (`==`, `!=`, `<`, `<=`, `>`, `>=`, `in`,
   `array-contains`), `orderBy`, `limit`, and keyset cursors.
 - **Live queries** - subscribe to a filtered query over WebSocket and receive
@@ -45,7 +45,7 @@ steps; both templates ship in the package.
 import { createDbClient } from '@flarebase/db/client';
 
 const db = createDbClient({
-	baseUrl: 'https://your-worker.workers.dev/agents/db-agent/my-app',
+	baseUrl: 'https://your-worker.workers.dev/agents/flarebase-db-agent/my-app',
 	getToken: async () => (await fetch('/api/auth/token')).json().then((t) => t.token),
 });
 
@@ -62,7 +62,7 @@ const unsubscribe = posts.subscribe(
 
 ## Bindings
 
-Required: the `DbAgent` and `DbCollection` Durable Object bindings and the
+Required: the `FlarebaseDbAgent` and `FlarebaseDbCollection` Durable Object bindings and the
 `DB_EVENTS` Analytics Engine dataset (auto-creates on first write). Optional:
 an `AUTH_AGENT` service binding for multi-worker deployments - in the normal
 single-worker install, having `@flarebase/auth` in the same Worker is
@@ -73,12 +73,12 @@ enough for token verification. No secret is required for a working deploy.
 Mounting the default export publishes the data plane to the internet, which
 is the point - your app calls it:
 
-| Route                                        | Who calls it                |
-| -------------------------------------------- | --------------------------- |
-| `/agents/db-agent/<projectId>/collections/*` | Documents, queries, sockets |
-| `/agents/db-agent/<projectId>/tables/*`      | Rows, SQL, sockets          |
-| `/agents/db-agent/<projectId>/realtime`      | The one-socket gateway      |
-| `/agents/db-agent/<projectId>/config`        | Public client config        |
+| Route                                                  | Who calls it                |
+| ------------------------------------------------------ | --------------------------- |
+| `/agents/flarebase-db-agent/<projectId>/collections/*` | Documents, queries, sockets |
+| `/agents/flarebase-db-agent/<projectId>/tables/*`      | Rows, SQL, sockets          |
+| `/agents/flarebase-db-agent/<projectId>/realtime`      | The one-socket gateway      |
+| `/agents/flarebase-db-agent/<projectId>/config`        | Public client config        |
 
 Each of those enforces the collection's or table's access mode, its
 permission keys, and its validators on every request.
@@ -89,17 +89,20 @@ mode, and `/admin/.../import` and `/restore` rewrite one. They are meant to
 sit behind a console that has already checked who is calling. On your Worker
 there is no such console, so they answer 404.
 
-Reach them from your own code through the `DbAgent` Durable Object namespace
+Reach them from your own code through the `FlarebaseDbAgent` Durable Object namespace
 binding, which no HTTP caller can:
 
 ```ts
 import { getAgentByName } from 'agents';
 
-const agent = await getAgentByName(env.DbAgent, projectId);
-const result = await agent.fetch(`https://agent/agents/db-agent/${projectId}/admin/query`, {
-	method: 'POST',
-	body: JSON.stringify({ collection: 'orders', query: { limit: 10 } }),
-});
+const agent = await getAgentByName(env.FlarebaseDbAgent, projectId);
+const result = await agent.fetch(
+	`https://agent/agents/flarebase-db-agent/${projectId}/admin/query`,
+	{
+		method: 'POST',
+		body: JSON.stringify({ collection: 'orders', query: { limit: 10 } }),
+	},
+);
 ```
 
 If you would rather serve them over HTTP, put your own authentication in

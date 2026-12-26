@@ -4,14 +4,16 @@
 	"title": "Authentication",
 	"description": "Users, sessions, and RBAC on Durable Object SQLite.",
 	"packageName": "@flarebase/auth",
-	"worker": "auth-agent",
-	"durableObjects": [{ "class": "AuthAgent", "scope": "perProject" }],
+	"worker": "flarebase-auth-agent",
+	"durableObjects": [
+		{ "class": "FlarebaseAuthAgent", "scope": "perProject", "renamedFrom": ["AuthAgent"] }
+	],
 	"entrypoint": { "assertEnvType": "AssertAuthAgentEnv" },
 	"erase": { "method": "DELETE", "path": "/internal/projects/:projectId" },
 	"bindings": {
 		"ai": true,
 		"sendEmail": ["EMAIL"],
-		"analyticsEngine": [{ "binding": "AUTH_EVENTS", "dataset": "cloudflarebase_auth_events" }]
+		"analyticsEngine": [{ "binding": "AUTH_EVENTS", "dataset": "flarebase_auth_events" }]
 	},
 	"secrets": {
 		"generated": ["BETTER_AUTH_SECRET"],
@@ -30,7 +32,7 @@
 			"default": "",
 			"hint": "Error reporting; empty disables it. A var, not a secret - a DSN is public by design."
 		},
-		"WAE_DATASET": { "default": "cloudflarebase_auth_events" },
+		"WAE_DATASET": { "default": "flarebase_auth_events" },
 		"CHAT_MODEL": { "default": "@cf/meta/llama-3.3-70b-instruct-fp8-fast" }
 	},
 	"routes": [

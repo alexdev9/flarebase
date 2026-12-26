@@ -40,13 +40,13 @@ const gate = (path: string, env: { EXPOSE_OPERATOR_API?: string } = {}) =>
 	gateOperatorRoutes(new URL(`https://app.example${path}`), env);
 
 test('a public Worker serves the object paths and nothing else', () => {
-	assert.equal(gate('/agents/storage-agent/p1/buckets/avatars/objects/a.png'), null);
-	assert.equal(gate('/agents/storage-agent/p1/buckets/avatars/objects'), null);
+	assert.equal(gate('/agents/flarebase-storage-agent/p1/buckets/avatars/objects/a.png'), null);
+	assert.equal(gate('/agents/flarebase-storage-agent/p1/buckets/avatars/objects'), null);
 	for (const path of [
-		'/agents/storage-agent/p1/overview',
-		'/agents/storage-agent/p1/admin/buckets/avatars',
-		'/agents/storage-agent/p1/admin/buckets/avatars/objects/a.png',
-		'/agents/storage-agent/p1',
+		'/agents/flarebase-storage-agent/p1/overview',
+		'/agents/flarebase-storage-agent/p1/admin/buckets/avatars',
+		'/agents/flarebase-storage-agent/p1/admin/buckets/avatars/objects/a.png',
+		'/agents/flarebase-storage-agent/p1',
 		'/internal/projects/p1',
 	]) {
 		assert.equal(gate(path)?.status, 404, path);
@@ -58,23 +58,28 @@ test('encoded dot segments cannot cross into the operator plane', () => {
 	// path, so a spelling that climbs into /admin is classified AS /admin -
 	// normalization first, classification second, no gap between them.
 	assert.equal(
-		gate('/agents/storage-agent/p1/buckets/a/%2e%2e/%2e%2e/admin/buckets/x')?.status,
+		gate('/agents/flarebase-storage-agent/p1/buckets/a/%2e%2e/%2e%2e/admin/buckets/x')?.status,
 		404,
 	);
 	// An encoded dot the URL parser does NOT resolve (an encoded slash keeps
 	// it one segment) survives into the path - refused outright, never
 	// classified, because something downstream might decode it.
-	assert.equal(gate('/agents/storage-agent/p1/buckets/a/objects/%2E%2E%2fescape')?.status, 404);
+	assert.equal(
+		gate('/agents/flarebase-storage-agent/p1/buckets/a/objects/%2E%2E%2fescape')?.status,
+		404,
+	);
 });
 
 test('the flag opens the surface for a control-plane-only Worker', () => {
 	assert.equal(
-		gate('/agents/storage-agent/p1/admin/buckets/avatars', { EXPOSE_OPERATOR_API: 'true' }),
+		gate('/agents/flarebase-storage-agent/p1/admin/buckets/avatars', {
+			EXPOSE_OPERATOR_API: 'true',
+		}),
 		null,
 	);
 	assert.equal(gate('/internal/projects/p1', { EXPOSE_OPERATOR_API: 'true' }), null);
 	assert.equal(
-		gate('/agents/storage-agent/p1/overview', { EXPOSE_OPERATOR_API: '1' })?.status,
+		gate('/agents/flarebase-storage-agent/p1/overview', { EXPOSE_OPERATOR_API: '1' })?.status,
 		404,
 	);
 });

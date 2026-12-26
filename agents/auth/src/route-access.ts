@@ -11,7 +11,7 @@
  * A consumer of the published package deploys the opposite shape. The
  * documented install re-exports the default handler from THEIR Worker - the
  * public one their app already runs on - and there the manifest is a file
- * nobody reads at request time. Without this module `/agents/auth-agent/
+ * nobody reads at request time. Without this module `/agents/flarebase-auth-agent/
  * <projectId>/admin/users` would answer the internet: the user table, the
  * session revocations, `PUT /admin/roles` (grant `*` to the default role and
  * every project JWT becomes an admin token), and `PUT /admin/settings` (add

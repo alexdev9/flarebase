@@ -4,10 +4,10 @@
 // are not copied to dist, so nothing here ships.
 interface Env {
 	/**
-	 * Single-worker consumer installs host the AuthAgent class beside this
+	 * Single-worker consumer installs host the FlarebaseAuthAgent class beside this
 	 * agent; JWKS fetches go through the namespace there. This repo's own
 	 * deployment uses the AUTH_AGENT service binding instead.
 	 */
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	AuthAgent?: DurableObjectNamespace<any>;
+	FlarebaseAuthAgent?: DurableObjectNamespace<any>;
 }

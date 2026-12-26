@@ -29,7 +29,7 @@ import { LiveSocket, WEB_WS } from './live-socket';
 const run = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
 
 function replicaSubscribeUrl(kind: 'collections' | 'tables', name: string, region: string): string {
-	return `${WEB_WS}/agents/db-agent/${DB_PROJECT}/${kind}/${name}/subscribe?cfb-region=${region}`;
+	return `${WEB_WS}/agents/flarebase-db-agent/${DB_PROJECT}/${kind}/${name}/subscribe?cfb-region=${region}`;
 }
 
 function replicationStatusPath(name: string): string {

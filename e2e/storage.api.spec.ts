@@ -1112,7 +1112,7 @@ test.describe('storage folder listing (S2)', () => {
 		// and regenerated, which is how an index schema change or a reshard
 		// would ever be survivable. Also the crash backstop.
 		const response = await request.post(
-			`/agents/storage-agent/${FOLDER_PROJECT}/admin/buckets/${BUCKET}/reconcile`
+			`/agents/flarebase-storage-agent/${FOLDER_PROJECT}/admin/buckets/${BUCKET}/reconcile`
 		);
 		expect(response.status(), await response.text()).toBe(200);
 		const result = await response.json();

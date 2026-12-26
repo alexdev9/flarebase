@@ -20,7 +20,7 @@
 
 /**
  * `DurableObjectNamespace` is branded by its agent class, and the class you
- * bind is the Sentry-instrumented subclass rather than `AuthAgent` itself. The
+ * bind is the Sentry-instrumented subclass rather than `FlarebaseAuthAgent` itself. The
  * brand is not worth reproducing across a package boundary, so the contract
  * checks that the binding exists and is a namespace, and leaves the instance
  * type to the caller.
@@ -34,10 +34,10 @@ type AnyDurableObjectNamespace = DurableObjectNamespace<any>;
 
 export interface AuthAgentBindings {
 	/**
-	 * The `AuthAgent` Durable Object namespace. The only binding with no
+	 * The `FlarebaseAuthAgent` Durable Object namespace. The only binding with no
 	 * fallback anywhere in the agent: without it there is no agent to route to.
 	 */
-	AuthAgent: AnyDurableObjectNamespace;
+	FlarebaseAuthAgent: AnyDurableObjectNamespace;
 
 	/**
 	 * Workers Analytics Engine dataset for auth events. OPTIONAL, and the reason

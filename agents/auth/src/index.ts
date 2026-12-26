@@ -2,7 +2,7 @@ import * as Sentry from '@sentry/cloudflare';
 import { getAgentByName, routeAgentRequest } from 'agents';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import { gateOperatorRoutes } from './route-access.js';
-import { AuthAgent as AuthAgentBase } from './agent.js';
+import { FlarebaseAuthAgent as AuthAgentBase } from './agent.js';
 import { projectIdSchema } from './schemas.js';
 
 export type {
@@ -25,22 +25,25 @@ const sentryOptions = (env: Env) => ({
 	enableRpcTracePropagation: true,
 });
 
-export const AuthAgent = Sentry.instrumentDurableObjectWithSentry(sentryOptions, AuthAgentBase);
+export const FlarebaseAuthAgent = Sentry.instrumentDurableObjectWithSentry(
+	sentryOptions,
+	AuthAgentBase,
+);
 
 /**
- * Auth service for Flarebase. Each project gets its own AuthAgent - a
+ * Auth service for Flarebase. Each project gets its own FlarebaseAuthAgent - a
  * SQLite-backed Durable Object running Better Auth with realtime state sync.
  *
  * Reached two ways:
  * - Service binding fetch from the dashboard worker (AUTH_AGENT binding)
- * - Directly over HTTP/WebSocket at /agents/auth-agent/<projectId>/...
+ * - Directly over HTTP/WebSocket at /agents/flarebase-auth-agent/<projectId>/...
  */
 class AuthService extends WorkerEntrypoint<Env> {
 	async fetch(request: Request): Promise<Response> {
 		const url = new URL(request.url);
 
 		if (url.pathname === '/health') {
-			return Response.json({ service: 'auth-agent', status: 'ok' });
+			return Response.json({ service: 'flarebase-auth-agent', status: 'ok' });
 		}
 
 		// Everything below this line is either an operator route or a
@@ -62,7 +65,10 @@ class AuthService extends WorkerEntrypoint<Env> {
 			if (!projectIdSchema.safeParse(projectId).success) {
 				return Response.json({ error: 'invalid project id' }, { status: 400 });
 			}
-			const agent = await getAgentByName<Env, AuthAgentBase>(this.env.AuthAgent, projectId);
+			const agent = await getAgentByName<Env, AuthAgentBase>(
+				this.env.FlarebaseAuthAgent,
+				projectId,
+			);
 			try {
 				await agent.destroy();
 			} catch (error) {

@@ -17,11 +17,11 @@ import {
 	type BucketConfig,
 	type BucketConfigInput,
 } from './schemas.js';
-import type { BucketStats, StorageBucket } from './bucket.js';
+import type { BucketStats, FlarebaseStorageBucket } from './bucket.js';
 import { mintSecret, publicServeOrigin, type SigningSecret } from './signing.js';
 
 /**
- * StorageAgent - one Durable Object per project: the bucket registry and
+ * FlarebaseStorageAgent - one Durable Object per project: the bucket registry and
  * access config, project totals, state sync for the dashboard, and the erase
  * drain. Control plane, not data plane: bytes live in R2 and stream through
  * the WORKER (src/index.ts), which never enters this object with a body.
@@ -135,7 +135,7 @@ function toSummary(row: BucketRecord): StorageBucketSummary {
 	};
 }
 
-export class StorageAgent extends Agent<Env, StorageAgentState> {
+export class FlarebaseStorageAgent extends Agent<Env, StorageAgentState> {
 	initialState: StorageAgentState = {
 		projectId: '',
 		provisionedAt: null,
@@ -169,11 +169,11 @@ export class StorageAgent extends Agent<Env, StorageAgentState> {
 		}
 	}
 
-	private childStub(bucket: string): StorageBucket {
-		const namespace = this.env.StorageBucket as unknown as DurableObjectNamespace;
+	private childStub(bucket: string): FlarebaseStorageBucket {
+		const namespace = this.env.FlarebaseStorageBucket as unknown as DurableObjectNamespace;
 		return namespace.get(
 			namespace.idFromName(`${this.name}:${bucket}`),
-		) as unknown as StorageBucket;
+		) as unknown as FlarebaseStorageBucket;
 	}
 
 	private async isErasing(): Promise<boolean> {

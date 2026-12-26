@@ -14,14 +14,14 @@ type AnyNamespace = DurableObjectNamespace<any>;
 
 // The minimal correct deployment: the two Durable Object namespaces.
 type _Minimal = AssertStorageAgentEnv<{
-	StorageAgent: AnyNamespace;
-	StorageBucket: AnyNamespace;
+	FlarebaseStorageAgent: AnyNamespace;
+	FlarebaseStorageBucket: AnyNamespace;
 }>;
 
 // A fully configured deployment.
 type _Full = AssertStorageAgentEnv<{
-	StorageAgent: AnyNamespace;
-	StorageBucket: AnyNamespace;
+	FlarebaseStorageAgent: AnyNamespace;
+	FlarebaseStorageBucket: AnyNamespace;
 	BUCKET: R2Bucket;
 	AUTH_AGENT: Fetcher;
 	TRUSTED_ORIGINS: string;
@@ -32,22 +32,22 @@ type _Full = AssertStorageAgentEnv<{
 }>;
 
 // @ts-expect-error - the orchestrator namespace is required.
-type _MissingAgent = AssertStorageAgentEnv<{ StorageBucket: AnyNamespace }>;
+type _MissingAgent = AssertStorageAgentEnv<{ FlarebaseStorageBucket: AnyNamespace }>;
 
 // @ts-expect-error - the per-bucket index namespace is required.
-type _MissingBucket = AssertStorageAgentEnv<{ StorageAgent: AnyNamespace }>;
+type _MissingBucket = AssertStorageAgentEnv<{ FlarebaseStorageAgent: AnyNamespace }>;
 
 // @ts-expect-error - BUCKET must be an R2 bucket, not a Fetcher.
 type _WrongBucket = AssertStorageAgentEnv<{
-	StorageAgent: AnyNamespace;
-	StorageBucket: AnyNamespace;
+	FlarebaseStorageAgent: AnyNamespace;
+	FlarebaseStorageBucket: AnyNamespace;
 	BUCKET: Fetcher;
 }>;
 
 // @ts-expect-error - vars are strings.
 type _WrongVar = AssertStorageAgentEnv<{
-	StorageAgent: AnyNamespace;
-	StorageBucket: AnyNamespace;
+	FlarebaseStorageAgent: AnyNamespace;
+	FlarebaseStorageBucket: AnyNamespace;
 	TRUSTED_ORIGINS: number;
 }>;
 

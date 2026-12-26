@@ -33,10 +33,10 @@ import {
 	type ViewConfig,
 	type ViewStatus,
 } from './schemas.js';
-import type { DbTable } from './table.js';
+import type { FlarebaseDbTable } from './table.js';
 
 /**
- * `DbView` - the join view (JOIN1).
+ * `FlarebaseDbView` - the join view (JOIN1).
  *
  * A region replica is a Durable Object that follows ONE primary's change log
  * into a copy of ONE table. A view is the same machinery pointed at SEVERAL:
@@ -66,7 +66,7 @@ const SNAPSHOT_GUARD = 10_000;
 
 type MemberState = { row: ViewSourceRow; config: TableConfig | null };
 
-export class DbView extends DurableObject<Env> {
+export class FlarebaseDbView extends DurableObject<Env> {
 	private db: DrizzleSqliteDODatabase<typeof schema>;
 	private readonly role: ViewRole | null;
 	private migrated = false;
@@ -178,7 +178,7 @@ export class DbView extends DurableObject<Env> {
 	}
 
 	// -------------------------------------------------------------------------
-	// HTTP surface: /agents/db-agent/<pid>/views/<v>/...
+	// HTTP surface: /agents/flarebase-db-agent/<pid>/views/<v>/...
 
 	async fetch(request: Request): Promise<Response> {
 		const response = await this.dispatch(request);
@@ -403,10 +403,12 @@ export class DbView extends DurableObject<Env> {
 		}));
 	}
 
-	private memberStub(table: string): DbTable {
-		const namespace = this.env.DbTable as unknown as DurableObjectNamespace;
+	private memberStub(table: string): FlarebaseDbTable {
+		const namespace = this.env.FlarebaseDbTable as unknown as DurableObjectNamespace;
 		const projectId = this.role?.projectId ?? this.config?.projectId ?? '';
-		return namespace.get(namespace.idFromName(`${projectId}:${table}`)) as unknown as DbTable;
+		return namespace.get(
+			namespace.idFromName(`${projectId}:${table}`),
+		) as unknown as FlarebaseDbTable;
 	}
 
 	/**
@@ -456,7 +458,7 @@ export class DbView extends DurableObject<Env> {
 				since: 0,
 				replicaId: role.followerId,
 				region: role.region,
-			})) as unknown as Awaited<ReturnType<DbTable['repBootstrap']>>;
+			})) as unknown as Awaited<ReturnType<FlarebaseDbTable['repBootstrap']>>;
 			if (!boot.ok) return false;
 
 			const config = tableConfigSchema.parse(boot.config);
@@ -466,7 +468,7 @@ export class DbView extends DurableObject<Env> {
 			let afterId: string | undefined;
 			for (let page = 0; page < SNAPSHOT_GUARD; page += 1) {
 				const chunk = (await primary.repSnapshotChunk(afterId)) as unknown as Awaited<
-					ReturnType<DbTable['repSnapshotChunk']>
+					ReturnType<FlarebaseDbTable['repSnapshotChunk']>
 				>;
 				for (const row of chunk.docs) this.applyRowImage(config, row);
 				if (chunk.nextAfterId === null) break;

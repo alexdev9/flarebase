@@ -6,9 +6,9 @@
  * A Durable Object class has to be exported from the Worker's own entrypoint
  * for Wrangler to find it, so re-exporting is not optional plumbing - it is how
  * the binding resolves. The default export is the fetch handler that routes
- * `/agents/auth-agent/<projectId>/...` to the right instance.
+ * `/agents/flarebase-auth-agent/<projectId>/...` to the right instance.
  */
-export { AuthAgent, default } from '@flarebase/auth';
+export { FlarebaseAuthAgent, default } from '@flarebase/auth';
 
 /**
  * Compile-time check that your generated `Env` carries the bindings the agent

@@ -7,15 +7,15 @@ import { objects, type ObjectRecord } from './db/schema.js';
 import migrations from './migrations.js';
 import { r2BucketPrefix } from './keys.js';
 import { reconcileActions, type ReconcileEntry } from './reconcile.js';
-import type { StorageAgent } from './agent.js';
+import type { FlarebaseStorageAgent } from './agent.js';
 
 /**
- * StorageBucket - one plain Durable Object per bucket (`<projectId>:<bucket>`),
+ * FlarebaseStorageBucket - one plain Durable Object per bucket (`<projectId>:<bucket>`),
  * holding the OBJECT INDEX: one row per key. R2 owns the bytes; this owns
  * everything R2's list() cannot do - sorted keyset paging, counts, owner
  * scoping, and the counters the parent's quota checks read.
  *
- * A plain DurableObject, deliberately not an SDK Agent, for the DbCollection
+ * A plain DurableObject, deliberately not an SDK Agent, for the FlarebaseDbCollection
  * reason: it is addressed by anonymous public traffic (via the worker), and
  * SDK state-sync frames would leak operator data onto that path.
  *
@@ -110,7 +110,7 @@ function prefixPattern(prefix: string): string {
 	return `${prefix.replace(/([\\%_])/g, '\\$1')}%`;
 }
 
-export class StorageBucket extends DurableObject<Env> {
+export class FlarebaseStorageBucket extends DurableObject<Env> {
 	db: DrizzleSqliteDODatabase<typeof schema>;
 	private migrated = false;
 	private identityStored = false;
@@ -408,10 +408,10 @@ export class StorageBucket extends DurableObject<Env> {
 				this.ctx.waitUntil(
 					(async () => {
 						try {
-							const namespace = this.env.StorageAgent as unknown as DurableObjectNamespace;
+							const namespace = this.env.FlarebaseStorageAgent as unknown as DurableObjectNamespace;
 							const stub = namespace.get(
 								namespace.idFromName(meta.projectId),
-							) as unknown as StorageAgent;
+							) as unknown as FlarebaseStorageAgent;
 							await stub.reportBucketStats(meta.bucket, stats);
 						} catch {
 							// heartbeat, never a failure

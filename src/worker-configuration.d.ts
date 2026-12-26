@@ -10,9 +10,9 @@ interface __BaseEnv_Env {
 	CHAT_MODEL: "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 	CONSOLE_SETUP_UNLOCKED?: "true";
 	DEMO_MODE?: "true";
-	AUTH_AGENT: Fetcher /* auth-agent-local */ | Fetcher /* auth-agent-test */ | Fetcher /* auth-agent */;
-	DB_AGENT: Fetcher /* db-agent-local */ | Fetcher /* db-agent-test */ | Fetcher /* db-agent */;
-	STORAGE_AGENT: Fetcher /* storage-agent-local */ | Fetcher /* storage-agent-test */ | Fetcher /* storage-agent */;
+	AUTH_AGENT: Fetcher /* flarebase-auth-agent-local */ | Fetcher /* flarebase-auth-agent-test */ | Fetcher /* flarebase-auth-agent */;
+	DB_AGENT: Fetcher /* flarebase-db-agent-local */ | Fetcher /* flarebase-db-agent-test */ | Fetcher /* flarebase-db-agent */;
+	STORAGE_AGENT: Fetcher /* flarebase-storage-agent-local */ | Fetcher /* flarebase-storage-agent-test */ | Fetcher /* flarebase-storage-agent */;
 	CONSOLE_SETUP_TOKEN?: "e2e-console-setup-token-not-a-secret";
 	PUBLIC_SENTRY_DSN?: "";
 	PUBLIC_SENTRY_ENV?: "production";
@@ -27,9 +27,9 @@ declare namespace Cloudflare {
 		CHAT_MODEL: "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 		CONSOLE_SETUP_UNLOCKED: "true";
 		DEMO_MODE: "true";
-		AUTH_AGENT: Fetcher /* auth-agent-local */;
-		DB_AGENT: Fetcher /* db-agent-local */;
-		STORAGE_AGENT: Fetcher /* storage-agent-local */;
+		AUTH_AGENT: Fetcher /* flarebase-auth-agent-local */;
+		DB_AGENT: Fetcher /* flarebase-db-agent-local */;
+		STORAGE_AGENT: Fetcher /* flarebase-storage-agent-local */;
 	}
 	interface TestEnv {
 		KV: KVNamespace;
@@ -39,9 +39,9 @@ declare namespace Cloudflare {
 		CHAT_MODEL: "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 		CONSOLE_SETUP_TOKEN: "e2e-console-setup-token-not-a-secret";
 		DEMO_MODE: "true";
-		AUTH_AGENT: Fetcher /* auth-agent-test */;
-		DB_AGENT: Fetcher /* db-agent-test */;
-		STORAGE_AGENT: Fetcher /* storage-agent-test */;
+		AUTH_AGENT: Fetcher /* flarebase-auth-agent-test */;
+		DB_AGENT: Fetcher /* flarebase-db-agent-test */;
+		STORAGE_AGENT: Fetcher /* flarebase-storage-agent-test */;
 	}
 	interface Env extends __BaseEnv_Env {}
 }

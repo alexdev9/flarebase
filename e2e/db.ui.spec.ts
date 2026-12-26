@@ -405,6 +405,8 @@ test.describe('database page (frontend)', () => {
 		await integration.getByRole('tab', { name: 'Client SDK' }).click();
 		await expect(integration).toContainText('@flarebase/db/client');
 		await integration.getByRole('tab', { name: 'Raw WebSocket' }).click();
-		await expect(integration).toContainText(`/agents/db-agent/${DB_UI_PROJECT}/collections`);
+		await expect(integration).toContainText(
+			`/agents/flarebase-db-agent/${DB_UI_PROJECT}/collections`
+		);
 	});
 });

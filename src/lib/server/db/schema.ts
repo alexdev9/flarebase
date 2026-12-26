@@ -26,7 +26,7 @@ export const project = sqliteTable(
 		parentId: text('parent_id'),
 		/** The branch's short name (`staging`); null on roots (`main`). */
 		branchName: text('branch_name'),
-		/** Owning organization - a row in the console AuthAgent's org tables
+		/** Owning organization - a row in the console FlarebaseAuthAgent's org tables
 		 *. The registry knows which org owns a
 		 * project; the agent knows who is in the org; the guard joins the two
 		 * per request. Null = legacy/self-hosted row, visible to any operator -

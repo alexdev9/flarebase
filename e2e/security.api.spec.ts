@@ -79,7 +79,7 @@ test.describe('security boundaries', () => {
 		// answers - so every encoding of `console` must be refused, not
 		// silently normalised into the operator auth instance.
 		for (const encoded of ['%63onsole', 'con%73ole', 'CONSOLE', 'console%20']) {
-			const response = await request.get(`/agents/auth-agent/${encoded}/admin/users`);
+			const response = await request.get(`/agents/flarebase-auth-agent/${encoded}/admin/users`);
 			expect(response.status(), `${encoded} must not resolve to the console`).not.toBe(200);
 		}
 	});
@@ -100,8 +100,8 @@ test.describe('security boundaries', () => {
 		const closed = [
 			overviewPath(SEED_PROJECT),
 			adminUsersPath(SEED_PROJECT),
-			`/agents/auth-agent/${SEED_PROJECT}/admin/users`,
-			`/agents/db-agent/${SEED_PROJECT}/admin/collections`,
+			`/agents/flarebase-auth-agent/${SEED_PROJECT}/admin/users`,
+			`/agents/flarebase-db-agent/${SEED_PROJECT}/admin/collections`,
 			`/api/registry/projects`,
 			`/api/console/me`
 		];
@@ -118,7 +118,9 @@ test.describe('security boundaries', () => {
 		expect(erase.status(), 'the erase route is not a public route').not.toBe(200);
 
 		// ...nor by dressing it up as an agent path.
-		const viaAgents = await request.delete(`/agents/auth-agent/internal/projects/${SEED_PROJECT}`);
+		const viaAgents = await request.delete(
+			`/agents/flarebase-auth-agent/internal/projects/${SEED_PROJECT}`
+		);
 		expect(viaAgents.status()).not.toBe(200);
 	});
 
@@ -126,7 +128,11 @@ test.describe('security boundaries', () => {
 		// /admin and its ADMIN_SECRET were removed: a password-gated console page
 		// that fanned out to every project Durable Object. Demo accounting moved
 		// to a D1 query (src/lib/server/demo-log.ts).
-		for (const path of ['/admin', '/fleet/overview', '/agents/auth-agent/fleet/overview']) {
+		for (const path of [
+			'/admin',
+			'/fleet/overview',
+			'/agents/flarebase-auth-agent/fleet/overview'
+		]) {
 			const response = await request.get(path);
 			expect(response.status(), `${path} must not answer`).not.toBe(200);
 		}
@@ -142,7 +148,7 @@ test.describe('security boundaries', () => {
 		const token = (await signIn.json()) as { token?: string };
 		test.skip(!token.token, 'no bearer token in the sign-in response');
 
-		const response = await request.get(`/agents/auth-agent/${SEED_PROJECT}/admin/users`, {
+		const response = await request.get(`/agents/flarebase-auth-agent/${SEED_PROJECT}/admin/users`, {
 			headers: { authorization: `Bearer ${token.token}` }
 		});
 		// The console guard resolves bearers against the CONSOLE instance, so
@@ -192,7 +198,7 @@ test.describe('security boundaries', () => {
 		expect(document.status(), 'nor may a document write').toBe(404);
 
 		const passthrough = await request.post(
-			`/agents/auth-agent/${invented}/api/auth/sign-in/anonymous`,
+			`/agents/flarebase-auth-agent/${invented}/api/auth/sign-in/anonymous`,
 			{ data: {} }
 		);
 		expect(passthrough.status(), 'nor may the passthrough').toBe(404);
@@ -357,7 +363,7 @@ test.describe('security boundaries', () => {
 		});
 		expect(query.status()).toBe(401);
 
-		const direct = await request.post(`/agents/db-agent/${SEED_PROJECT}/admin/query`, {
+		const direct = await request.post(`/agents/flarebase-db-agent/${SEED_PROJECT}/admin/query`, {
 			data: { collection: 'anything', query: {} }
 		});
 		expect(direct.status()).toBe(401);
@@ -367,12 +373,12 @@ test.describe('security boundaries', () => {
 		const closed = [
 			storageOverviewPath(STORAGE_PROJECT),
 			storageBucketsPath(STORAGE_PROJECT),
-			`/agents/storage-agent/${STORAGE_PROJECT}/overview`,
-			`/agents/storage-agent/${STORAGE_PROJECT}/admin/buckets`,
+			`/agents/flarebase-storage-agent/${STORAGE_PROJECT}/overview`,
+			`/agents/flarebase-storage-agent/${STORAGE_PROJECT}/admin/buckets`,
 			storageAdminObjectsPath(STORAGE_PROJECT, 'anything'),
 			// The SDK state-sync socket path: broadcasting the bucket registry to
 			// an anonymous caller is exactly the leak the operator default stops.
-			`/agents/storage-agent/${STORAGE_PROJECT}`
+			`/agents/flarebase-storage-agent/${STORAGE_PROJECT}`
 		];
 		for (const path of closed) {
 			const response = await request.get(path);
@@ -380,7 +386,9 @@ test.describe('security boundaries', () => {
 		}
 
 		// The erase fan-in stays off the public path, in every dressing.
-		const erase = await request.delete(`/agents/storage-agent/internal/projects/${SEED_PROJECT}`);
+		const erase = await request.delete(
+			`/agents/flarebase-storage-agent/internal/projects/${SEED_PROJECT}`
+		);
 		expect(erase.status()).not.toBe(200);
 	});
 
@@ -391,9 +399,9 @@ test.describe('security boundaries', () => {
 		// router would ride the public classification into the agent and be
 		// streamed the bucket registry.
 		for (const path of [
-			`/agents/storage-agent/${STORAGE_PROJECT}/buckets`,
-			`/agents/storage-agent/${STORAGE_PROJECT}/buckets/sec-open`,
-			`/agents/storage-agent/${STORAGE_PROJECT}/buckets/sec-open/config`
+			`/agents/flarebase-storage-agent/${STORAGE_PROJECT}/buckets`,
+			`/agents/flarebase-storage-agent/${STORAGE_PROJECT}/buckets/sec-open`,
+			`/agents/flarebase-storage-agent/${STORAGE_PROJECT}/buckets/sec-open/config`
 		]) {
 			const response = await request.get(path);
 			expect(response.status(), `${path} must not reach the agent`).toBe(404);
@@ -479,7 +487,7 @@ test.describe('security boundaries', () => {
 			// classification, so it lands on (and is refused by) the operator
 			// plane rather than smuggling a public classification upstream.
 			const climbed = await request.put(
-				`/agents/storage-agent/${SEC_PROJECT}/buckets/sec-open/objects/%2e%2e/%2e%2e/%2e%2e/admin/buckets/sec-open`,
+				`/agents/flarebase-storage-agent/${SEC_PROJECT}/buckets/sec-open/objects/%2e%2e/%2e%2e/%2e%2e/admin/buckets/sec-open`,
 				{ data: '{}', headers: { 'content-type': 'application/json' } }
 			);
 			expect(climbed.status()).toBe(401);

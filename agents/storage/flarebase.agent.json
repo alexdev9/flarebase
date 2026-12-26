@@ -4,15 +4,17 @@
 	"title": "Storage",
 	"description": "Object storage on R2 - buckets of files with per-bucket access modes, served through the worker with a sorted, pageable index.",
 	"packageName": "@flarebase/storage",
-	"worker": "storage-agent",
+	"worker": "flarebase-storage-agent",
 	"durableObjects": [
 		{
-			"class": "StorageAgent",
-			"scope": "perProject"
+			"class": "FlarebaseStorageAgent",
+			"scope": "perProject",
+			"renamedFrom": ["StorageAgent"]
 		},
 		{
-			"class": "StorageBucket",
-			"scope": "perBucket"
+			"class": "FlarebaseStorageBucket",
+			"scope": "perBucket",
+			"renamedFrom": ["StorageBucket"]
 		}
 	],
 	"entrypoint": {
@@ -32,7 +34,7 @@
 		"services": [
 			{
 				"binding": "AUTH_AGENT",
-				"service": "auth-agent",
+				"service": "flarebase-auth-agent",
 				"optional": true
 			}
 		]

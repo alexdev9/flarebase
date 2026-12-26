@@ -16,7 +16,7 @@ import { AGENT_WS, LiveSocket, WEB_WS } from './live-socket';
 const run = `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
 
 function subscribeUrl(base: string, collection: string): string {
-	return `${base}/agents/db-agent/${DB_PROJECT}/collections/${collection}/subscribe`;
+	return `${base}/agents/flarebase-db-agent/${DB_PROJECT}/collections/${collection}/subscribe`;
 }
 
 /** The console REST proxy base - what a client that never rewrites its

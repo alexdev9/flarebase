@@ -77,7 +77,7 @@ test.describe('console guard', () => {
 	test('the agents passthrough is guarded too', async ({ request }) => {
 		// The same Durable Object, reached by its public path rather than the
 		// dashboard proxy - the guard has to cover both or it covers neither.
-		const response = await request.get(`/agents/auth-agent/${SEED_PROJECT}/overview`);
+		const response = await request.get(`/agents/flarebase-auth-agent/${SEED_PROJECT}/overview`);
 		expect(response.status()).toBe(401);
 	});
 
@@ -85,15 +85,18 @@ test.describe('console guard', () => {
 		// The db manifest declares only /collections/*, /tables/*, and /config
 		// public; the overview and every admin route stay operator-only on the
 		// passthrough.
-		const overview = await request.get(`/agents/db-agent/${SEED_PROJECT}/overview`);
+		const overview = await request.get(`/agents/flarebase-db-agent/${SEED_PROJECT}/overview`);
 		expect(overview.status()).toBe(401);
 
-		const configure = await request.put(`/agents/db-agent/${SEED_PROJECT}/admin/collections/x`, {
-			data: { readAccess: 'public', writeAccess: 'public' }
-		});
+		const configure = await request.put(
+			`/agents/flarebase-db-agent/${SEED_PROJECT}/admin/collections/x`,
+			{
+				data: { readAccess: 'public', writeAccess: 'public' }
+			}
+		);
 		expect(configure.status()).toBe(401);
 
-		const declare = await request.put(`/agents/db-agent/${SEED_PROJECT}/admin/tables/x`, {
+		const declare = await request.put(`/agents/flarebase-db-agent/${SEED_PROJECT}/admin/tables/x`, {
 			data: { columns: [{ name: 'a', type: 'text' }] }
 		});
 		expect(declare.status()).toBe(401);
@@ -184,7 +187,7 @@ test.describe('console guard', () => {
 		});
 		expect(signIn.ok(), await signIn.text()).toBeTruthy();
 
-		// The console AuthAgent holds every operator account on the deployment.
+		// The console FlarebaseAuthAgent holds every operator account on the deployment.
 		// It answers to the admin role and nothing else - never to ownership,
 		// which cannot speak for it (it is not a registry row). The owner
 		// claimed this deployment, so the agent healed them into the admin
@@ -192,7 +195,7 @@ test.describe('console guard', () => {
 		const overview = await request.get(overviewPath('console'));
 		expect(overview.ok(), await overview.text()).toBeTruthy();
 
-		const passthrough = await request.get('/agents/auth-agent/console/admin/users');
+		const passthrough = await request.get('/agents/flarebase-auth-agent/console/admin/users');
 		expect(passthrough.ok(), 'the passthrough follows the same rule').toBeTruthy();
 
 		const page = await request.get('/dashboard/console', { maxRedirects: 0 });
@@ -230,7 +233,7 @@ test.describe('console guard', () => {
 		// OLDEST account, so a reused stack's accumulated invitees must not
 		// push them off the page.
 		const me = (await (
-			await request.get('/agents/auth-agent/console/admin/users?limit=200')
+			await request.get('/agents/flarebase-auth-agent/console/admin/users?limit=200')
 		).json()) as { users: { id: string; role?: string }[] };
 		const self = me.users.find((user) => user.id === ownId);
 		expect(self?.role, 'the refused demotion changed nothing').toBe('admin');
@@ -289,7 +292,7 @@ test.describe('console guard', () => {
 		});
 		expect(settings.status()).toBe(404);
 
-		const passthrough = await request.get(`/agents/auth-agent/${unminted}/overview`);
+		const passthrough = await request.get(`/agents/flarebase-auth-agent/${unminted}/overview`);
 		expect(passthrough.status(), 'the passthrough is not a way around it').toBe(404);
 
 		const page = await request.get(`/dashboard/${unminted}`, { maxRedirects: 0 });
