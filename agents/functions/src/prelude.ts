@@ -14,21 +14,28 @@
  *     capability: a dynamic worker's own `ctx.waitUntil` is dropped when the
  *     parent returns, and survives while the parent's `ctx.waitUntil` is
  *     pending (verified in workerd) - `__bg.begin()/end()` is what holds it
+ *   - reads the per-request invoke id from the `x-flarebase-invoke` header
+ *     (stripped before the user handler runs) and keeps it, plus the request
+ *     ctx, in an AsyncLocalStorage: the loader caches `env` by cache id, so an
+ *     invoke id baked into `env` would be the first invoke's forever
  *   - accepts a Workers-style `export default { fetch }` module as well
  *
- * Pure module (no Workers imports) so node:test runs it directly.
+ * Pure module (no Workers imports) so node:test runs it directly. The generated
+ * entry shim imports `node:async_hooks` for its AsyncLocalStorage, so the
+ * dynamic Worker must be loaded with the `nodejs_compat` compatibility flag.
  */
 
 export const ENTRY_MODULE = '__flarebase_entry.js';
 export const USER_MAIN_MODULE = '__user_main.js';
 
 export const PRELUDE_SOURCE = `// __flarebase_entry.js - generated entry shim; do not edit.
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 let loaded = null;
 let handler = null;
-let runtimeCtx = null;
+const requestStore = new AsyncLocalStorage();
 
 function defineRuntime(env, ctx) {
-	runtimeCtx = ctx;
 	globalThis.__flarebaseEnv = env;
 	globalThis.Deno = {
 		args: [],
@@ -46,12 +53,18 @@ function defineRuntime(env, ctx) {
 	};
 	globalThis.EdgeRuntime = {
 		waitUntil: (promise) => {
-			// __bg methods are RPC (async) across the isolate boundary: await
-			// begin() for the token, then release it when the promise settles.
+			// Per-request state lives in AsyncLocalStorage, not a module-level
+			// variable: one cached isolate serves concurrent requests, and a
+			// global would leak one request's invoke id and ctx into another.
+			const store = requestStore.getStore();
 			const track = async () => {
-				let token;
+				// __bg methods are RPC (async) across the isolate boundary: await
+				// begin() for the token, then release it when the promise settles.
+				let token = null;
 				try {
-					token = env?.__bg ? await env.__bg.begin() : null;
+					if (store?.invokeId && store.env?.__bg) {
+						token = await store.env.__bg.begin(store.invokeId);
+					}
 				} catch {
 					token = null;
 				}
@@ -62,7 +75,7 @@ function defineRuntime(env, ctx) {
 				}
 				if (token !== null) {
 					try {
-						await env.__bg.end(token);
+						await store.env.__bg.end(token);
 					} catch {
 						// the host context already ended
 					}
@@ -72,7 +85,7 @@ function defineRuntime(env, ctx) {
 			// Keep THIS isolate's request context alive too: the host's
 			// ctx.waitUntil holds the parent open, this holds the child open.
 			try {
-				runtimeCtx?.waitUntil(tracked);
+				store?.ctx?.waitUntil(tracked);
 			} catch {
 				// no execution context - fire and forget
 			}
@@ -83,18 +96,29 @@ function defineRuntime(env, ctx) {
 export default {
 	async fetch(request, env, ctx) {
 		defineRuntime(env, ctx);
-		if (!loaded) loaded = await import('./${USER_MAIN_MODULE}');
-		const fn =
-			handler ??
-			(typeof loaded.default === 'function' ? loaded.default : loaded.default?.fetch) ??
-			loaded.fetch;
-		if (typeof fn !== 'function') {
-			return new Response(
-				JSON.stringify({ error: 'function module exports no handler (use Deno.serve or export default fetch)' }),
-				{ status: 500, headers: { 'content-type': 'application/json' } },
-			);
+		// The invoke id rides the request, never the cached WorkerCode env: the
+		// loader caches env by cache id, so an id baked into env would stay the
+		// FIRST invoke's for the life of the isolate.
+		const invokeId = request.headers.get('x-flarebase-invoke');
+		if (invokeId) {
+			const headers = new Headers(request.headers);
+			headers.delete('x-flarebase-invoke');
+			request = new Request(request, { headers });
 		}
-		return fn(request, env, ctx);
+		return requestStore.run({ ctx, env, invokeId }, async () => {
+			if (!loaded) loaded = await import('./${USER_MAIN_MODULE}');
+			const fn =
+				handler ??
+				(typeof loaded.default === 'function' ? loaded.default : loaded.default?.fetch) ??
+				loaded.fetch;
+			if (typeof fn !== 'function') {
+				return new Response(
+					JSON.stringify({ error: 'function module exports no handler (use Deno.serve or export default fetch)' }),
+					{ status: 500, headers: { 'content-type': 'application/json' } },
+				);
+			}
+			return fn(request, env, ctx);
+		});
 	},
 };
 `;

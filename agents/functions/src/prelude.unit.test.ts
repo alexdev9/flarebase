@@ -22,5 +22,8 @@ test('the prelude imports the fixed user-main module and exposes the Deno/EdgeRu
 	assert.ok(PRELUDE_SOURCE.includes(`import('./${USER_MAIN_MODULE}')`));
 	assert.ok(PRELUDE_SOURCE.includes('Deno'));
 	assert.ok(PRELUDE_SOURCE.includes('EdgeRuntime'));
-	assert.ok(PRELUDE_SOURCE.includes('__bg.begin()'));
+	assert.ok(PRELUDE_SOURCE.includes('__bg.begin('));
+	// The invoke id must come from the request, never from the cached env.
+	assert.ok(PRELUDE_SOURCE.includes('x-flarebase-invoke'));
+	assert.ok(PRELUDE_SOURCE.includes('AsyncLocalStorage'));
 });

@@ -1,3 +1,5 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import {
 	expect,
 	request as playwrightRequest,
@@ -172,6 +174,52 @@ test.describe('functions agent', () => {
 			expect(elapsed).toBeLessThan(1500);
 		} finally {
 			await anon.dispose();
+		}
+	});
+
+	test('EdgeRuntime.waitUntil still runs after the response on a warm isolate', async ({
+		request
+	}) => {
+		const hits: string[] = [];
+		const server = createServer((req, res) => {
+			hits.push(req.url ?? '');
+			res.writeHead(204).end();
+		});
+		await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+		const port = (server.address() as AddressInfo).port;
+		try {
+			const deploy = await request.put(functionAdminPath(FUNCTIONS_PROJECT, 'warm-bg'), {
+				data: {
+					verifyJwt: false,
+					code: `Deno.serve(async () => {
+						EdgeRuntime.waitUntil((async () => {
+							await scheduler.wait(200);
+							await fetch('http://127.0.0.1:${port}/hit');
+						})());
+						return new Response('ok');
+					});`
+				}
+			});
+			expect(deploy.ok(), await deploy.text()).toBeTruthy();
+
+			const anon = await anonymousContext(test.info().project.use.baseURL);
+			try {
+				// The first invoke creates the isolate, the second reuses it. The
+				// loopback capability is baked into the cached WorkerCode env, so an
+				// invoke id stored there would be the FIRST invoke's forever - the id
+				// must ride the request instead.
+				for (let i = 0; i < 2; i++) {
+					const response = await anon.post(functionInvokePath(FUNCTIONS_PROJECT, 'warm-bg'));
+					expect(response.ok(), await response.text()).toBeTruthy();
+					await expect.poll(() => hits.length, { timeout: 3000 }).toBe(i + 1);
+				}
+			} finally {
+				await anon.dispose();
+			}
+			const removed = await request.delete(functionAdminPath(FUNCTIONS_PROJECT, 'warm-bg'));
+			expect(removed.ok(), await removed.text()).toBeTruthy();
+		} finally {
+			await new Promise<void>((resolve) => server.close(() => resolve()));
 		}
 	});
 

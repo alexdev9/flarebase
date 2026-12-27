@@ -19,7 +19,11 @@ Read the root [AGENTS.md](../../AGENTS.md) first.
   `export default { fetch }` module too. `EdgeRuntime.waitUntil` is held open
   by the DO's own `ctx.waitUntil` through the `__bg` loopback capability
   (`FunctionBackground` in `src/index.ts`) - a dynamic worker's `ctx.waitUntil`
-  is dropped when the parent returns.
+  is dropped when the parent returns. The per-invoke id rides the forwarded
+  request as `x-flarebase-invoke` (stripped by the prelude) and is read from an
+  `AsyncLocalStorage` - never from `env`, because the loader caches
+  `WorkerCode.env` by cache id, so anything per-invoke baked into `env` stays
+  the FIRST invoke's for the isolate's life.
 - **The DO routes have no auth of their own.** The console guard is the gate
   for the operator plane (`/functions/admin/*`, `/functions/overview`); on a
   consumer install `src/route-access.ts` closes the operator plane unless

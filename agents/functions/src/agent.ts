@@ -418,10 +418,14 @@ export class FlarebaseFunctionsAgent extends Agent<Env, FunctionsAgentState> {
 		const cacheId = await workerCacheId(this.name, name, row.version, envVars);
 		const invokeId = crypto.randomUUID();
 		const tracker = this.createTracker(invokeId);
+		// The loopback carries ONLY the project id: `env` is part of the cached
+		// WorkerCode, so anything per-invoke baked in here would be the first
+		// invoke's value for the life of the isolate. The invoke id rides the
+		// forwarded request instead (see `x-flarebase-invoke` below).
 		const background = (
 			this.ctx as unknown as { exports: LoopbackExports }
 		).exports.FunctionBackground({
-			props: { projectId: this.name, invokeId }
+			props: { projectId: this.name }
 		});
 
 		const worker = loader.get(cacheId, () => ({
@@ -441,6 +445,11 @@ export class FlarebaseFunctionsAgent extends Agent<Env, FunctionsAgentState> {
 		const headers = new Headers(request.headers);
 		// Let the runtime set the length from the buffered body.
 		headers.delete('content-length');
+		// Per-request invoke id for `EdgeRuntime.waitUntil` attribution. Set (not
+		// appended) so a caller cannot spoof another invoke's tracker; the prelude
+		// strips it before the user handler sees the request. Safe to re-wrap the
+		// request in the prelude because this one is synthetic (no `cf` to lose).
+		headers.set('x-flarebase-invoke', invokeId);
 		const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
 		const forwarded = new Request(
 			`https://function.flarebase.local/${encodeURIComponent(name)}${url.search}`,

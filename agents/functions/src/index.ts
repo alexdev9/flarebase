@@ -21,16 +21,13 @@ const sentryOptions = (env: Env) => ({
  * dropped when the parent returns, and survives while the parent's
  * `ctx.waitUntil` is pending (verified in workerd).
  */
-export class FunctionBackground extends WorkerEntrypoint<
-	Env,
-	{ projectId: string; invokeId: string }
-> {
-	async begin(): Promise<number> {
+export class FunctionBackground extends WorkerEntrypoint<Env, { projectId: string }> {
+	async begin(invokeId: string): Promise<number> {
 		const agent = await getAgentByName<Env, FunctionsAgentBase>(
 			this.env.FlarebaseFunctionsAgent,
 			this.ctx.props.projectId
 		);
-		return agent.backgroundBegin(this.ctx.props.invokeId);
+		return agent.backgroundBegin(invokeId);
 	}
 
 	async end(token: number): Promise<void> {
