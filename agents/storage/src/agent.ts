@@ -13,6 +13,7 @@ import {
 	bucketConfigInputSchema,
 	bucketNameSchema,
 	projectIdSchema,
+	normalizeAccessMode,
 	type AccessMode,
 	type BucketConfig,
 	type BucketConfigInput,
@@ -111,8 +112,8 @@ export type BucketAccessAnswer =
 function toConfig(row: BucketRecord): BucketConfig {
 	return {
 		name: row.name,
-		read: row.readAccess,
-		write: row.writeAccess,
+		read: normalizeAccessMode(row.readAccess),
+		write: normalizeAccessMode(row.writeAccess),
 		readPermission: row.readPermission,
 		writePermission: row.writePermission,
 		publicListing: row.publicListing,
@@ -126,8 +127,8 @@ function toConfig(row: BucketRecord): BucketConfig {
 function toSummary(row: BucketRecord): StorageBucketSummary {
 	return {
 		name: row.name,
-		read: row.readAccess,
-		write: row.writeAccess,
+		read: normalizeAccessMode(row.readAccess),
+		write: normalizeAccessMode(row.writeAccess),
 		publicListing: row.publicListing,
 		objectCount: row.objectCount,
 		totalBytes: row.totalBytes,

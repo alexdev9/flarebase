@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkAccess, hasPermission } from './access.js';
-import type { AccessMode } from './schemas.js';
+import { normalizeAccessMode, type AccessMode } from './schemas.js';
 
 /**
  * This gate is a COPY of the db agent's, so the modes must behave identically
@@ -60,4 +60,13 @@ test('the permission helper matches the auth agent grammar', () => {
 	assert.equal(hasPermission('files:read', ['files:read']), true);
 	assert.equal(hasPermission('files:read', ['*']), true);
 	assert.equal(hasPermission('files:read', ['files:write']), false);
+});
+
+test('a persisted bucket mode this build does not know fails closed to none', () => {
+	assert.equal(normalizeAccessMode('protected'), 'none');
+	assert.equal(normalizeAccessMode('public'), 'public');
+	assert.equal(normalizeAccessMode('auth'), 'auth');
+	assert.equal(normalizeAccessMode('owner'), 'owner');
+	assert.equal(normalizeAccessMode('none'), 'none');
+	assert.equal(normalizeAccessMode('bogus'), 'none');
 });

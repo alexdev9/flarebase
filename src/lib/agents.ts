@@ -344,8 +344,11 @@ export const dbCollectionConfigSchema = z
 export const dbCollectionSummarySchema = z
 	.object({
 		name: z.string(),
-		readAccess: dbAccessModeSchema,
-		writeAccess: dbAccessModeSchema,
+		// Tolerant on purpose: state is persisted, and a mode this build does
+		// not know (a config written by another build) fails closed to `none`
+		// rather than 502-ing the whole db page for that project.
+		readAccess: dbAccessModeSchema.catch('none'),
+		writeAccess: dbAccessModeSchema.catch('none'),
 		// Tolerant on purpose: agent STATE is persisted, so a project
 		// provisioned before these fields existed still broadcasts the old
 		// summary shape until its next sync - a strict parse would 502 the
@@ -426,8 +429,8 @@ export const dbTableConfigSchema = z
 export const dbTableSummarySchema = z
 	.object({
 		name: z.string(),
-		readAccess: dbAccessModeSchema,
-		writeAccess: dbAccessModeSchema,
+		readAccess: dbAccessModeSchema.catch('none'),
+		writeAccess: dbAccessModeSchema.catch('none'),
 		readPermission: z.string().nullable().catch(null),
 		writePermission: z.string().nullable().catch(null),
 		columns: z.array(dbTableColumnSchema).catch([]),
@@ -775,8 +778,10 @@ export const storageAccessModeSchema = z.enum(['public', 'auth', 'owner', 'none'
 export const storageBucketSummarySchema = z
 	.object({
 		name: z.string(),
-		read: storageAccessModeSchema,
-		write: storageAccessModeSchema,
+		// Same tolerance as the db summaries: an unknown persisted mode fails
+		// closed to `none` instead of breaking the overview parse.
+		read: storageAccessModeSchema.catch('none'),
+		write: storageAccessModeSchema.catch('none'),
 		publicListing: z
 			.boolean()
 			.describe(

@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkAccess } from './access.js';
 import type { ProjectJwtVerifier } from './jwt.js';
-import type { AccessMode } from './schemas.js';
+import {
+	normalizeAccessMode,
+	storedConfigSchema,
+	storedTableMetaSchema,
+	type AccessMode,
+} from './schemas.js';
 
 /**
  * The shared gate. `access.ts` is EXTRACTED, not copied - FlarebaseDbCollection and
@@ -120,4 +125,58 @@ test('an unverifiable token is 401, an unconfigured project 503', async () => {
 		ok: false,
 		status: 503,
 	});
+});
+
+test('persisted configs carrying an unknown mode or extra keys still parse, failing closed', () => {
+	// A config written by a build that had an extra access mode (a reverted
+	// feature left `protected` + readRule/writeRule behind) must not turn the
+	// shard into a 503: unknown modes fail closed to `none`, extra keys drop.
+	assert.equal(normalizeAccessMode('protected'), 'none');
+	assert.equal(normalizeAccessMode('public'), 'public');
+	assert.equal(normalizeAccessMode('owner'), 'owner');
+	assert.equal(normalizeAccessMode(42), 'none');
+
+	const stored = storedConfigSchema.parse({
+		projectId: 'p',
+		collection: 'posts',
+		readAccess: 'protected',
+		writeAccess: 'protected',
+		readRule: { match: 'any', conditions: [] },
+		writeRule: { match: 'any', conditions: [] },
+		readPermission: null,
+		writePermission: null,
+		validator: null,
+		allowedOrigins: [],
+		demo: false,
+		configVersion: 3,
+		replication: 'auto',
+		repEpoch: 0,
+	});
+	assert.ok(stored);
+	assert.equal(stored?.readAccess, 'none');
+	assert.equal(stored?.writeAccess, 'none');
+	assert.equal('readRule' in (stored ?? {}), false);
+
+	const meta = storedTableMetaSchema.parse({
+		config: {
+			kind: 'table',
+			projectId: 'p',
+			table: 'notes',
+			readAccess: 'protected',
+			writeAccess: 'protected',
+			readRule: null,
+			writeRule: null,
+			readPermission: null,
+			writePermission: null,
+			columns: [{ name: 'title', type: 'text', nullable: true, unique: false, index: false }],
+			allowedOrigins: [],
+			demo: false,
+			configVersion: 2,
+			replication: 'auto',
+			repEpoch: 0,
+		},
+		appliedColumns: [{ name: 'title', type: 'text', nullable: true, unique: false, index: false }],
+	});
+	assert.equal(meta?.config.readAccess, 'none');
+	assert.equal(meta?.config.writeAccess, 'none');
 });

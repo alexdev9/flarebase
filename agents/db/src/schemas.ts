@@ -330,6 +330,19 @@ export interface RepStatus {
 export const accessModeSchema = z.enum(['public', 'auth', 'owner', 'none']);
 export type AccessMode = z.infer<typeof accessModeSchema>;
 
+/** Access mode as read from PERSISTED state (a shard's stored config, a
+ * registry row, a cached summary). A mode this build does not know - a
+ * config written by a build that carried an extra mode, or one since
+ * reverted - fails closed to `none` (operator-only) instead of failing the
+ * whole config parse and taking the shard down with a 503. Request bodies
+ * stay strict: a bad mode in a PUT is a 400, not a silent `none`. */
+export const storedAccessModeSchema = accessModeSchema.catch('none');
+
+/** Coerce a persisted mode through `storedAccessModeSchema`. */
+export function normalizeAccessMode(value: unknown): AccessMode {
+	return storedAccessModeSchema.parse(value);
+}
+
 /**
  * The PUT /admin/collections/:name body. Permission gates and the validator
  * are three-state: omitted = leave unchanged (so a modes-only save can never
@@ -371,8 +384,18 @@ export const collectionConfigSchema = z.strictObject({
 });
 export type CollectionConfig = z.infer<typeof collectionConfigSchema>;
 
-/** Parses untrusted DO storage in onStart-equivalents. */
-export const storedConfigSchema = collectionConfigSchema.nullable().catch(null);
+/** Parses untrusted DO storage in onStart-equivalents. Non-strict so a
+ * stored config that carries keys from another build (a reverted feature
+ * left `readRule`/`writeRule` behind) still parses - the extra keys are
+ * dropped and an unknown mode fails closed to `none`. */
+export const storedConfigSchema = z
+	.object({
+		...collectionConfigSchema.shape,
+		readAccess: storedAccessModeSchema,
+		writeAccess: storedAccessModeSchema,
+	})
+	.nullable()
+	.catch(null);
 
 export const settingsRequestSchema = z.strictObject({
 	allowedOrigins: z
@@ -597,7 +620,14 @@ export const tableConfigSchema = z.strictObject({
 });
 export type TableConfig = z.infer<typeof tableConfigSchema>;
 
-export const storedTableConfigSchema = tableConfigSchema.nullable().catch(null);
+export const storedTableConfigSchema = z
+	.object({
+		...tableConfigSchema.shape,
+		readAccess: storedAccessModeSchema,
+		writeAccess: storedAccessModeSchema,
+	})
+	.nullable()
+	.catch(null);
 
 /**
  * The child's cached meta row: the pushed config plus the record of what DDL
@@ -606,7 +636,14 @@ export const storedTableConfigSchema = tableConfigSchema.nullable().catch(null);
  * every planned statement succeeded.
  */
 export const storedTableMetaSchema = z
-	.object({ config: tableConfigSchema, appliedColumns: tableColumnsSchema })
+	.object({
+		config: z.object({
+			...tableConfigSchema.shape,
+			readAccess: storedAccessModeSchema,
+			writeAccess: storedAccessModeSchema,
+		}),
+		appliedColumns: tableColumnsSchema,
+	})
 	.nullable()
 	.catch(null);
 export type TableMeta = { config: TableConfig; appliedColumns: TableColumn[] };

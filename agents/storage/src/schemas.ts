@@ -42,6 +42,18 @@ export const bucketNameSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{1,62}$/);
 export const accessModeSchema = z.enum(['public', 'auth', 'owner', 'none']);
 export type AccessMode = z.infer<typeof accessModeSchema>;
 
+/** Access mode as read from PERSISTED state (a bucket row). A mode this build
+ * does not know - one written by a build that carried an extra mode, or one
+ * since reverted - fails closed to `none` (operator-only) instead of being
+ * passed through to the gate as an unknown mode or failing a parse. Request
+ * bodies stay strict: a bad mode in a PUT is a 400, not a silent `none`. */
+export const storedAccessModeSchema = accessModeSchema.catch('none');
+
+/** Coerce a persisted mode through `storedAccessModeSchema`. */
+export function normalizeAccessMode(value: unknown): AccessMode {
+	return storedAccessModeSchema.parse(value);
+}
+
 /** Permission keys follow the auth agent grammar: `resource:action` or `*`. */
 export const permissionKeySchema = z
 	.string()

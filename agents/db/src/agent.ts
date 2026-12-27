@@ -46,6 +46,7 @@ import {
 	remoteConfigStateSchema,
 	storedConditionsSchema,
 	remoteConfigValueTypeSchema,
+	normalizeAccessMode,
 	type AccessMode,
 	type BookmarkOutcome,
 	type CollectionConfig,
@@ -2507,8 +2508,8 @@ export class FlarebaseDbAgent extends Agent<Env, DbAgentState> {
 		return {
 			projectId: this.name,
 			collection: row.name,
-			readAccess: row.readAccess as AccessMode,
-			writeAccess: row.writeAccess as AccessMode,
+			readAccess: normalizeAccessMode(row.readAccess),
+			writeAccess: normalizeAccessMode(row.writeAccess),
 			readPermission: row.readPermission,
 			writePermission: row.writePermission,
 			validator: parseStoredValidator(row.validator),
@@ -2532,8 +2533,8 @@ export class FlarebaseDbAgent extends Agent<Env, DbAgentState> {
 			kind: 'table',
 			projectId: this.name,
 			table: row.name,
-			readAccess: row.readAccess as AccessMode,
-			writeAccess: row.writeAccess as AccessMode,
+			readAccess: normalizeAccessMode(row.readAccess),
+			writeAccess: normalizeAccessMode(row.writeAccess),
 			readPermission: row.readPermission,
 			writePermission: row.writePermission,
 			columns: parseStoredColumns(row.columns),
@@ -2573,8 +2574,8 @@ export class FlarebaseDbAgent extends Agent<Env, DbAgentState> {
 			.filter((row) => row.kind === 'collection')
 			.map((row) => ({
 				name: row.name,
-				readAccess: row.readAccess as AccessMode,
-				writeAccess: row.writeAccess as AccessMode,
+				readAccess: normalizeAccessMode(row.readAccess),
+				writeAccess: normalizeAccessMode(row.writeAccess),
 				readPermission: row.readPermission,
 				writePermission: row.writePermission,
 				validator: parseStoredValidator(row.validator),
@@ -2585,8 +2586,8 @@ export class FlarebaseDbAgent extends Agent<Env, DbAgentState> {
 			.filter((row) => row.kind === 'table')
 			.map((row) => ({
 				name: row.name,
-				readAccess: row.readAccess as AccessMode,
-				writeAccess: row.writeAccess as AccessMode,
+				readAccess: normalizeAccessMode(row.readAccess),
+				writeAccess: normalizeAccessMode(row.writeAccess),
 				readPermission: row.readPermission,
 				writePermission: row.writePermission,
 				columns: parseStoredColumns(row.columns),
