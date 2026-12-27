@@ -272,7 +272,7 @@ class DbService extends WorkerEntrypoint<Env> {
 				return Response.json({ error: 'invalid project id' }, { status: 400 });
 			}
 			// WebSocket clients cannot set headers, so the test override also
-			// rides a query param (same env.test-only gate as shard routing).
+			// rides a query param (same REGION_OVERRIDE_HEADER gate as shard routing).
 			const override =
 				this.env.REGION_OVERRIDE_HEADER === 'true'
 					? (request.headers.get('x-cfb-region') ?? url.searchParams.get('cfb-region'))
@@ -349,7 +349,7 @@ class DbService extends WorkerEntrypoint<Env> {
 				(await shardReplicationAuto(this.env, projectId, shard))
 			) {
 				// WebSocket clients cannot set headers, so the test override also
-				// rides a query param (same env.test-only gate).
+				// rides a query param (same REGION_OVERRIDE_HEADER gate).
 				const override =
 					this.env.REGION_OVERRIDE_HEADER === 'true'
 						? (request.headers.get('x-cfb-region') ?? url.searchParams.get('cfb-region'))

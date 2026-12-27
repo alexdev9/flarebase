@@ -24,7 +24,7 @@
  * Usage:
  *   node scripts/db-load.mjs --target http://localhost:8789 [options]
  *
- * The target is the DB WORKER origin (dev :8789, e2e :8799) - its admin
+ * The target is the DB WORKER origin (dev :8789) - its admin
  * surface is service-binding/direct only, so no console session is needed.
  * To aim at a web-worker origin instead, pass --cookie with an operator
  * session cookie for the admin calls.
@@ -41,7 +41,7 @@
  *   --idle <s>           hibernation idle phase seconds (default 0 = skip)
  *   --churn <n>          sockets re-connected per second during traffic
  *   --tables             also declare a typed table and drive rows + /sql
- *   --region <hint>      force replica region via ?cfb-region (env.test only)
+ *   --region <hint>      force replica region via ?cfb-region (test-only gate)
  *   --shard <i/n>        run slice i of n (1-based), e.g. --shard 2/40
  *   --cookie <value>     Cookie header for admin calls (web-worker targets)
  *   --keep               skip teardown (leave the shards for inspection)

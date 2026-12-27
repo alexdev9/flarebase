@@ -204,7 +204,7 @@ const apiRateLimitHandle: Handle = async ({ event, resolve }) => {
 		// in D1 to know - so limit BEFORE that lookup. Otherwise an attacker
 		// rotating Host values drives one D1 read per request, unlimited. The
 		// lookup itself skips localhost/IP hosts (never custom domains), and this
-		// branch mirrors that: dev/e2e console traffic on localhost stays on the
+		// branch mirrors that: local dev console traffic on localhost stays on the
 		// /api-only rule.
 		normalizeHostname(event.url.hostname) !== null;
 	if (limited) {

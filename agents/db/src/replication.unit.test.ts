@@ -7,8 +7,7 @@ import { socketReportStep } from './schemas.js';
 /**
  * The pure halves of the replication substrate: role parsing (what makes an
  * instance a replica), the geography map, and the sibling-spawn pick. The
- * log helpers need real SQLite and are pinned by the replication e2e spec
- * instead.
+ * log helpers need real SQLite and are not covered by these unit tests.
  */
 
 test('roles: primaries are anything without the reserved suffix', () => {

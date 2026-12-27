@@ -10,7 +10,7 @@
  *
  * The response contract mirrors the auth agent's retired /chat surface
  * exactly (AgentChatMessage / AgentChatReply, 400 / 429 / 502 shapes), so the
- * dashboard pane and the e2e specs keep working unchanged.
+ * dashboard pane keeps working unchanged.
  */
 import { z } from 'zod';
 import { AGENT_REGISTRY, type AppAgentEntry } from '$lib/agent-registry';

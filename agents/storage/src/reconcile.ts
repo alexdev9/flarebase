@@ -11,8 +11,8 @@
  * against the index scanned in key order, so memory stays one page deep
  * whatever the bucket holds. Extracted as a pure generator over two async
  * iterables precisely so it can be unit-tested: an orphan cannot be staged
- * through any public surface (that is the point of the surface), so e2e could
- * never construct the state this exists to repair.
+ * through any public surface (that is the point of the surface), so no
+ * HTTP-level test could construct the state this exists to repair.
  */
 
 export interface ReconcileEntry {

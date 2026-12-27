@@ -57,7 +57,6 @@
 		"dev": "wrangler dev --env local --persist-to=../../.wrangler/state/ --ip 0.0.0.0 --port 8792 --inspector-port 9236",
 		"start": "wrangler dev",
 		"cf-typegen": "wrangler types",
-		"dev:test": "wrangler dev --env test --ip 127.0.0.1 --port 8802 --inspector-port 9235 --persist-to ../../.wrangler/test-state/flarebase-functions-agent",
 		"migrations": "drizzle-kit generate && node scripts/generate-migrations.mjs"
 	},
 	"devDependencies": {

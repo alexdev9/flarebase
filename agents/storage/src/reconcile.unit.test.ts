@@ -8,10 +8,10 @@ import {
 } from './reconcile.js';
 
 /**
- * The merge join is pinned HERE rather than in e2e for a structural reason:
- * an orphaned object or a phantom row cannot be staged through any public
- * surface - the write paths exist precisely to make those states unreachable -
- * so e2e could never construct the input this code is for.
+ * The merge join is pinned HERE for a structural reason: an orphaned object or
+ * a phantom row cannot be staged through any public surface - the write paths
+ * exist precisely to make those states unreachable - so no HTTP-level test
+ * could construct the input this code is for.
  */
 
 const NOW = 1_760_000_000_000;

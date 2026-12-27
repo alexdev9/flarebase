@@ -36,6 +36,9 @@ jobs:
       - name: Typecheck the web app
         run: npm run check
 
+      - name: Unit-test the web app
+        run: npm run test:unit
+
       # The agents are separate TypeScript projects with their own generated
       # Env types, so they are not covered by the check above. Root
       # postinstall installs every agent's dependencies.

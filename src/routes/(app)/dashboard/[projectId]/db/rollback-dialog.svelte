@@ -21,7 +21,7 @@
 	 * the shard's own admin URL (`.../admin/collections/<name>` or
 	 * `.../admin/tables/<name>`), so the component never knows the proxy
 	 * layout. The testids are identical for both kinds on purpose: only one
-	 * dialog is ever open, and the e2e contract stays one vocabulary.
+	 * dialog is ever open, so the contract stays one vocabulary.
 	 */
 	let {
 		open = $bindable(false),

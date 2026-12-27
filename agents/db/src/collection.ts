@@ -445,7 +445,7 @@ export class FlarebaseDbCollection extends LiveShard {
 		);
 	}
 
-	/** Env-overridable so the e2e stack can force spawn with 2 sockets. */
+	/** Env-overridable (SIBLING_SPAWN_SOCKETS) to force an earlier spawn. */
 	private spawnThreshold(): number {
 		return Number(this.env.SIBLING_SPAWN_SOCKETS ?? '') || SIBLING_SPAWN_SOCKETS;
 	}

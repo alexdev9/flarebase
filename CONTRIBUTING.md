@@ -23,16 +23,14 @@ without signing in. To exercise the real self-hosted path, unset it in
 ## Before you open a PR
 
 ```bash
-npm run check   # svelte-check
-npm run lint    # prettier + eslint
-npm test        # full Playwright suite
+npm run check      # svelte-check
+npm run lint       # prettier + eslint
+npm run test:unit  # root Node unit tests
 ```
 
-All three run in CI and all three must pass. The e2e suite boots a
-production-mirroring stack - the built SvelteKit worker on `:8797` plus all
-four agents on `:8798`, `:8799`, `:8801`, and `:8802`, all in real workerd,
-with real service bindings and Durable Object SQLite. It takes a few minutes and it is the check
-that actually catches things.
+All three run in CI and all three must pass. There is no browser test suite:
+exercise the affected endpoints or dashboard pages against `npm run dev`
+(`curl`/`fetch`, or the browser tools) before opening a PR.
 
 One gotcha: `npm run build` writes the bundled Worker to `.svelte-kit/cloudflare/`,
 which `svelte-check` then scans, so running `check` after `build` reports
@@ -103,17 +101,18 @@ dispatch, proxies, sidebar, and delete fan-out) and one in
 - **After changing bindings**, regenerate types: `npm run cf-typegen` at the
   root, `npx wrangler types` in the agent. Never hand-edit
   `worker-configuration.d.ts`.
-- **UI tests need `data-testid`.** Dashboard tests go through `gotoAuthPage()`
-  / `gotoDbPage()`, which wait for hydration - clicking an SSR-rendered tab
-  before Svelte attaches its handler silently loses the event.
+- **Dashboard controls carry `data-testid`.** Smoke tests and browser-driven
+  checks target them; wait for hydration before clicking an SSR-rendered tab,
+  or Svelte has not attached its handler yet and the click is silently lost.
 - **Errors that are caught must still be reported.** Sentry's SvelteKit
   `handleError` hook and the Durable Object instrumentation only see errors
   that escape; anything you catch and turn into an error response needs an
   explicit `Sentry.captureException`, or the failure is invisible in
   production.
-- **Security-sensitive paths deserve a test that attacks them.** See
-  `e2e/console-guard.api.spec.ts`, which asserts endpoints reject anonymous
-  callers rather than asserting they work when authenticated.
+- **Security-sensitive paths deserve a test that attacks them.** Assert
+  endpoints reject anonymous callers rather than asserting they work when
+  authenticated, and add such a unit test whenever you touch the guard or an
+  access rule.
 
 ## Commit messages
 

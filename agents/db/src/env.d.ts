@@ -3,6 +3,13 @@
 // hand-editing the generated worker-configuration.d.ts. Declaration inputs
 // are not copied to dist, so nothing here ships.
 interface Env {
+	/** Test-only: lets a request pin region routing with the x-cfb-region header. */
+	REGION_OVERRIDE_HEADER?: string;
+	/** Sibling-spawn knobs (defaults 24k sockets, 60s routing TTL). */
+	SIBLING_SPAWN_SOCKETS?: string;
+	SIBLING_ROUTING_TTL_MS?: string;
+	/** Remote Config edge-cache TTL override in seconds (0 disables the cache). */
+	REMOTE_CONFIG_CACHE_SECONDS?: string;
 	/**
 	 * Single-worker consumer installs host the FlarebaseAuthAgent class beside this
 	 * agent; JWKS fetches go through the namespace there. This repo's own

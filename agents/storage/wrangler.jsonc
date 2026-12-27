@@ -123,26 +123,5 @@
 				"SENTRY_ENV": "development",
 			},
 		},
-		"test": {
-			"name": "flarebase-storage-agent-test",
-			"durable_objects": {
-				"bindings": [
-					{ "class_name": "FlarebaseStorageAgent", "name": "FlarebaseStorageAgent" },
-					{ "class_name": "FlarebaseStorageBucket", "name": "FlarebaseStorageBucket" },
-				],
-			},
-			"r2_buckets": [{ "binding": "BUCKET", "bucket_name": "flarebase-storage-test" }],
-			"services": [{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-test" }],
-			"vars": {
-				"EXPOSE_OPERATOR_API": "true",
-				"TRUSTED_ORIGINS": "",
-				// The e2e suite proves the serving-domain path with the header
-				// stand-in (Playwright dials the worker by port).
-				"STORAGE_SERVE_DOMAIN": "cdn.flarebase.test",
-				"STORAGE_SERVE_HOST_HEADER": "true",
-				"SENTRY_DSN": "",
-				"SENTRY_ENV": "test",
-			},
-		},
 	},
 }

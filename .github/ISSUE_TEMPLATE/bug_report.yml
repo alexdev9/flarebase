@@ -35,7 +35,7 @@ body:
       options:
         - Local development (npm run dev)
         - Self-hosted deployment on my own Cloudflare account
-        - Playwright e2e suite
+        - Something else
     validations:
       required: true
 

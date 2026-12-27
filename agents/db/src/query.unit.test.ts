@@ -23,7 +23,7 @@ import {
  * MUST agree - snapshots come from SQL, live deltas from the matcher. The
  * compiler is pinned with exact SQL + bound params; the matcher with
  * behavioral fixtures over the same clauses. End-to-end SQL-vs-JS parity on
- * real SQLite is pinned by the live-query e2e spec.
+ * real SQLite is not covered by these unit tests.
  */
 
 function q(input: unknown): Query {

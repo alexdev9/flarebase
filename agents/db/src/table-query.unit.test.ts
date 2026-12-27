@@ -10,7 +10,7 @@ import { querySchema, tableColumnsSchema, type Query, type TableColumn } from '.
  * the DTO's data map (json parsed, booleans true/false). The compiler is
  * pinned with exact SQL + bound params; parity with the matcher is pinned
  * behaviorally over the same clauses. End-to-end SQL-vs-JS parity on real
- * SQLite is the live e2e spec's job, like the document engine.
+ * SQLite is not covered by these unit tests, like the document engine.
  */
 
 function q(input: unknown): Query {

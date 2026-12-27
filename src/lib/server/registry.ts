@@ -56,8 +56,8 @@ const MAX_PROJECTS = 1000;
 
 /**
  * Per-tenant ceilings: root projects per owning org and branches per root.
- * Env-overridable (`MAX_PROJECTS_PER_ORG` / `MAX_BRANCHES_PER_ROOT`) so the
- * e2e stack and generous self-hosted installs can raise them. Unowned rows
+ * Env-overridable (`MAX_PROJECTS_PER_ORG` / `MAX_BRANCHES_PER_ROOT`) so
+ * generous self-hosted installs can raise them. Unowned rows
  * (org_id NULL - legacy/pre-org installs) answer only to MAX_PROJECTS: with
  * no org to attribute them to, a per-tenant count would lump every legacy
  * operator into one bucket.

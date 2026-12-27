@@ -46,8 +46,8 @@ export const AGENTS: Record<string, AgentSpec> = {
 /**
  * What `npm install` is actually given. Normally the package name, resolving
  * to the latest release; `FLAREBASE_<AGENT>_SPEC` overrides it for
- * pinning a prerelease - or, in this repository's own e2e tests, a packed
- * tarball that has never been published.
+ * pinning a prerelease - or a locally packed tarball that has never been
+ * published.
  */
 export function installSpec(agentName: string, spec: AgentSpec): string {
 	return process.env[`FLAREBASE_${agentName.toUpperCase()}_SPEC`] ?? spec.packageName;

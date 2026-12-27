@@ -63,20 +63,6 @@
 				"SENTRY_DSN": "",
 				"SENTRY_ENV": "development"
 			}
-		},
-		"test": {
-			"name": "flarebase-functions-agent-test",
-			"durable_objects": {
-				"bindings": [{ "class_name": "FlarebaseFunctionsAgent", "name": "FlarebaseFunctionsAgent" }]
-			},
-			"worker_loaders": [{ "binding": "LOADER" }],
-			"services": [{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-test" }],
-			"vars": {
-				"EXPOSE_OPERATOR_API": "true",
-				"TRUSTED_ORIGINS": "",
-				"SENTRY_DSN": "",
-				"SENTRY_ENV": "test"
-			}
 		}
 	}
 }

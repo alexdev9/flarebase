@@ -29,7 +29,7 @@ test('safeNext refuses every spelling that leaves the origin', () => {
 
 test('safeNext keeps same-origin paths, query and hash intact', () => {
 	for (const [value, expected] of [
-		['/dashboard/e2e-seed', '/dashboard/e2e-seed'],
+		['/dashboard/demo-seed', '/dashboard/demo-seed'],
 		['/cli-auth?port=4123&code=abc', '/cli-auth?port=4123&code=abc'],
 		['/dashboard#members', '/dashboard#members'],
 		['/a/../dashboard', '/dashboard']

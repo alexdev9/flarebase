@@ -6,9 +6,9 @@ import { ROUTES, gateOperatorRoutes, routeAccess } from './route-access.js';
 
 /**
  * The gate only ever runs in deployments we do not operate (a consumer's
- * public Worker, where `EXPOSE_OPERATOR_API` is unset), so nothing in the
- * e2e stack exercises it - every environment we run sets the flag and the
- * gate is a no-op. These tests are the coverage for the other shape.
+ * public Worker, where `EXPOSE_OPERATOR_API` is unset), and nothing in local
+ * dev exercises it - every environment we run sets the flag and the gate is a
+ * no-op. These tests are the coverage for the other shape.
  */
 
 const manifest = JSON.parse(

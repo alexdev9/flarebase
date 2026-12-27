@@ -11,7 +11,6 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" /></a>
   <a href="../../actions/workflows/quality.yaml"><img alt="Quality" src="../../actions/workflows/quality.yaml/badge.svg" /></a>
-  <a href="../../actions/workflows/e2e.yaml"><img alt="E2E" src="../../actions/workflows/e2e.yaml/badge.svg" /></a>
 </p>
 
 The open-source Firebase alternative on Cloudflare. Every project gets its own
@@ -270,7 +269,7 @@ same routes work over raw HTTP; every project serves its OpenAPI document at
 ```bash
 npm run check   # svelte-check
 npm run lint    # prettier + eslint
-npm test        # Playwright against real workerd
+npm run test:unit  # root Node unit tests
 ```
 
 ## Security

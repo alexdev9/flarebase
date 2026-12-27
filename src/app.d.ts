@@ -38,11 +38,13 @@ declare global {
 				AUTH_AGENT: Fetcher;
 				/** Service binding to the flarebase-db-agent worker (fetch-only interface). */
 				DB_AGENT: Fetcher;
+				/** Optional secret guarding the first-run console claim (console-setup.ts). */
+				CONSOLE_SETUP_TOKEN?: string;
 				/**
 				 * Optional per-tenant ceiling overrides (registry.ts defaults both
 				 * to 5). Not in any deployed config's vars, so they are typed here
-				 * instead of the generated worker-configuration.d.ts; the e2e stack
-				 * raises the org ceiling because reused suites accumulate projects.
+				 * instead of the generated worker-configuration.d.ts, so an operator can
+				 * raise the ceilings on a busy install.
 				 */
 				MAX_PROJECTS_PER_ORG?: string;
 				MAX_BRANCHES_PER_ROOT?: string;

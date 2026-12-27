@@ -319,10 +319,10 @@ export class FlarebaseDbView extends DurableObject<Env> {
 	 *
 	 * - It runs AFTER `freshen()`. Member configs arrive from each member's
 	 *   own feed, so before the first bootstrap there are none - and checking
-	 *   permissions against an empty config set passes everything. The e2e
-	 *   spec caught exactly that: an unentitled token read a permission-gated
-	 *   member through a brand-new view, and only that view's FIRST request,
-	 *   which is the worst possible shape for a hole.
+	 *   permissions against an empty config set passes everything. An
+	 *   unentitled token could read a permission-gated member through a
+	 *   brand-new view, and only that view's FIRST request - the worst
+	 *   possible shape for a hole.
 	 * - A member with no config after freshening FAILS CLOSED (503). "We do
 	 *   not know what this table requires" can never mean "so let it through".
 	 *

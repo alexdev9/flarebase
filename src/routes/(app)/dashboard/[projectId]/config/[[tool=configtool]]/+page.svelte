@@ -539,7 +539,7 @@
 				.filter(Boolean)
 				.join('&');
 			const headers: Record<string, string> = {};
-			// The same test-only override the e2e stack uses; on a deployment
+			// The same test-only override local dev uses; on a deployment
 			// without it set, country comes from the edge and this is ignored -
 			// which the panel says rather than pretending otherwise.
 			if (previewCountry.trim()) headers['x-cfb-country'] = previewCountry.trim().toUpperCase();

@@ -367,12 +367,12 @@ test('part counts never round down, and never reach zero', () => {
 
 /**
  * Advertising a serving domain is a SEPARATE decision from serving on one.
- * This is the rule that keeps e2e's dead host - and production's, for the
+ * This is the rule that keeps a dead local host - and production's, for the
  * fortnight it was set but unrouted - out of URLs handed to callers.
  */
 test('a serving domain is only advertised once it is routed', () => {
-	// Set but not routed: the shape local dev and the e2e stack run in, and
-	// the shape production ran in until the custom domain was attached.
+	// Set but not routed: the shape local dev runs in, and the shape
+	// production ran in until the custom domain was attached.
 	assert.equal(publicServeOrigin({ STORAGE_SERVE_DOMAIN: 'cdn.flarebase.test' }), null);
 	assert.equal(
 		publicServeOrigin({

@@ -2,6 +2,8 @@
 // vars, so they are augmented here instead of hand-editing the generated
 // worker-configuration.d.ts.
 interface Env {
+	/** Optional pinned session-signing secret; unset = one generated per project. */
+	BETTER_AUTH_SECRET?: string;
 	GOOGLE_CLIENT_ID?: string;
 	GOOGLE_CLIENT_SECRET?: string;
 	GITHUB_CLIENT_ID?: string;

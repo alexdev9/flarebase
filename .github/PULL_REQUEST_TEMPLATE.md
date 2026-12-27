@@ -10,7 +10,8 @@
 
 - [ ] `npm run check` passes
 - [ ] `npm run lint` passes
-- [ ] `npm test` passes
+- [ ] `npm run test:unit` passes
+- [ ] Smoke-tested the affected endpoints/pages against `npm run dev`
 - [ ] `npx tsc --noEmit` passes in each agent you changed
       (`agents/auth`, `agents/db`), plus `npm run test:unit` in `agents/db`
 

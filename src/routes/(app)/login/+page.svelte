@@ -20,9 +20,7 @@
 	const open = $derived(data.consoleSignups === 'open');
 
 	// A demo deployment has no operators at all - the agent refuses the claim,
-	// so offering the form would only collect a doomed submission. The web and
-	// agent DEMO_MODE flags only diverge in the e2e harness, which never
-	// renders this page.
+	// so offering the form would only collect a doomed submission.
 	const demoWithoutConsole = $derived(claiming && data.demoMode);
 
 	// The first-run claim hands over the whole deployment, so it needs proof

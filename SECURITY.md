@@ -53,9 +53,7 @@ directly rather than assuming:
 - **`BETTER_AUTH_SECRET` is optional, but never reuse the test one.** Left
   unset, every project generates its own 32-byte key on first start, which is
   the recommended setup. If you do set it - it overrides every project - use
-  `wrangler secret put` and a different value per environment. The value
-  committed in `env.test.vars` exists so the e2e suite is deterministic and is
-  worthless anywhere else.
+  `wrangler secret put` and a different value per environment.
 
 `ADMIN_SECRET` gates the fleet page at `/admin`; rotating it signs every admin
 out, because the cookie stores a digest of the secret rather than a session.

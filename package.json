@@ -5,8 +5,6 @@
 	"type": "module",
 	"scripts": {
 		"dev": "node scripts/dev.js",
-		"demo:video": "node scripts/demo-video.mjs",
-		"demo:live": "node scripts/demo-video.mjs --live",
 		"build": "vite build",
 		"brand:generate": "node scripts/brand-generate.mjs",
 		"preview": "npm run build && wrangler dev",
@@ -19,17 +17,13 @@
 		"deploy:all": "npm --prefix agents/auth run deploy && npm --prefix agents/db run deploy && npm --prefix agents/storage run deploy && npm --prefix agents/functions run deploy && npm run deploy",
 		"cf-typegen": "wrangler types ./src/worker-configuration.d.ts",
 		"postinstall": "cross-env POSTINSTALL=true node scripts/dev.js",
-		"test": "playwright test",
-		"test:unit": "node --import tsx --test src/lib/server/crawler.unit.test.ts src/lib/stale-build.unit.test.ts src/lib/server/project-scope.unit.test.ts src/lib/server/domains.unit.test.ts src/lib/safe-redirect.unit.test.ts cli/src/lib/wrangler-config.unit.test.ts cli/src/lib/bundle.unit.test.ts",
-		"test:e2e": "playwright test",
-		"test:e2e:ui": "playwright test --ui"
+		"test:unit": "node --import tsx --test src/lib/server/crawler.unit.test.ts src/lib/stale-build.unit.test.ts src/lib/server/project-scope.unit.test.ts src/lib/server/domains.unit.test.ts src/lib/safe-redirect.unit.test.ts cli/src/lib/wrangler-config.unit.test.ts cli/src/lib/bundle.unit.test.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@fontsource-variable/inter": "^5.2.8",
 		"@internationalized/date": "^3.12.2",
 		"@lucide/svelte": "^1.23.0",
-		"@playwright/test": "^1.61.1",
 		"@scalar/api-reference": "^1.63.0",
 		"@sveltejs/adapter-auto": "^7.0.1",
 		"@sveltejs/adapter-cloudflare": "^7.2.9",

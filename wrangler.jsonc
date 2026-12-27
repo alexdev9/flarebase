@@ -6,7 +6,7 @@
 	/**
 	 * Self-hosted only: `wrangler deploy` from a fresh clone works, publishes
 	 * to workers.dev, and leaves the console private because DEMO_MODE is
-	 * unset. env.local and env.test exist for dev and e2e runs.
+	 * unset. env.local exists for dev runs.
 	 */
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "flarebase",
@@ -133,9 +133,8 @@
 			// CONSOLE_SETUP_UNLOCKED switches OFF the first-run claim gate, so the
 			// dev loop can claim the console at any time without a token. Local
 			// only - on a deployed console this var is the vulnerability the gate
-			// exists to close, so it appears in no other environment (the e2e
-			// stack proves the gate instead, with a token) and it is honoured only
-			// for a loopback hostname.
+			// exists to close, so it appears in no other environment, and it is
+			// honoured only for a loopback hostname.
 			"vars": {
 				"CHAT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
 				"CONSOLE_SETUP_UNLOCKED": "true",
@@ -174,53 +173,6 @@
 				{
 					"name": "API_RATE_LIMITER",
 					"namespace_id": "4511764382",
-					"simple": { "limit": 1000, "period": 10 }
-				}
-			]
-		},
-
-		// Isolated environment for Playwright e2e runs - same shape as production
-		// (built worker in workerd + service binding), but bound to flarebase-auth-agent-test.
-		"test": {
-			"routes": [],
-
-			// No `ai` binding on purpose: e2e chat requests take the 502 path
-			// deterministically, exactly like the test auth agent before it.
-			// CONSOLE_SETUP_TOKEN is a plain var here because the suite needs it:
-			// the claim gate stays ON in test - console.setup.ts unlocks with this
-			// token, which is what keeps the real first-run path covered end to
-			// end. Keep aligned with wrangler.e2e.jsonc.
-			"vars": {
-				"CHAT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-				"CONSOLE_SETUP_TOKEN": "e2e-console-setup-token-not-a-secret",
-				"DEMO_MODE": "true"
-			},
-
-			"d1_databases": [
-				{
-					"binding": "DB",
-					"database_name": "flarebase-control-plane",
-					"database_id": "local"
-				}
-			],
-
-			"kv_namespaces": [
-				{
-					"binding": "KV",
-					"id": "KV"
-				}
-			],
-
-			"services": [
-				{ "binding": "AUTH_AGENT", "service": "flarebase-auth-agent-test" },
-				{ "binding": "DB_AGENT", "service": "flarebase-db-agent-test" },
-				{ "binding": "STORAGE_AGENT", "service": "flarebase-storage-agent-test" },
-				{ "binding": "FUNCTIONS_AGENT", "service": "flarebase-functions-agent-test" }
-			],
-			"ratelimits": [
-				{
-					"name": "API_RATE_LIMITER",
-					"namespace_id": "4511764383",
 					"simple": { "limit": 1000, "period": 10 }
 				}
 			]

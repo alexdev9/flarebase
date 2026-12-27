@@ -157,8 +157,7 @@
 				"CHAT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
 				// The launch configuration (open sign-ups + anonymous demos), so
 				// the managed flows - registration, verification - are all
-				// exercisable on a laptop. env.test stays claimed: the e2e
-				// owner-claim setup depends on it.
+				// exercisable on a laptop.
 				"CONSOLE_SIGNUPS": "open",
 				// Local sign-up flows straight into a session: the verification
 				// mail only lands in wrangler's .eml files, so requiring it would
@@ -184,53 +183,6 @@
 					"binding": "LOCAL_ANALYTICS",
 					"database_name": "flarebase-auth-analytics-local",
 					"database_id": "11111111-1111-4111-8111-111111111111",
-				},
-			],
-		},
-
-		// Isolated environment for Playwright e2e runs (fresh state dir, own
-		// dev-registry name so it can coexist with a running `npm run dev`).
-		"test": {
-			"name": "flarebase-auth-agent-test",
-
-			"durable_objects": {
-				"bindings": [
-					{
-						"class_name": "FlarebaseAuthAgent",
-						"name": "FlarebaseAuthAgent",
-					},
-				],
-			},
-
-			"vars": {
-				// Pinned so a reused local stack keeps sessions valid across restarts;
-				// unset, each project would generate its own. Test-only, worthless
-				// elsewhere.
-				"BETTER_AUTH_SECRET": "flarebase-e2e-test-secret-at-least-32-chars-long",
-				"DISABLE_RATE_LIMIT": "true",
-				"CHAT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-				// DEMO_MODE is deliberately NOT set on the agent here, while the web
-				// Worker does set it. The web flag is what lets anonymous demo
-				// traffic past the console guard, which the demo specs need; the
-				// agent flag would additionally refuse the console owner claim,
-				// which console.setup.ts performs and every operator spec depends
-				// on. A real demo deployment sets both.
-				"TRUSTED_ORIGINS": "http://localhost:8797,http://127.0.0.1:8797",
-				"WAE_DATASET": "flarebase_auth_events_test",
-				"EXPOSE_OPERATOR_API": "true",
-			},
-
-			"analytics_engine_datasets": [
-				{
-					"binding": "AUTH_EVENTS",
-					"dataset": "flarebase_auth_events_test",
-				},
-			],
-			"d1_databases": [
-				{
-					"binding": "LOCAL_ANALYTICS",
-					"database_name": "flarebase-auth-analytics-test",
-					"database_id": "22222222-2222-4222-8222-222222222222",
 				},
 			],
 		},

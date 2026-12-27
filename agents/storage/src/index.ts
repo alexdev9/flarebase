@@ -315,9 +315,8 @@ class StorageService extends WorkerEntrypoint<Env> {
 		if (!domain) return null;
 		let host = url.hostname;
 		if (this.env.STORAGE_SERVE_HOST_HEADER === 'true') {
-			// Test-only: local workerd is dialled by port, not hostname, so the
-			// e2e stack stands the serving host in via a header. Ignored
-			// everywhere else.
+			// Test-only: local workerd is dialled by port, not hostname, so local
+			// dev stands the serving host in via a header. Ignored everywhere else.
 			const override = request.headers.get('x-flarebase-host');
 			if (override) host = override.split(':')[0];
 		}
@@ -1030,8 +1029,8 @@ class StorageService extends WorkerEntrypoint<Env> {
 	 * obvious until a signed URL was actually fetched: a serve domain being
 	 * SET does not mean it is ROUTED. Production carries
 	 * `cdn.flarebase.dev` with its worker route still commented out
-	 * pending DNS, and the e2e stack points at a host that resolves nowhere
-	 * and is reached only through the `x-flarebase-host` stand-in. Minting on it
+	 * pending DNS, and local dev points at a host that resolves nowhere and is
+	 * reached only through the `x-flarebase-host` stand-in. Minting on it
 	 * would hand out URLs that resolve to nothing, in both.
 	 *
 	 * The request's own origin has no such failure mode - the caller just

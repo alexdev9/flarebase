@@ -6,7 +6,7 @@ import { validatorSchema, type CollectionValidator } from './schemas.js';
 /**
  * Rules-lite behavior: the validator DSL over top-level fields, and the
  * permission gate against JWT claims. Enforcement wiring (public path only,
- * operator bypass, PATCH-validates-merged) is pinned by the db e2e spec.
+ * operator bypass, PATCH-validates-merged) is not covered by these unit tests.
  */
 
 function v(input: unknown): CollectionValidator {

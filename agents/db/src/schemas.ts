@@ -218,7 +218,7 @@ export const MAX_REPLICA_LAG_MS = 3_000;
 /** Sibling spawn: a region replica this close to the ~32k hibernatable-socket
  * ceiling stops taking NEW subscribers - the worker routes them to the next
  * sibling (`:r:<region>:2`…). 75% leaves headroom for one routing-cache TTL
- * of herd. Overridable per environment (env.test sets it to 2). */
+ * of herd. Overridable per environment via SIBLING_SPAWN_SOCKETS. */
 export const SIBLING_SPAWN_SOCKETS = 24_000;
 /** Sibling cap per region: bounds a socket-flood to this many data copies. */
 export const MAX_REGION_SIBLINGS = 8;

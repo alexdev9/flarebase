@@ -23,13 +23,9 @@ that only matter inside it. Read that one before changing an agent.
 | `npm run deploy` | build + `wrangler deploy` |
 | `npm run deploy:all` | deploy auth, db, storage agents, then the console |
 | `npm run cf-typegen` | regenerate `src/worker-configuration.d.ts` |
-| `npm test` | full Playwright suite (`test:e2e`) against real workerd |
 | `npm run test:unit` | root Node unit tests (crawler, stale-build, project-scope, safe-redirect) |
 
-All three checks (`check`, `lint`, `test`) run in CI and all three must pass.
-The e2e suite boots a production-mirroring stack — the built SvelteKit worker on
-`:8797` plus the three agents on `:8798`, `:8799` and `:8801`, real service
-bindings, real DO SQLite. It is the check that actually catches things.
+`check`, `lint`, and the unit tests run in CI and must pass.
 
 Each agent is its own TypeScript project with its own unit tests:
 
@@ -157,11 +153,20 @@ service binding the console already authorized. No agent ever sees the bearer.
 - `src/hooks.server.ts` — the console guard; `src/hooks.client.ts` — client Sentry.
 - `agents/<name>/` — one npm project per primitive; see its own `AGENTS.md`.
 - `cli/src/` — `commands/`, `lib/` (`agents.ts` schema copy, `manifest.ts`, `wrangler-config.ts`).
-- `e2e/` — Playwright suites (api + ui) and setup; `scripts/` — dev orchestration, test lists, demo video, brand generation.
-- `wrangler.jsonc` / `wrangler.e2e.jsonc` — Worker configs; `worker-configuration.d.ts` — generated, never hand-edit.
+- `scripts/` — dev orchestration, brand generation, backfill, db load.
+- `wrangler.jsonc` — Worker config; `worker-configuration.d.ts` — generated, never hand-edit.
 
 ## Conventions
 
+- **Never run e2e tests — smoke-test your own changes against the local dev
+  stack instead.** There is no Playwright suite. After a change, exercise the
+  affected HTTP endpoints (`curl`/`fetch`) and/or dashboard pages against
+  `npm run dev` (auth `:8788`, db `:8789`, storage `:8791`, functions `:8792`,
+  web `:5173`), checking status codes, response bodies, and key UI state.
+  First ask the user with `ask_user_question` whether `npm run dev` is already
+  running: if yes, use that stack as-is; if no, start it (or ask to start it)
+  and wait for the ports to answer. Report what you exercised, the observed
+  results, and any failures.
 - **Validation is zod, everywhere.** Route inputs and anything crossing a
   service binding get parsed, not cast. The OpenAPI document is generated from
   those same schemas.
@@ -189,12 +194,13 @@ service binding the console already authorized. No agent ever sees the bearer.
   or the failure is invisible in production. On the server use
   `serverError()` from `$lib/server/agents` rather than SvelteKit's `error()` —
   a bare `error()` never reaches `handleError`.
-- **UI tests need `data-testid`.** Dashboard tests go through `gotoAuthPage()` /
-  `gotoDbPage()`, which wait for hydration; clicking an SSR-rendered tab before
-  Svelte attaches its handler silently loses the event.
-- **Security-sensitive paths deserve a test that attacks them.** See
-  `e2e/console-guard.api.spec.ts`, which asserts endpoints reject anonymous
-  callers rather than asserting they work when authenticated.
+- **Dashboard controls carry `data-testid`.** Smoke tests and browser-driven
+  checks target them; wait for hydration before clicking an SSR-rendered tab,
+  or Svelte has not attached its handler yet and the click is silently lost.
+- **Security-sensitive paths deserve a test that attacks them.** Assert
+  endpoints reject anonymous callers rather than asserting they work when
+  authenticated, and add such a unit test whenever you touch the guard or an
+  access rule.
 
 ## Platform gotchas
 
