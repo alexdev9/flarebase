@@ -31,3 +31,22 @@ plan.
   verify their own signatures)
 - Project-level env shared by every function: `Deno.env.get("KEY")`
 - Supabase-style `Deno.serve`, `Deno.env`, and `EdgeRuntime.waitUntil`
+
+## As your access layer
+
+Access modes (`public` / `auth` / `owner` / `none`) gate a whole collection or
+bucket - there is no row-level rule language. When a record needs a per-user
+decision (friends-only posts, an org's members, a file shared with a list of
+people), close the collection or bucket to `none` and put the check in a
+function:
+
+- the invoke gate verifies the caller's project JWT before the handler runs,
+  and the request's `Authorization` header is forwarded, so the handler can
+  read the caller's `sub`/`role` from the token;
+- a service key in project env (`Deno.env.get('FLAREBASE_SERVICE_KEY')`) plus
+  the console origin (`FLAREBASE_URL`) lets the function drive the `./admin`
+  clients (`@flarebase/db/admin`, `@flarebase/storage/admin`) with full
+  operator access;
+- `FLAREBASE_PROJECT_ID` and `FLAREBASE_FUNCTION_NAME` are set by the runtime.
+
+The root README's "Per-record access" section has a worked example.

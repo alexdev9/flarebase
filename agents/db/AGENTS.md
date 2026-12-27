@@ -99,6 +99,15 @@ compiler/matcher parity can be pinned by a unit test at all.
 - **`owner` mode tables may not sit in a view.** Row ownership does not survive
   a join — `todos JOIN users` over owner-scoped todos returns the `users` rows
   selected by *other* owners' todos.
+- **Access modes are the whole gate, and persisted modes fail closed.** The
+  mode set is `public`/`auth`/`owner`/`none` — there is no row-level rule
+  language (a per-record rule is a Function over the admin SDK, with the
+  collection closed to `none`). Persisted state is read through
+  `normalizeAccessMode` (`src/schemas.ts`): an unknown mode becomes `none`, and
+  `storedConfigSchema`/`storedTableConfigSchema`/`storedTableMetaSchema` parse
+  non-strictly so a config written by another build (an unknown mode, extra
+  keys) still loads instead of 503-ing the shard. Request bodies stay strict —
+  a bad mode in a PUT is a 400.
 - **The gateway is deliberately dumb.** Zero data, zero query state; it
   registers subscriptions *at* the shard and the shard delivers resolved frames
   back by RPC, which wakes a hibernated gateway. Never an outgoing socket — one

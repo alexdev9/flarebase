@@ -26,10 +26,12 @@ setup steps.
 
 ## What it serves
 
-- Buckets with `public` / `auth` / `owner` read and write modes, verified
-  against your project's JWTs; new buckets default to `auth` on both - never
-  anonymous by accident. `owner` mode scopes every object to the user that
-  wrote it.
+- Buckets with `public` / `auth` / `owner` / `none` read and write modes,
+  verified against your project's JWTs; new buckets default to `auth` on both -
+  never anonymous by accident. `owner` mode scopes every object to the user that
+  wrote it; `none` closes a side to the public API (operator-only). For a
+  per-object decision (friends-only files), close the bucket to `none` and
+  serve it from a Function or your own server with the admin SDK / signed URLs.
 - Listing is a separate grant (`publicListing`): serving a known key to
   anyone is not the same as letting anyone enumerate every key.
 - Single-shot uploads to 100 MB, per-bucket size and content-type rules, and

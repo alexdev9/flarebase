@@ -22,11 +22,14 @@ steps; both templates ship in the package.
 - **Live queries** - subscribe to a filtered query over WebSocket and receive
   `added` / `modified` / `removed` deltas as writes happen. Subscriptions
   survive hibernation; you pay nothing while idle.
-- **Access modes per collection** - `public`, `auth`, or `owner`, verified
-  against `@flarebase/auth` project JWTs. `owner` scopes every read and
-  write to the token's subject. Optional permission keys additionally require
-  that claim on the JWT (granted via auth roles; the admin role's `*` always
-  passes).
+- **Access modes per collection** - `public`, `auth`, `owner`, or `none`
+  (operator-only), verified against `@flarebase/auth` project JWTs. `owner`
+  scopes every read and write to the token's subject. Optional permission keys
+  additionally require that claim on the JWT (granted via auth roles; the
+  admin role's `*` always passes). Access modes gate the whole collection;
+  a per-record rule (friends-only, org-scoped) belongs in a Function or your
+  own server driving the admin SDK, with the collection closed to `none` —
+  see the root README's "Per-record access".
 - **Document rules** - a per-collection validator (type / required / bounds /
   enum over top-level fields, `additionalFields: reject`) enforced on public
   writes; operator surfaces bypass it like the Firestore Admin SDK bypasses

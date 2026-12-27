@@ -24,7 +24,7 @@ isolation by architecture, not by a `WHERE` clause.
 - **Remote Config** — feature flags and tuning values your app reads at
   startup, targeted by country, role, version, or rollout percentage —
   flipped without shipping a release.
-- **Storage** — buckets of files on R2: public/auth/owner access modes,
+- **Storage** — buckets of files on R2: public/auth/owner/none access modes,
   signed URLs, multipart uploads, a file browser in the console.
 - **Functions** — edge functions on Cloudflare Dynamic Workers: deploy a
   JavaScript bundle per function (dashboard or CLI), invoke it over HTTP, with
@@ -234,6 +234,55 @@ or Workers-style (`export default { fetch }`), and can call
 console or `flarebase functions deploy <file>` (bundles TypeScript and npm
 dependencies); set `verifyJwt: false` for webhooks that verify their own
 signatures. Not available on demo projects.
+
+### Per-record access
+
+Access modes are per collection, table, or bucket: `public` (anyone), `auth`
+(any signed-in member), `owner` (scoped to the token subject), and `none`
+(operator-only). They gate the whole collection — there is no row-level rule
+language, because a per-record rule has to know things neither the record nor
+the token can say (who is whose friend, who belongs to which org).
+
+When a record needs a per-user decision, close the collection to the public
+API (`none`) and put the check in a Function — or your own server — that reads
+and writes with the admin SDK. The function's `verifyJwt` gate has already
+verified the caller's project JWT and the `Authorization` header is forwarded
+to the handler, so the handler knows who is asking; the service key lives in
+project env:
+
+```js
+// friends-feed.js — deploy with `flarebase functions deploy friends-feed.js`
+import { createDbAdmin } from '@flarebase/db/admin';
+
+const admin = createDbAdmin({
+	url: Deno.env.get('FLAREBASE_URL'),
+	projectId: Deno.env.get('FLAREBASE_PROJECT_ID'),
+	key: Deno.env.get('FLAREBASE_SERVICE_KEY')
+});
+
+Deno.serve(async (req) => {
+	// verifyJwt ran before this handler, so the token's claims are verified.
+	const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? '';
+	const sub = JSON.parse(atob(token.split('.')[1])).sub;
+
+	// One doc per user: id = user id, data.friends = friend user ids.
+	const me = await admin
+		.collection('friendships')
+		.get(sub)
+		.catch(() => null);
+	const friendIds = me?.data.friends ?? [];
+
+	// Query clauses compile to paths into `data`; the `in` list caps at 20.
+	const posts = await admin.collection('posts').query({
+		where: [{ field: 'author', op: 'in', value: [sub, ...friendIds].slice(0, 20) }],
+		limit: 25
+	});
+	return Response.json({ posts: posts.docs });
+});
+```
+
+Storage works the same way: a friends-only file lives in a `none` bucket, and a
+Function checks the relationship before minting a signed URL (or uploading).
 
 ### On a server
 

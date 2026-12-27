@@ -56,6 +56,13 @@ serving. `src/agent.ts` is control plane only.
   answers). Enforcement of restrictive changes is therefore *eventual*, bounded
   by that window — the same bargain the db agent's counters make. Stated, not
   hidden.
+- **An unknown persisted bucket mode reads as `none`.** `toConfig`/`toSummary`
+  pass `row.readAccess`/`writeAccess` through `normalizeAccessMode`
+  (`src/schemas.ts`), so a bucket row written by another build (a mode this
+  one does not know) fails closed to `none` instead of reaching the gate as an
+  unknown mode. Request bodies stay strict. Access modes gate the whole
+  bucket; a per-object rule is a Function over the admin SDK, with the bucket
+  closed to `none`.
 - **Quota enforcement is eventual too.** Children report debounced absolute
   counters to the parent, and the fold into `getBucketAccess` is how single-shot
   writes check the project ceiling without a per-request parent hop.
